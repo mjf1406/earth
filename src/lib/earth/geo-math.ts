@@ -1,0 +1,197 @@
+export type LatLon = {
+  lat: number
+  lon: number
+}
+
+export type HemisphereId = "north" | "south" | "east" | "west"
+
+export type ContinentId =
+  | "africa"
+  | "antarctica"
+  | "asia"
+  | "australia"
+  | "europe"
+  | "north-america"
+  | "south-america"
+
+export type OceanId = "pacific" | "atlantic" | "indian" | "southern" | "arctic"
+
+export const CONTINENT_LABELS: Record<ContinentId, string> = {
+  africa: "Africa",
+  antarctica: "Antarctica",
+  asia: "Asia",
+  australia: "Australia",
+  europe: "Europe",
+  "north-america": "North America",
+  "south-america": "South America",
+}
+
+export const OCEAN_LABELS: Record<OceanId, string> = {
+  pacific: "Pacific Ocean",
+  atlantic: "Atlantic Ocean",
+  indian: "Indian Ocean",
+  southern: "Southern Ocean",
+  arctic: "Arctic Ocean",
+}
+
+export const HEMISPHERE_LABELS: Record<HemisphereId, string> = {
+  north: "Northern Hemisphere",
+  south: "Southern Hemisphere",
+  east: "Eastern Hemisphere",
+  west: "Western Hemisphere",
+}
+
+export const CONTINENT_IDS = Object.keys(CONTINENT_LABELS) as ContinentId[]
+export const OCEAN_IDS = Object.keys(OCEAN_LABELS) as OceanId[]
+
+const NATURAL_EARTH_CONTINENT: Record<string, ContinentId | null> = {
+  Africa: "africa",
+  Antarctica: "antarctica",
+  Asia: "asia",
+  Oceania: "australia",
+  Europe: "europe",
+  "North America": "north-america",
+  "South America": "south-america",
+  "Seven seas (open ocean)": null,
+}
+
+export function continentFromNaturalEarth(
+  continent: string
+): ContinentId | null {
+  return NATURAL_EARTH_CONTINENT[continent] ?? null
+}
+
+export function wrapLongitude(lon: number): number {
+  let wrapped = lon
+  while (wrapped > 180) wrapped -= 360
+  while (wrapped < -180) wrapped += 360
+  return wrapped
+}
+
+export function clampLatitude(lat: number): number {
+  return Math.min(90, Math.max(-90, lat))
+}
+
+/** Equirectangular projection into a 360 by 180 map. */
+export function projectLatLon(
+  lat: number,
+  lon: number
+): { x: number; y: number } {
+  return {
+    x: wrapLongitude(lon) + 180,
+    y: 90 - clampLatitude(lat),
+  }
+}
+
+export function unprojectLatLon(x: number, y: number): LatLon {
+  return {
+    lon: wrapLongitude(x - 180),
+    lat: clampLatitude(90 - y),
+  }
+}
+
+export function latLonToXyz(
+  lat: number,
+  lon: number,
+  radius: number
+): { x: number; y: number; z: number } {
+  const phi = ((90 - lat) * Math.PI) / 180
+  const theta = ((lon + 180) * Math.PI) / 180
+  return {
+    x: -radius * Math.sin(phi) * Math.cos(theta),
+    y: radius * Math.cos(phi),
+    z: radius * Math.sin(phi) * Math.sin(theta),
+  }
+}
+
+export function xyzToLatLon(x: number, y: number, z: number): LatLon {
+  const radius = Math.hypot(x, y, z) || 1
+  const lat = 90 - (Math.acos(y / radius) * 180) / Math.PI
+  const lon = wrapLongitude((Math.atan2(z, -x) * 180) / Math.PI - 180)
+  return { lat, lon }
+}
+
+export function hemispheresFor(lat: number, lon: number): HemisphereId[] {
+  const wrapped = wrapLongitude(lon)
+  const northSouth: HemisphereId = lat >= 0 ? "north" : "south"
+  const eastWest: HemisphereId = wrapped >= 0 ? "east" : "west"
+  return [northSouth, eastWest]
+}
+
+export function formatLatitude(lat: number): string {
+  const abs = Math.abs(lat)
+  if (abs < 0.05) return "0°"
+  return `${abs.toFixed(0)}° ${lat > 0 ? "N" : "S"}`
+}
+
+export function formatLongitude(lon: number): string {
+  const wrapped = wrapLongitude(lon)
+  const abs = Math.abs(wrapped)
+  if (abs < 0.05) return "0°"
+  if (abs > 179.95) return "180°"
+  return `${abs.toFixed(0)}° ${wrapped > 0 ? "E" : "W"}`
+}
+
+export function formatLatLon(point: LatLon): string {
+  return `${formatLatitude(point.lat)}, ${formatLongitude(point.lon)}`
+}
+
+export function nearLatitude(
+  lat: number,
+  target: number,
+  toleranceDeg: number
+): boolean {
+  return Math.abs(lat - target) <= toleranceDeg
+}
+
+export function nearLongitude(
+  lon: number,
+  target: number,
+  toleranceDeg: number
+): boolean {
+  const delta = Math.abs(wrapLongitude(lon) - wrapLongitude(target))
+  return Math.min(delta, 360 - delta) <= toleranceDeg
+}
+
+export function nearLatLon(
+  point: LatLon,
+  target: LatLon,
+  toleranceDeg: number
+): boolean {
+  return (
+    nearLatitude(point.lat, target.lat, toleranceDeg) &&
+    nearLongitude(point.lon, target.lon, toleranceDeg)
+  )
+}
+
+/**
+ * Classroom ocean regions for water clicks.
+ * Land clicks are handled separately from country shapes.
+ */
+export function oceanFromLatLon(lat: number, lon: number): OceanId {
+  const wrapped = wrapLongitude(lon)
+  if (lat >= 66) return "arctic"
+  if (lat <= -60) return "southern"
+  if (wrapped >= 20 && wrapped <= 147 && lat <= 30) return "indian"
+  if (wrapped >= -70 && wrapped <= 20) return "atlantic"
+  return "pacific"
+}
+
+export function pointInRing(
+  lon: number,
+  lat: number,
+  ring: Array<[number, number]>
+): boolean {
+  let inside = false
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const xi = ring[i]?.[0] ?? 0
+    const yi = ring[i]?.[1] ?? 0
+    const xj = ring[j]?.[0] ?? 0
+    const yj = ring[j]?.[1] ?? 0
+    const intersects =
+      yi > lat !== yj > lat &&
+      lon < ((xj - xi) * (lat - yi)) / (yj - yi + Number.EPSILON) + xi
+    if (intersects) inside = !inside
+  }
+  return inside
+}
