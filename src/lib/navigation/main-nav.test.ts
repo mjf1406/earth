@@ -22,12 +22,13 @@ describe("mainNav", () => {
     ])
   })
 
-  it("lists a Concepts group with one page per lesson topic", () => {
+  it("lists a Concepts group with one page per topic", () => {
     expect(groupByLabel("Concepts")?.items.map((item) => item.label)).toEqual([
       "Imaginary Lines",
       "The Hemispheres",
       "The Oceans",
       "The Continents",
+      "Map Projections",
     ])
     expect(
       groupByLabel("Concepts")?.items.find(
@@ -36,6 +37,14 @@ describe("mainNav", () => {
     ).toEqual({
       to: "/concepts/grid",
       label: "Imaginary Lines",
+    })
+    expect(
+      groupByLabel("Concepts")?.items.find(
+        (item) => item.label === "Map Projections"
+      )
+    ).toEqual({
+      to: "/concepts/projections",
+      label: "Map Projections",
     })
   })
 

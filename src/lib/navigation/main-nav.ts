@@ -10,6 +10,7 @@ export type MainNavPath =
   | "/concepts/hemispheres"
   | "/concepts/oceans"
   | "/concepts/continents"
+  | "/concepts/projections"
   | "/lessons/grid"
   | "/lessons/hemispheres"
   | "/lessons/oceans"
@@ -21,6 +22,7 @@ export type MainNavChildLink = {
     | "/concepts/hemispheres"
     | "/concepts/oceans"
     | "/concepts/continents"
+    | "/concepts/projections"
     | "/lessons/grid"
     | "/lessons/hemispheres"
     | "/lessons/oceans"
@@ -60,6 +62,10 @@ export const CONCEPT_LINKS: MainNavChildLink[] = [
   {
     to: "/concepts/continents",
     label: "The Continents",
+  },
+  {
+    to: "/concepts/projections",
+    label: "Map Projections",
   },
 ]
 

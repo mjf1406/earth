@@ -16,7 +16,7 @@ export function ConceptPlaceholder({
   visual,
 }: {
   title: string
-  lessonTo: LessonPath
+  lessonTo?: LessonPath
   visual: ReactNode
 }) {
   return (
@@ -31,11 +31,13 @@ export function ConceptPlaceholder({
           <p className="text-base leading-relaxed text-white/85 lg:text-lg">
             This explorer is coming soon. You can still spin the globe.
           </p>
-          <Button asChild className="self-start">
-            <Link to={lessonTo} search={LESSON_DEFAULT_LINK_SEARCH}>
-              Open the lesson
-            </Link>
-          </Button>
+          {lessonTo ? (
+            <Button asChild className="self-start">
+              <Link to={lessonTo} search={LESSON_DEFAULT_LINK_SEARCH}>
+                Open the lesson
+              </Link>
+            </Button>
+          ) : null}
         </div>
       </div>
     </div>
