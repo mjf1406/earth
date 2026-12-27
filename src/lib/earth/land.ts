@@ -139,7 +139,11 @@ function mapRing(ring: LonLat[]): LonLat[] {
   )
 }
 
-export function landFeatureCollection(polygons: LandPolygon[]) {
+export function landFeatureCollection(
+  polygons: LandPolygon[],
+  options?: { polarRings?: boolean }
+) {
+  const polarRings = options?.polarRings ?? true
   return {
     type: "FeatureCollection" as const,
     features: polygons.map((polygon) => ({
@@ -147,7 +151,10 @@ export function landFeatureCollection(polygons: LandPolygon[]) {
       properties: { ice: polygonIsIce(polygon) },
       geometry: {
         type: "Polygon" as const,
-        coordinates: [mapRing(polygon.outer), ...polygon.holes],
+        coordinates: [
+          polarRings ? mapRing(polygon.outer) : closedMapRing(polygon.outer),
+          ...polygon.holes,
+        ],
       },
     })),
   }

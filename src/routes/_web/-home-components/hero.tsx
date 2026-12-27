@@ -58,7 +58,7 @@ export function HeroSection() {
           </div>
         </div>
 
-        <div className="relative mt-6 w-full max-w-[920px] overflow-hidden rounded-xl border bg-card shadow-lg">
+        <div className="relative mt-6 w-full max-w-[920px] overflow-hidden rounded-xl border bg-card pb-1 shadow-lg">
           <ProjectionMap />
         </div>
       </div>
