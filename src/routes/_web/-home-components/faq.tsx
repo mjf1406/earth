@@ -15,14 +15,13 @@ const faqs = [
   {
     value: "grades",
     question: "What grade levels is it for?",
-    answer:
-      "EarthSim is aimed at elementary and middle school learners, roughly grades 3–8.",
+    answer: `${APP_NAME} is aimed at elementary and middle school learners, roughly grades 3–8.`,
   },
   {
     value: "teachers",
     question: "Can teachers use it with a whole class?",
     answer:
-      "Yes. Project a lesson and have students follow the same globe and map steps.",
+      "Yes. Project a lesson and have students follow the same globe steps.",
   },
   {
     value: "accounts",

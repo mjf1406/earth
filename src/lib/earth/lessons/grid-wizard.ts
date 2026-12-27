@@ -27,7 +27,7 @@ export const GRID_STEPS: LessonStep[] = [
     paragraphs: [
       {
         pieces: [
-          { kind: "text", text: "The yellow line around the middle is the " },
+          { kind: "text", text: "The red line around the middle is the " },
           { kind: "keyword", word: "equator" },
           {
             kind: "text",
@@ -46,7 +46,7 @@ export const GRID_STEPS: LessonStep[] = [
       },
     ],
     hints: [
-      "Look for the yellow line that circles Earth halfway between the poles.",
+      "Look for the red line that circles Earth halfway between the poles.",
     ],
     task: { type: "click", target: "equator" },
   },
@@ -80,7 +80,7 @@ export const GRID_STEPS: LessonStep[] = [
     paragraphs: [
       {
         pieces: [
-          { kind: "text", text: "The other yellow line is the " },
+          { kind: "text", text: "The yellow line is the " },
           { kind: "keyword", word: "prime meridian" },
           {
             kind: "text",
@@ -141,13 +141,13 @@ export const GRID_STEPS: LessonStep[] = [
   },
   {
     id: 7,
-    title: "A flat map grid",
+    title: "The globe grid",
     paragraphs: [
       {
         pieces: [
           {
             kind: "text",
-            text: "On a flat map, latitude and longitude make a grid. The crossing of 0° latitude and 0° longitude is marked. Read that place: it is 0°, 0°.",
+            text: "Latitude and longitude make a grid on the globe. Paper maps flatten that same grid. The crossing of 0° latitude and 0° longitude is marked. Read that place: it is 0°, 0°.",
           },
         ],
       },
@@ -177,7 +177,7 @@ export const GRID_STEPS: LessonStep[] = [
       },
     ],
     hints: [
-      "Look where the two yellow lines cross, off the west coast of Africa.",
+      "Look where the red equator and the yellow prime meridian cross, off the west coast of Africa.",
     ],
     task: { type: "click", target: "origin" },
   },

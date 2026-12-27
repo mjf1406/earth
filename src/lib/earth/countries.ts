@@ -65,7 +65,7 @@ export function parseCountries(
 export async function fetchCountries(): Promise<CountryFeature[]> {
   const response = await fetch("/data/countries.geojson")
   if (!response.ok) {
-    throw new Error("Could not load the world map.")
+    throw new Error("Could not load Earth.")
   }
   const json = (await response.json()) as GeoJsonCollection
   return parseCountries(json)

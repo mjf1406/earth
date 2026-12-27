@@ -1,0 +1,154 @@
+import { wrapLongitude } from "./geo-math"
+
+export type LonLat = [number, number]
+
+export type LandPolygon = {
+  outer: LonLat[]
+  holes: LonLat[][]
+}
+
+type GeoJsonGeometry =
+  | { type: "Polygon"; coordinates: number[][][] }
+  | { type: "MultiPolygon"; coordinates: number[][][][] }
+
+type GeoJsonFeature = {
+  geometry: GeoJsonGeometry | null
+}
+
+type GeoJsonCollection = {
+  features: GeoJsonFeature[]
+}
+
+function ringFromCoords(ring: number[][]): LonLat[] {
+  return ring.map((pair) => [pair[0] ?? 0, pair[1] ?? 0] as LonLat)
+}
+
+function polygonsFromGeometry(geometry: GeoJsonGeometry): LandPolygon[] {
+  const polygons =
+    geometry.type === "Polygon" ? [geometry.coordinates] : geometry.coordinates
+  return polygons
+    .filter((polygon) => polygon.length > 0)
+    .map((polygon) => ({
+      outer: ringFromCoords(polygon[0] ?? []),
+      holes: polygon.slice(1).map(ringFromCoords),
+    }))
+}
+
+export function parseLand(collection: GeoJsonCollection): LandPolygon[] {
+  const land: LandPolygon[] = []
+  for (const feature of collection.features) {
+    if (!feature.geometry) continue
+    land.push(...polygonsFromGeometry(feature.geometry))
+  }
+  return land
+}
+
+export async function fetchLand(): Promise<LandPolygon[]> {
+  const response = await fetch("/data/land.geojson")
+  if (!response.ok) {
+    throw new Error("Could not load Earth.")
+  }
+  const json = (await response.json()) as GeoJsonCollection
+  return parseLand(json)
+}
+
+export function closeRing(ring: LonLat[]): LonLat[] {
+  if (ring.length === 0) return []
+  const first = ring[0]!
+  const last = ring[ring.length - 1]!
+  if (first[0] === last[0] && first[1] === last[1]) {
+    return ring.slice(0, -1)
+  }
+  return ring
+}
+
+export function unwrapRing(ring: LonLat[]): LonLat[] {
+  if (ring.length === 0) return []
+  const unwrapped: LonLat[] = [[ring[0]![0], ring[0]![1]]]
+  for (let index = 1; index < ring.length; index += 1) {
+    const previousLon = unwrapped[index - 1]![0]
+    let lon = ring[index]![0]
+    while (lon - previousLon > 180) lon -= 360
+    while (lon - previousLon < -180) lon += 360
+    unwrapped.push([lon, ring[index]![1]])
+  }
+  return unwrapped
+}
+
+export function ringContainsPole(ring: LonLat[]): "north" | "south" | null {
+  const open = closeRing(ring)
+  if (open.length < 3) return null
+  let wind = 0
+  let latSum = 0
+  for (let index = 0; index < open.length; index += 1) {
+    const current = open[index]!
+    const next = open[(index + 1) % open.length]!
+    wind += wrapLongitude(next[0] - current[0])
+    latSum += current[1]
+  }
+  if (Math.abs(wind) < 180) return null
+  return latSum / open.length < 0 ? "south" : "north"
+}
+
+export function polygonIsIce(polygon: LandPolygon): boolean {
+  if (ringContainsPole(polygon.outer) === "south") return true
+  return polygon.outer.every((pair) => pair[1] < -60)
+}
+
+export function preparePolarRing(
+  ring: LonLat[],
+  pole: "north" | "south"
+): LonLat[] {
+  const poleLat = pole === "south" ? -90 : 90
+  const coast = closeRing(ring).filter(
+    (pair) => Math.abs(pair[1] - poleLat) > 0.05
+  )
+  const unwrapped = unwrapRing(coast)
+  if (unwrapped.length < 3) return unwrapped
+  const startLon = unwrapped[0]![0]
+  const endLon = unwrapped[unwrapped.length - 1]![0]
+  return [...unwrapped, [endLon, poleLat], [startLon, poleLat]]
+}
+
+export function alignRingTo(ring: LonLat[], reference: LonLat[]): LonLat[] {
+  if (ring.length === 0 || reference.length === 0) return ring
+  const refLon = reference[0]![0]
+  let shift = 0
+  const lon = ring[0]![0]
+  while (lon + shift - refLon > 180) shift -= 360
+  while (lon + shift - refLon < -180) shift += 360
+  if (shift === 0) return ring
+  return ring.map((pair) => [pair[0] + shift, pair[1]] as LonLat)
+}
+
+function closedMapRing(ring: LonLat[]): LonLat[] {
+  if (ring.length === 0) return ring
+  const first = ring[0]!
+  const last = ring[ring.length - 1]!
+  if (first[0] === last[0] && first[1] === last[1]) return ring
+  return [...ring, first]
+}
+
+function mapRing(ring: LonLat[]): LonLat[] {
+  const pole = ringContainsPole(ring)
+  if (!pole) return ring
+  return closedMapRing(
+    preparePolarRing(ring, pole).map(
+      (pair) => [wrapLongitude(pair[0]), pair[1]] as LonLat
+    )
+  )
+}
+
+export function landFeatureCollection(polygons: LandPolygon[]) {
+  return {
+    type: "FeatureCollection" as const,
+    features: polygons.map((polygon) => ({
+      type: "Feature" as const,
+      properties: { ice: polygonIsIce(polygon) },
+      geometry: {
+        type: "Polygon" as const,
+        coordinates: [mapRing(polygon.outer), ...polygon.holes],
+      },
+    })),
+  }
+}

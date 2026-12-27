@@ -15,7 +15,7 @@ export function FooterSection({ className }: { className?: string }) {
         <div className="flex flex-col gap-8 sm:flex-row sm:items-start sm:justify-between md:gap-12">
           <Link to="/" className="flex w-fit items-center font-bold">
             <img
-              src="/favicon.svg"
+              src="/Earth.svg"
               alt=""
               draggable={false}
               aria-hidden
@@ -31,6 +31,7 @@ export function FooterSection({ className }: { className?: string }) {
                 <Link
                   key={item.to}
                   to={item.to}
+                  search={item.search}
                   className="font-medium text-muted-foreground hover:text-primary/90"
                 >
                   {item.label}
@@ -58,8 +59,12 @@ export function FooterSection({ className }: { className?: string }) {
 
         <Separator className="my-6" />
         <p className="text-sm text-muted-foreground">
-          &copy; {new Date().getFullYear()} {APP_NAME}. Map data from Natural
-          Earth. Earth image from NASA.
+          &copy; {new Date().getFullYear()} {APP_NAME}. Land and country shapes
+          from Natural Earth.{" "}
+          <Link to="/about" className="underline underline-offset-2">
+            Sources
+          </Link>
+          .
         </p>
       </div>
     </footer>

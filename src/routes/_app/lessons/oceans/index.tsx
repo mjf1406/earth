@@ -1,6 +1,9 @@
-import { createFileRoute } from "@tanstack/react-router"
+import {
+  createFileRoute,
+  type ErrorComponentProps,
+} from "@tanstack/react-router"
 
-import { WorldMap } from "@/components/earth/world-map"
+import { GlobeCanvas } from "@/components/earth/globe-canvas"
 import { LessonPage } from "@/components/lesson/lesson-page"
 import { useCountries } from "@/hooks/use-countries"
 import { regionAt } from "@/lib/earth/countries"
@@ -10,6 +13,10 @@ import {
   OCEANS_WIZARD_STEP_COUNT,
 } from "@/lib/earth/lessons/oceans-wizard"
 import {
+  LessonRouteError,
+  redirectInvalidLessonStep,
+} from "@/lib/earth/lessons/route-helpers"
+import {
   parseLessonRouteSearch,
   type LessonRouteSearch,
 } from "@/lib/earth/lessons/url-search"
@@ -17,8 +24,17 @@ import {
 export const Route = createFileRoute("/_app/lessons/oceans/")({
   validateSearch: (search: Record<string, unknown>): LessonRouteSearch =>
     parseLessonRouteSearch(search, OCEANS_WIZARD_STEP_COUNT),
+  beforeLoad: redirectInvalidLessonStep(
+    "/lessons/oceans",
+    OCEANS_WIZARD_STEP_COUNT
+  ),
+  errorComponent: OceansLessonRouteError,
   component: OceansLessonPage,
 })
+
+function OceansLessonRouteError(props: ErrorComponentProps) {
+  return <LessonRouteError title="Oceans" {...props} />
+}
 
 function highlightOcean(stepId: number): OceanId | null {
   if (stepId === 2) return "pacific"
@@ -38,6 +54,7 @@ function OceansLessonPage() {
     <LessonPage
       title="Oceans"
       steps={OCEAN_STEPS}
+      finishTo="/concepts/oceans"
       search={search}
       navigateSearch={(next) => {
         void navigate({ replace: true, search: next })
@@ -45,12 +62,12 @@ function OceansLessonPage() {
       visual={({ step, progress }) => {
         if (error) return <p className="p-6 text-white">{error}</p>
         if (!countries) {
-          return <p className="p-6 text-white">Loading the map...</p>
+          return <p className="p-6 text-white">Loading Earth...</p>
         }
         return (
-          <WorldMap
-            countries={countries}
+          <GlobeCanvas
             mode="oceans"
+            countries={countries}
             highlightOcean={highlightOcean(step.id)}
             foundOceans={progress.found as OceanId[]}
             onPick={(point) => {

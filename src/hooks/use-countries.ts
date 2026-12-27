@@ -15,9 +15,7 @@ export function useCountries() {
       .catch((caught: unknown) => {
         if (cancelled) return
         setError(
-          caught instanceof Error
-            ? caught.message
-            : "Could not load the world map."
+          caught instanceof Error ? caught.message : "Could not load Earth."
         )
       })
     return () => {

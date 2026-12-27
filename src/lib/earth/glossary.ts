@@ -10,7 +10,7 @@ export const GLOSSARY = {
   hemisphere:
     "Half of Earth. The equator makes north and south halves. The prime meridian and the 180° line make east and west halves.",
   continent:
-    "A very large area of land. Classroom maps usually show seven continents.",
+    "A very large area of land. Classroom lessons usually name seven continents.",
   ocean: "A huge body of salt water. Earth has five named oceans.",
 } as const
 

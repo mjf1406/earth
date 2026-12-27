@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router"
+import { ExternalLink } from "lucide-react"
 
 import { FooterSection } from "../-home-components/footer"
 import { APP_NAME } from "@/lib/constants"
@@ -16,7 +17,8 @@ function AboutPage() {
             About
           </h1>
           <p className="leading-relaxed text-muted-foreground">
-            Why {APP_NAME} exists, and where the maps come from
+            Why {APP_NAME} exists, and where the Earth drawings and country
+            shapes come from
           </p>
         </header>
 
@@ -36,24 +38,47 @@ function AboutPage() {
             <h2 className="font-heading text-2xl font-semibold tracking-tight">
               Sources
             </h2>
-            <ul className="list-inside list-disc space-y-1 leading-relaxed text-muted-foreground">
-              <li>
-                Country shapes come from{" "}
-                <a
-                  href="https://www.naturalearthdata.com/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="underline"
-                >
-                  Natural Earth
-                </a>
-                , which is public domain.
-              </li>
-              <li>
-                The globe texture is a NASA Blue Marble image of Earth, used
-                from a public Three.js example asset.
-              </li>
-            </ul>
+            <h3 className="font-heading text-lg font-semibold tracking-tight">
+              The Art
+            </h3>
+            <div className="space-y-3 leading-relaxed text-muted-foreground">
+              <p>
+                The Earth icon used as the favicon, header mark, footer mark,
+                and loading image is original EarthSim/SolSim artwork.
+              </p>
+              <p>The below is a list of art and data used on the website.</p>
+              <ul className="list-inside list-disc space-y-1 pl-1">
+                <li>
+                  Globe land, home map coastlines, and country shapes come from{" "}
+                  <a
+                    href="https://www.naturalearthdata.com/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 underline"
+                  >
+                    Natural Earth
+                    <ExternalLink aria-hidden className="size-3.5 shrink-0" />
+                    <span className="sr-only">(opens in new tab)</span>
+                  </a>
+                  , which is public domain. The lesson globe and home maps are
+                  drawn from that coastline data in the same blue-and-green
+                  style as the Earth icon.
+                </li>
+                <li>
+                  Icons on the site by{" "}
+                  <a
+                    href="https://lucide.dev/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 underline"
+                  >
+                    Lucide
+                    <ExternalLink aria-hidden className="size-3.5 shrink-0" />
+                    <span className="sr-only">(opens in new tab)</span>
+                  </a>
+                </li>
+              </ul>
+            </div>
           </section>
         </div>
       </article>

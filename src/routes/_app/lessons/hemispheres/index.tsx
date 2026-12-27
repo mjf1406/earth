@@ -1,4 +1,7 @@
-import { createFileRoute } from "@tanstack/react-router"
+import {
+  createFileRoute,
+  type ErrorComponentProps,
+} from "@tanstack/react-router"
 
 import { GlobeCanvas } from "@/components/earth/globe-canvas"
 import { LessonPage } from "@/components/lesson/lesson-page"
@@ -8,6 +11,10 @@ import {
   HEMISPHERES_WIZARD_STEP_COUNT,
 } from "@/lib/earth/lessons/hemispheres-wizard"
 import {
+  LessonRouteError,
+  redirectInvalidLessonStep,
+} from "@/lib/earth/lessons/route-helpers"
+import {
   parseLessonRouteSearch,
   type LessonRouteSearch,
 } from "@/lib/earth/lessons/url-search"
@@ -15,8 +22,17 @@ import {
 export const Route = createFileRoute("/_app/lessons/hemispheres/")({
   validateSearch: (search: Record<string, unknown>): LessonRouteSearch =>
     parseLessonRouteSearch(search, HEMISPHERES_WIZARD_STEP_COUNT),
+  beforeLoad: redirectInvalidLessonStep(
+    "/lessons/hemispheres",
+    HEMISPHERES_WIZARD_STEP_COUNT
+  ),
+  errorComponent: HemispheresLessonRouteError,
   component: HemispheresLessonPage,
 })
+
+function HemispheresLessonRouteError(props: ErrorComponentProps) {
+  return <LessonRouteError title="Four hemispheres" {...props} />
+}
 
 function highlightForStep(stepId: number): HemisphereId | null {
   if (stepId === 2) return "north"
@@ -34,6 +50,7 @@ function HemispheresLessonPage() {
     <LessonPage
       title="Four hemispheres"
       steps={HEMISPHERE_STEPS}
+      finishTo="/concepts/hemispheres"
       search={search}
       navigateSearch={(next) => {
         void navigate({ replace: true, search: next })

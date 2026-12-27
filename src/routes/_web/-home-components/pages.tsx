@@ -6,6 +6,8 @@ import {
 } from "@/components/ui/card"
 import { Link } from "@tanstack/react-router"
 
+import { LESSON_DEFAULT_LINK_SEARCH } from "@/lib/earth/lessons/url-search"
+
 const pageList = [
   {
     title: "Equator and prime meridian",
@@ -21,7 +23,7 @@ const pageList = [
   },
   {
     title: "Oceans",
-    description: "Meet the five oceans and click each one on a world map.",
+    description: "Meet the five oceans and click each one on the globe.",
     to: "/lessons/oceans" as const,
   },
   {
@@ -42,8 +44,7 @@ export function PagesSection() {
         Choose what to learn
       </h2>
       <h3 className="mx-auto mb-8 text-center text-xl text-muted-foreground md:w-1/2">
-        Each lesson walks you step by step, then asks you to click the globe or
-        map.
+        Each lesson walks you step by step, then asks you to click the globe.
       </h3>
 
       <div className="mx-auto grid w-full gap-4 sm:grid-cols-2 lg:w-[80%]">
@@ -53,7 +54,7 @@ export function PagesSection() {
             asChild
             className="h-full bg-muted/60 transition-shadow hover:shadow-lg dark:bg-card"
           >
-            <Link to={to}>
+            <Link to={to} search={LESSON_DEFAULT_LINK_SEARCH}>
               <CardHeader>
                 <CardTitle>{title}</CardTitle>
                 <CardDescription>{description}</CardDescription>

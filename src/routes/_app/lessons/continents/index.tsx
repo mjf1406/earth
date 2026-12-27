@@ -1,6 +1,9 @@
-import { createFileRoute } from "@tanstack/react-router"
+import {
+  createFileRoute,
+  type ErrorComponentProps,
+} from "@tanstack/react-router"
 
-import { WorldMap } from "@/components/earth/world-map"
+import { GlobeCanvas } from "@/components/earth/globe-canvas"
 import { LessonPage } from "@/components/lesson/lesson-page"
 import { useCountries } from "@/hooks/use-countries"
 import { regionAt } from "@/lib/earth/countries"
@@ -10,6 +13,10 @@ import {
   CONTINENTS_WIZARD_STEP_COUNT,
 } from "@/lib/earth/lessons/continents-wizard"
 import {
+  LessonRouteError,
+  redirectInvalidLessonStep,
+} from "@/lib/earth/lessons/route-helpers"
+import {
   parseLessonRouteSearch,
   type LessonRouteSearch,
 } from "@/lib/earth/lessons/url-search"
@@ -17,8 +24,17 @@ import {
 export const Route = createFileRoute("/_app/lessons/continents/")({
   validateSearch: (search: Record<string, unknown>): LessonRouteSearch =>
     parseLessonRouteSearch(search, CONTINENTS_WIZARD_STEP_COUNT),
+  beforeLoad: redirectInvalidLessonStep(
+    "/lessons/continents",
+    CONTINENTS_WIZARD_STEP_COUNT
+  ),
+  errorComponent: ContinentsLessonRouteError,
   component: ContinentsLessonPage,
 })
+
+function ContinentsLessonRouteError(props: ErrorComponentProps) {
+  return <LessonRouteError title="Seven continents" {...props} />
+}
 
 function highlightContinent(stepId: number): ContinentId | null {
   if (stepId === 2) return "africa"
@@ -40,6 +56,7 @@ function ContinentsLessonPage() {
     <LessonPage
       title="Seven continents"
       steps={CONTINENT_STEPS}
+      finishTo="/concepts/continents"
       search={search}
       navigateSearch={(next) => {
         void navigate({ replace: true, search: next })
@@ -47,12 +64,12 @@ function ContinentsLessonPage() {
       visual={({ step, progress }) => {
         if (error) return <p className="p-6 text-white">{error}</p>
         if (!countries) {
-          return <p className="p-6 text-white">Loading the map...</p>
+          return <p className="p-6 text-white">Loading Earth...</p>
         }
         return (
-          <WorldMap
-            countries={countries}
+          <GlobeCanvas
             mode="continents"
+            countries={countries}
             highlightContinent={highlightContinent(step.id)}
             foundContinents={progress.found as ContinentId[]}
             onPick={(point) => {

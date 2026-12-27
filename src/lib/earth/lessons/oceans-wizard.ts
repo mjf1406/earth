@@ -13,7 +13,7 @@ export const OCEAN_STEPS: LessonStep[] = [
           { kind: "keyword", word: "ocean" },
           {
             kind: "text",
-            text: " water. Classroom maps name five oceans: Pacific, Atlantic, Indian, Southern, and Arctic.",
+            text: " water. Drag the globe to see every side. This lesson names five oceans: Pacific, Atlantic, Indian, Southern, and Arctic.",
           },
         ],
       },
@@ -65,7 +65,9 @@ export const OCEAN_STEPS: LessonStep[] = [
         ],
       },
     ],
-    hints: ["Find the ocean just south of India."],
+    hints: [
+      "Drag the globe until you see India, then click the ocean just south of it.",
+    ],
     task: { type: "click", target: "indian" },
   },
   {
@@ -76,7 +78,7 @@ export const OCEAN_STEPS: LessonStep[] = [
         pieces: [
           {
             kind: "text",
-            text: "The Southern Ocean circles Antarctica at the bottom of the map. Click the Southern Ocean.",
+            text: "The Southern Ocean circles Antarctica near the South Pole. Click the Southern Ocean.",
           },
         ],
       },
@@ -92,12 +94,14 @@ export const OCEAN_STEPS: LessonStep[] = [
         pieces: [
           {
             kind: "text",
-            text: "The Arctic Ocean is the smallest ocean. It sits at the top of the map, around the North Pole. Click the Arctic Ocean.",
+            text: "The Arctic Ocean is the smallest ocean. It sits around the North Pole. Click the Arctic Ocean.",
           },
         ],
       },
     ],
-    hints: ["Look at the water at the very top of the map."],
+    hints: [
+      "Spin the globe toward the North Pole and look at the water there.",
+    ],
     task: { type: "click", target: "arctic" },
   },
   {
@@ -142,7 +146,7 @@ export const OCEAN_STEPS: LessonStep[] = [
       },
     ],
     hints: [
-      "Start with the easy edges: Arctic at the top, Southern at the bottom.",
+      "Start with the poles: Arctic around the north, Southern around Antarctica.",
     ],
     task: {
       type: "click-all",

@@ -13,6 +13,10 @@ import { Route as AppRouteRouteImport } from './routes/_app/route'
 import { Route as WebRouteRouteImport } from './routes/_web/route'
 import { Route as WebIndexRouteImport } from './routes/_web/index'
 import { Route as WebAboutIndexRouteImport } from './routes/_web/about/index'
+import { Route as AppConceptsContinentsIndexRouteImport } from './routes/_app/concepts/continents/index'
+import { Route as AppConceptsGridIndexRouteImport } from './routes/_app/concepts/grid/index'
+import { Route as AppConceptsHemispheresIndexRouteImport } from './routes/_app/concepts/hemispheres/index'
+import { Route as AppConceptsOceansIndexRouteImport } from './routes/_app/concepts/oceans/index'
 import { Route as AppLessonsContinentsIndexRouteImport } from './routes/_app/lessons/continents/index'
 import { Route as AppLessonsGridIndexRouteImport } from './routes/_app/lessons/grid/index'
 import { Route as AppLessonsHemispheresIndexRouteImport } from './routes/_app/lessons/hemispheres/index'
@@ -35,6 +39,28 @@ const WebAboutIndexRoute = WebAboutIndexRouteImport.update({
   id: '/about/',
   path: '/about/',
   getParentRoute: () => WebRouteRoute,
+} as any)
+const AppConceptsContinentsIndexRoute =
+  AppConceptsContinentsIndexRouteImport.update({
+    id: '/concepts/continents/',
+    path: '/concepts/continents/',
+    getParentRoute: () => AppRouteRoute,
+  } as any)
+const AppConceptsGridIndexRoute = AppConceptsGridIndexRouteImport.update({
+  id: '/concepts/grid/',
+  path: '/concepts/grid/',
+  getParentRoute: () => AppRouteRoute,
+} as any)
+const AppConceptsHemispheresIndexRoute =
+  AppConceptsHemispheresIndexRouteImport.update({
+    id: '/concepts/hemispheres/',
+    path: '/concepts/hemispheres/',
+    getParentRoute: () => AppRouteRoute,
+  } as any)
+const AppConceptsOceansIndexRoute = AppConceptsOceansIndexRouteImport.update({
+  id: '/concepts/oceans/',
+  path: '/concepts/oceans/',
+  getParentRoute: () => AppRouteRoute,
 } as any)
 const AppLessonsContinentsIndexRoute =
   AppLessonsContinentsIndexRouteImport.update({
@@ -62,6 +88,10 @@ const AppLessonsOceansIndexRoute = AppLessonsOceansIndexRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof WebIndexRoute
   '/about/': typeof WebAboutIndexRoute
+  '/concepts/continents/': typeof AppConceptsContinentsIndexRoute
+  '/concepts/grid/': typeof AppConceptsGridIndexRoute
+  '/concepts/hemispheres/': typeof AppConceptsHemispheresIndexRoute
+  '/concepts/oceans/': typeof AppConceptsOceansIndexRoute
   '/lessons/continents/': typeof AppLessonsContinentsIndexRoute
   '/lessons/grid/': typeof AppLessonsGridIndexRoute
   '/lessons/hemispheres/': typeof AppLessonsHemispheresIndexRoute
@@ -70,6 +100,10 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof WebIndexRoute
   '/about': typeof WebAboutIndexRoute
+  '/concepts/continents': typeof AppConceptsContinentsIndexRoute
+  '/concepts/grid': typeof AppConceptsGridIndexRoute
+  '/concepts/hemispheres': typeof AppConceptsHemispheresIndexRoute
+  '/concepts/oceans': typeof AppConceptsOceansIndexRoute
   '/lessons/continents': typeof AppLessonsContinentsIndexRoute
   '/lessons/grid': typeof AppLessonsGridIndexRoute
   '/lessons/hemispheres': typeof AppLessonsHemispheresIndexRoute
@@ -81,6 +115,10 @@ export interface FileRoutesById {
   '/_web': typeof WebRouteRouteWithChildren
   '/_web/': typeof WebIndexRoute
   '/_web/about/': typeof WebAboutIndexRoute
+  '/_app/concepts/continents/': typeof AppConceptsContinentsIndexRoute
+  '/_app/concepts/grid/': typeof AppConceptsGridIndexRoute
+  '/_app/concepts/hemispheres/': typeof AppConceptsHemispheresIndexRoute
+  '/_app/concepts/oceans/': typeof AppConceptsOceansIndexRoute
   '/_app/lessons/continents/': typeof AppLessonsContinentsIndexRoute
   '/_app/lessons/grid/': typeof AppLessonsGridIndexRoute
   '/_app/lessons/hemispheres/': typeof AppLessonsHemispheresIndexRoute
@@ -91,6 +129,10 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/about/'
+    | '/concepts/continents/'
+    | '/concepts/grid/'
+    | '/concepts/hemispheres/'
+    | '/concepts/oceans/'
     | '/lessons/continents/'
     | '/lessons/grid/'
     | '/lessons/hemispheres/'
@@ -99,6 +141,10 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/about'
+    | '/concepts/continents'
+    | '/concepts/grid'
+    | '/concepts/hemispheres'
+    | '/concepts/oceans'
     | '/lessons/continents'
     | '/lessons/grid'
     | '/lessons/hemispheres'
@@ -109,6 +155,10 @@ export interface FileRouteTypes {
     | '/_web'
     | '/_web/'
     | '/_web/about/'
+    | '/_app/concepts/continents/'
+    | '/_app/concepts/grid/'
+    | '/_app/concepts/hemispheres/'
+    | '/_app/concepts/oceans/'
     | '/_app/lessons/continents/'
     | '/_app/lessons/grid/'
     | '/_app/lessons/hemispheres/'
@@ -150,6 +200,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WebAboutIndexRouteImport
       parentRoute: typeof WebRouteRoute
     }
+    '/_app/concepts/continents/': {
+      id: '/_app/concepts/continents/'
+      path: '/concepts/continents'
+      fullPath: '/concepts/continents/'
+      preLoaderRoute: typeof AppConceptsContinentsIndexRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
+    '/_app/concepts/grid/': {
+      id: '/_app/concepts/grid/'
+      path: '/concepts/grid'
+      fullPath: '/concepts/grid/'
+      preLoaderRoute: typeof AppConceptsGridIndexRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
+    '/_app/concepts/hemispheres/': {
+      id: '/_app/concepts/hemispheres/'
+      path: '/concepts/hemispheres'
+      fullPath: '/concepts/hemispheres/'
+      preLoaderRoute: typeof AppConceptsHemispheresIndexRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
+    '/_app/concepts/oceans/': {
+      id: '/_app/concepts/oceans/'
+      path: '/concepts/oceans'
+      fullPath: '/concepts/oceans/'
+      preLoaderRoute: typeof AppConceptsOceansIndexRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
     '/_app/lessons/continents/': {
       id: '/_app/lessons/continents/'
       path: '/lessons/continents'
@@ -182,6 +260,10 @@ declare module '@tanstack/react-router' {
 }
 
 interface AppRouteRouteChildren {
+  AppConceptsContinentsIndexRoute: typeof AppConceptsContinentsIndexRoute
+  AppConceptsGridIndexRoute: typeof AppConceptsGridIndexRoute
+  AppConceptsHemispheresIndexRoute: typeof AppConceptsHemispheresIndexRoute
+  AppConceptsOceansIndexRoute: typeof AppConceptsOceansIndexRoute
   AppLessonsContinentsIndexRoute: typeof AppLessonsContinentsIndexRoute
   AppLessonsGridIndexRoute: typeof AppLessonsGridIndexRoute
   AppLessonsHemispheresIndexRoute: typeof AppLessonsHemispheresIndexRoute
@@ -189,6 +271,10 @@ interface AppRouteRouteChildren {
 }
 
 const AppRouteRouteChildren: AppRouteRouteChildren = {
+  AppConceptsContinentsIndexRoute: AppConceptsContinentsIndexRoute,
+  AppConceptsGridIndexRoute: AppConceptsGridIndexRoute,
+  AppConceptsHemispheresIndexRoute: AppConceptsHemispheresIndexRoute,
+  AppConceptsOceansIndexRoute: AppConceptsOceansIndexRoute,
   AppLessonsContinentsIndexRoute: AppLessonsContinentsIndexRoute,
   AppLessonsGridIndexRoute: AppLessonsGridIndexRoute,
   AppLessonsHemispheresIndexRoute: AppLessonsHemispheresIndexRoute,

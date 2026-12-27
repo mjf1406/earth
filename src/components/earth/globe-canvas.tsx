@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react"
+import { useEffect, useRef, useState } from "react"
 import * as THREE from "three"
 import { OrbitControls } from "three/addons/controls/OrbitControls.js"
 import {
@@ -6,48 +6,73 @@ import {
   CSS2DRenderer,
 } from "three/addons/renderers/CSS2DRenderer.js"
 
+import type { CountryFeature } from "@/lib/earth/countries"
+import { regionAt } from "@/lib/earth/countries"
 import {
+  EARTH_ICE,
+  EARTH_LAND,
+  EARTH_OCEAN,
+  EQUATOR_LINE,
+  PRIME_MERIDIAN_LINE,
+  TROPIC_CANCER_LAT,
+  TROPIC_CANCER_LINE,
+  TROPIC_CAPRICORN_LAT,
+  TROPIC_CAPRICORN_LINE,
+} from "@/lib/earth/earth-style"
+import {
+  CONTINENT_LABELS,
   latLonToXyz,
   xyzToLatLon,
+  type ContinentId,
   type HemisphereId,
   type LatLon,
+  type OceanId,
+  OCEAN_LABELS,
 } from "@/lib/earth/geo-math"
+import {
+  CONTINENT_FILL,
+  countryFill,
+  countryOutline,
+  disposeObject,
+  landFill,
+  landOutline,
+  latLonBandTint,
+  lineFromLatLon,
+  setLineMaterialResolution,
+  thickLineFromLatLon,
+} from "@/lib/earth/globe-geometry"
+import { fetchLand, polygonIsIce } from "@/lib/earth/land"
 
 export type GlobeMarker = LatLon & {
   id: string
   label: string
 }
 
+export type GlobeCanvasMode = "plain" | "grid" | "continents" | "oceans"
+
 export type GlobeCanvasProps = {
+  mode?: GlobeCanvasMode
+  countries?: CountryFeature[] | null
   showEquator?: boolean
   showPrimeMeridian?: boolean
+  showTropics?: boolean
   showGrid?: boolean
   highlightHemisphere?: HemisphereId | null
+  highlightContinent?: ContinentId | null
+  highlightOcean?: OceanId | null
+  foundContinents?: ContinentId[]
+  foundOceans?: OceanId[]
   markers?: GlobeMarker[]
   onPick?: (point: LatLon) => void
   onSpin?: () => void
 }
 
-const EARTH_RADIUS = 1
-
-function lineFromLatLon(
-  points: LatLon[],
-  color: number,
-  radius = EARTH_RADIUS * 1.01
-) {
-  const positions = points.flatMap((point) => {
-    const xyz = latLonToXyz(point.lat, point.lon, radius)
-    return [xyz.x, xyz.y, xyz.z]
-  })
-  const geometry = new THREE.BufferGeometry()
-  geometry.setAttribute(
-    "position",
-    new THREE.Float32BufferAttribute(positions, 3)
-  )
-  return new THREE.Line(
-    geometry,
-    new THREE.LineBasicMaterial({ color, linewidth: 2 })
-  )
+const OCEAN_LABEL_POINTS: Record<OceanId, LatLon> = {
+  pacific: { lat: 0, lon: -150 },
+  atlantic: { lat: 10, lon: -30 },
+  indian: { lat: -20, lon: 80 },
+  southern: { lat: -68, lon: 0 },
+  arctic: { lat: 80, lon: 0 },
 }
 
 function meridianPoints(lon: number): LatLon[] {
@@ -66,30 +91,68 @@ function parallelPoints(lat: number): LatLon[] {
   return points
 }
 
+const ZERO_LINE_WIDTH = 5
+const TROPIC_LINE_WIDTH = 3
+
+function makeLabel(text: string, active: boolean) {
+  const element = document.createElement("div")
+  element.textContent = text
+  element.style.color = active ? "#fef9c3" : "white"
+  element.style.fontSize = "12px"
+  element.style.padding = "2px 6px"
+  element.style.borderRadius = "999px"
+  element.style.background = active
+    ? "rgba(14,116,144,0.9)"
+    : "rgba(15,23,42,0.75)"
+  return element
+}
+
 export function GlobeCanvas({
+  mode = "plain",
+  countries = null,
   showEquator = false,
   showPrimeMeridian = false,
+  showTropics = false,
   showGrid = false,
   highlightHemisphere = null,
+  highlightContinent = null,
+  highlightOcean = null,
+  foundContinents = [],
+  foundOceans = [],
   markers = [],
   onPick,
   onSpin,
 }: GlobeCanvasProps) {
   const mountRef = useRef<HTMLDivElement>(null)
+  const [hover, setHover] = useState<string | null>(null)
   const propsRef = useRef({
+    mode,
+    countries,
     showEquator,
     showPrimeMeridian,
+    showTropics,
     showGrid,
     highlightHemisphere,
+    highlightContinent,
+    highlightOcean,
+    foundContinents,
+    foundOceans,
     markers,
     onPick,
     onSpin,
   })
   propsRef.current = {
+    mode,
+    countries,
     showEquator,
     showPrimeMeridian,
+    showTropics,
     showGrid,
     highlightHemisphere,
+    highlightContinent,
+    highlightOcean,
+    foundContinents,
+    foundOceans,
     markers,
     onPick,
     onSpin,
@@ -129,15 +192,16 @@ export function GlobeCanvas({
     sun.position.set(4, 2, 3)
     scene.add(ambient, sun)
 
-    const texture = new THREE.TextureLoader().load(
-      "/textures/earth-blue-marble.jpg"
-    )
-    texture.colorSpace = THREE.SRGBColorSpace
-    const earth = new THREE.Mesh(
-      new THREE.SphereGeometry(EARTH_RADIUS, 64, 48),
-      new THREE.MeshPhongMaterial({ map: texture })
-    )
+    const earthMaterial = new THREE.MeshPhongMaterial({
+      color: EARTH_OCEAN,
+      shininess: 18,
+    })
+    const earthGeometry = new THREE.SphereGeometry(1, 64, 48)
+    const earth = new THREE.Mesh(earthGeometry, earthMaterial)
     scene.add(earth)
+
+    const landGroup = new THREE.Group()
+    scene.add(landGroup)
 
     const overlay = new THREE.Group()
     scene.add(overlay)
@@ -157,25 +221,26 @@ export function GlobeCanvas({
       camera.updateProjectionMatrix()
       renderer.setSize(width, height)
       labelRenderer.setSize(width, height)
+      setLineMaterialResolution(overlay, width, height)
     }
     resize()
     const observer = new ResizeObserver(resize)
     observer.observe(mount)
     requestAnimationFrame(resize)
 
-    const rebuildOverlay = () => {
-      while (overlay.children.length > 0) {
-        const child = overlay.children[0]
-        overlay.remove(child)
-        if (child instanceof THREE.Line) {
-          child.geometry.dispose()
-          const material = child.material
-          if (!Array.isArray(material)) material.dispose()
-        }
+    const clearGroup = (group: THREE.Group) => {
+      while (group.children.length > 0) {
+        const child = group.children[0]!
+        group.remove(child)
+        disposeObject(child)
       }
+    }
 
+    const rebuildOverlay = () => {
+      clearGroup(overlay)
       const current = propsRef.current
-      if (current.showGrid) {
+      const drawGrid = current.showGrid || current.mode === "grid"
+      if (drawGrid) {
         for (const lat of [-60, -30, 30, 60]) {
           overlay.add(lineFromLatLon(parallelPoints(lat), 0xcbd5e1))
         }
@@ -183,38 +248,174 @@ export function GlobeCanvas({
           overlay.add(lineFromLatLon(meridianPoints(lon), 0xcbd5e1))
         }
       }
-      if (current.showEquator || current.showGrid) {
-        overlay.add(lineFromLatLon(parallelPoints(0), 0xfacc15))
+      const resolution = {
+        width: mount.clientWidth || 1,
+        height: mount.clientHeight || 1,
       }
-      if (current.showPrimeMeridian || current.showGrid) {
-        overlay.add(lineFromLatLon(meridianPoints(0), 0xfacc15))
+      if (current.showTropics) {
+        overlay.add(
+          thickLineFromLatLon(parallelPoints(TROPIC_CANCER_LAT), {
+            color: TROPIC_CANCER_LINE,
+            linewidth: TROPIC_LINE_WIDTH,
+            dashed: true,
+            dashSize: 0.05,
+            gapSize: 0.04,
+            resolution,
+          })
+        )
+        overlay.add(
+          thickLineFromLatLon(parallelPoints(TROPIC_CAPRICORN_LAT), {
+            color: TROPIC_CAPRICORN_LINE,
+            linewidth: TROPIC_LINE_WIDTH,
+            dashed: true,
+            dashSize: 0.24,
+            gapSize: 0.1,
+            resolution,
+          })
+        )
+      }
+      if (current.showEquator || drawGrid) {
+        overlay.add(
+          thickLineFromLatLon(parallelPoints(0), {
+            color: EQUATOR_LINE,
+            linewidth: ZERO_LINE_WIDTH,
+            resolution,
+          })
+        )
+      }
+      if (current.showPrimeMeridian || drawGrid) {
+        overlay.add(
+          thickLineFromLatLon(meridianPoints(0), {
+            color: PRIME_MERIDIAN_LINE,
+            linewidth: ZERO_LINE_WIDTH,
+            resolution,
+          })
+        )
       }
       if (current.highlightHemisphere) {
-        overlay.add(hemisphereTint(current.highlightHemisphere))
+        overlay.add(latLonBandTint(current.highlightHemisphere, 0x38bdf8, 0.22))
+      }
+      if (current.mode === "oceans") {
+        overlay.add(latLonBandTint("arctic", 0x38bdf8, 0.18))
+        overlay.add(latLonBandTint("southern", 0x38bdf8, 0.18))
+        if (
+          current.highlightOcean === "arctic" ||
+          current.foundOceans.includes("arctic")
+        ) {
+          overlay.add(latLonBandTint("arctic", 0x7dd3fc, 0.32))
+        }
+        if (
+          current.highlightOcean === "southern" ||
+          current.foundOceans.includes("southern")
+        ) {
+          overlay.add(latLonBandTint("southern", 0x7dd3fc, 0.32))
+        }
+      }
+      if (
+        current.countries &&
+        (current.mode === "continents" || current.mode === "oceans")
+      ) {
+        for (const country of current.countries) {
+          const continent = country.continent
+          const found =
+            continent != null && current.foundContinents.includes(continent)
+          const active =
+            continent != null && continent === current.highlightContinent
+          const dimmed =
+            current.mode === "continents" &&
+            current.highlightContinent != null &&
+            !active &&
+            !found
+          const fill =
+            current.mode === "oceans"
+              ? "#d9c7a1"
+              : continent
+                ? CONTINENT_FILL[continent]
+                : "#cbb892"
+          const opacity =
+            current.mode === "continents" ? (dimmed ? 0.18 : 0.42) : 0.28
+          const stroke = active || found ? 0xfff7d6 : 0x1f3b2c
+          for (const ring of country.rings) {
+            overlay.add(countryFill(ring, fill, opacity))
+            overlay.add(countryOutline(ring, stroke))
+          }
+        }
       }
     }
 
     const rebuildLabels = () => {
-      while (labelGroup.children.length > 0) {
-        labelGroup.remove(labelGroup.children[0]!)
-      }
-      for (const marker of propsRef.current.markers) {
-        const element = document.createElement("div")
-        element.textContent = marker.label
-        element.style.color = "white"
-        element.style.fontSize = "12px"
-        element.style.padding = "2px 6px"
-        element.style.borderRadius = "999px"
-        element.style.background = "rgba(15,23,42,0.75)"
-        const label = new CSS2DObject(element)
-        const xyz = latLonToXyz(marker.lat, marker.lon, EARTH_RADIUS * 1.05)
+      clearGroup(labelGroup)
+      const current = propsRef.current
+      for (const marker of current.markers) {
+        const label = new CSS2DObject(makeLabel(marker.label, true))
+        const xyz = latLonToXyz(marker.lat, marker.lon, 1.05)
         label.position.set(xyz.x, xyz.y, xyz.z)
         labelGroup.add(label)
+      }
+      if (current.mode === "oceans") {
+        for (const ocean of Object.keys(OCEAN_LABEL_POINTS) as OceanId[]) {
+          const point = OCEAN_LABEL_POINTS[ocean]
+          const active =
+            current.highlightOcean === ocean ||
+            current.foundOceans.includes(ocean)
+          const label = new CSS2DObject(makeLabel(OCEAN_LABELS[ocean], active))
+          const xyz = latLonToXyz(point.lat, point.lon, 1.06)
+          label.position.set(xyz.x, xyz.y, xyz.z)
+          labelGroup.add(label)
+        }
+      }
+      if (current.mode === "continents") {
+        const shown = new Set<ContinentId>([
+          ...current.foundContinents,
+          ...(current.highlightContinent ? [current.highlightContinent] : []),
+        ])
+        const centers: Record<ContinentId, LatLon> = {
+          africa: { lat: 2, lon: 20 },
+          antarctica: { lat: -80, lon: 0 },
+          asia: { lat: 45, lon: 90 },
+          australia: { lat: -25, lon: 134 },
+          europe: { lat: 54, lon: 15 },
+          "north-america": { lat: 45, lon: -100 },
+          "south-america": { lat: -15, lon: -60 },
+        }
+        for (const continent of shown) {
+          const point = centers[continent]
+          const label = new CSS2DObject(
+            makeLabel(CONTINENT_LABELS[continent], true)
+          )
+          const xyz = latLonToXyz(point.lat, point.lon, 1.06)
+          label.position.set(xyz.x, xyz.y, xyz.z)
+          labelGroup.add(label)
+        }
       }
     }
 
     rebuildOverlay()
     rebuildLabels()
+
+    let cancelled = false
+    fetchLand()
+      .then((polygons) => {
+        if (cancelled) return
+        for (const polygon of polygons) {
+          const color = polygonIsIce(polygon) ? EARTH_ICE : EARTH_LAND
+          landGroup.add(landFill(polygon, color))
+          landGroup.add(landOutline(polygon))
+        }
+      })
+      .catch(() => {
+        // Keep the ocean sphere if land shapes fail to load.
+      })
+
+    const pickPoint = (event: PointerEvent) => {
+      const rect = renderer.domElement.getBoundingClientRect()
+      pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1
+      pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1
+      raycaster.setFromCamera(pointer, camera)
+      const hit = raycaster.intersectObject(earth)[0]
+      if (!hit) return null
+      return xyzToLatLon(hit.point.x, hit.point.y, hit.point.z)
+    }
 
     const handlePointerDown = (event: PointerEvent) => {
       dragged = false
@@ -229,6 +430,18 @@ export function GlobeCanvas({
       ) {
         dragged = true
       }
+      const current = propsRef.current
+      if (current.mode !== "continents" || !current.countries) {
+        setHover(null)
+        return
+      }
+      const point = pickPoint(event)
+      if (!point) {
+        setHover(null)
+        return
+      }
+      const region = regionAt(current.countries, point)
+      setHover(region.kind === "continent" ? CONTINENT_LABELS[region.id] : null)
     }
     const handlePointerUp = (event: PointerEvent) => {
       if (dragged) {
@@ -236,15 +449,9 @@ export function GlobeCanvas({
         return
       }
       if (!propsRef.current.onPick) return
-      const rect = renderer.domElement.getBoundingClientRect()
-      pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1
-      pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1
-      raycaster.setFromCamera(pointer, camera)
-      const hit = raycaster.intersectObject(earth)[0]
-      if (!hit) return
-      propsRef.current.onPick(
-        xyzToLatLon(hit.point.x, hit.point.y, hit.point.z)
-      )
+      const point = pickPoint(event)
+      if (!point) return
+      propsRef.current.onPick(point)
     }
 
     renderer.domElement.addEventListener("pointerdown", handlePointerDown)
@@ -258,14 +465,28 @@ export function GlobeCanvas({
       frame = requestAnimationFrame(animate)
       const current = propsRef.current
       const overlayKey = [
+        current.mode,
+        current.countries?.length ?? 0,
         current.showEquator,
         current.showPrimeMeridian,
+        current.showTropics,
         current.showGrid,
         current.highlightHemisphere,
+        current.highlightContinent,
+        current.highlightOcean,
+        current.foundContinents.join(","),
+        current.foundOceans.join(","),
       ].join("|")
-      const markerKey = current.markers
-        .map((marker) => `${marker.id}:${marker.lat}:${marker.lon}`)
-        .join("|")
+      const markerKey = [
+        current.mode,
+        current.highlightContinent,
+        current.highlightOcean,
+        current.foundContinents.join(","),
+        current.foundOceans.join(","),
+        current.markers
+          .map((marker) => `${marker.id}:${marker.lat}:${marker.lon}`)
+          .join("|"),
+      ].join("||")
       if (overlayKey !== lastOverlayKey) {
         lastOverlayKey = overlayKey
         rebuildOverlay()
@@ -281,42 +502,71 @@ export function GlobeCanvas({
     animate()
 
     return () => {
+      cancelled = true
       cancelAnimationFrame(frame)
       observer.disconnect()
       renderer.domElement.removeEventListener("pointerdown", handlePointerDown)
       renderer.domElement.removeEventListener("pointermove", handlePointerMove)
       renderer.domElement.removeEventListener("pointerup", handlePointerUp)
+      clearGroup(landGroup)
+      clearGroup(overlay)
+      clearGroup(labelGroup)
       controls.dispose()
+      earthGeometry.dispose()
+      earthMaterial.dispose()
       renderer.dispose()
-      texture.dispose()
       mount.replaceChildren()
     }
   }, [])
 
-  return <div ref={mountRef} className="relative h-full w-full" />
-}
-
-function hemisphereTint(hemisphere: HemisphereId) {
-  const geometry = new THREE.SphereGeometry(
-    EARTH_RADIUS * 1.015,
-    48,
-    32,
-    hemisphere === "east" || hemisphere === "west" ? 0 : 0,
-    Math.PI * 2,
-    hemisphere === "south" ? Math.PI / 2 : 0,
-    hemisphere === "north" || hemisphere === "south" ? Math.PI / 2 : Math.PI
-  )
-  if (hemisphere === "east" || hemisphere === "west") {
-    geometry.rotateY(hemisphere === "east" ? 0 : Math.PI)
-  }
-  return new THREE.Mesh(
-    geometry,
-    new THREE.MeshBasicMaterial({
-      color: 0x38bdf8,
-      transparent: true,
-      opacity: 0.22,
-      side: THREE.DoubleSide,
-      depthWrite: false,
-    })
+  return (
+    <div className="relative h-full w-full">
+      <div ref={mountRef} className="h-full w-full" />
+      {showTropics ? (
+        <ul className="pointer-events-none absolute top-3 left-3 z-10 space-y-1 rounded-lg bg-black/55 px-2 py-1.5 text-xs text-white">
+          {showEquator ? (
+            <li className="flex items-center gap-2">
+              <span
+                className="h-1 w-6 rounded-full"
+                style={{ background: EQUATOR_LINE }}
+              />
+              Equator
+            </li>
+          ) : null}
+          {showPrimeMeridian ? (
+            <li className="flex items-center gap-2">
+              <span
+                className="h-1 w-6 rounded-full"
+                style={{ background: PRIME_MERIDIAN_LINE }}
+              />
+              Prime meridian
+            </li>
+          ) : null}
+          <li className="flex items-center gap-2">
+            <span
+              className="h-0.5 w-6"
+              style={{
+                background: `repeating-linear-gradient(90deg, ${TROPIC_CANCER_LINE} 0 3px, transparent 3px 6px)`,
+              }}
+            />
+            Tropic of Cancer
+          </li>
+          <li className="flex items-center gap-2">
+            <span
+              className="h-0.5 w-6"
+              style={{
+                background: `repeating-linear-gradient(90deg, ${TROPIC_CAPRICORN_LINE} 0 10px, transparent 10px 14px)`,
+              }}
+            />
+            Tropic of Capricorn
+          </li>
+        </ul>
+      ) : null}
+      {hover ? (
+        <p className="pointer-events-none absolute top-3 left-3 z-10 rounded-lg bg-black/55 px-2 py-1 text-xs text-white">
+          {hover}
+        </p>
+      ) : null}
+    </div>
   )
 }

@@ -33,7 +33,7 @@ export const HEMISPHERE_STEPS: LessonStep[] = [
         ],
       },
     ],
-    hints: ["The Northern Hemisphere is above the yellow equator line."],
+    hints: ["The Northern Hemisphere is above the red equator line."],
     task: { type: "click", target: "north" },
   },
   {

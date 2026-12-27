@@ -1,6 +1,7 @@
 import { ArrowRight } from "lucide-react"
 import { Link } from "@tanstack/react-router"
 
+import { ProjectionMap } from "@/components/earth/projection-map"
 import { Badge } from "@/components/ui/badge"
 import { buttonVariants } from "@/components/ui/button"
 import { APP_NAME } from "@/lib/constants"
@@ -22,7 +23,7 @@ export function HeroSection() {
             <h1 className="font-heading tracking-tight text-foreground">
               {APP_NAME} is a place to explore{" "}
               <span className="bg-linear-to-r from-primary to-[color-mix(in_oklch,var(--primary)_55%,oklch(0.7_0.12_145))] bg-clip-text px-1 text-transparent">
-                Earth and maps
+                Earth
               </span>
             </h1>
           </div>
@@ -52,17 +53,13 @@ export function HeroSection() {
                 "h-11 w-5/6 rounded-xl text-base font-bold md:w-auto md:min-w-44"
               )}
             >
-              About EarthSim
+              About {APP_NAME}
             </Link>
           </div>
         </div>
 
         <div className="relative mt-6 w-full max-w-[920px] overflow-hidden rounded-xl border bg-card shadow-lg">
-          <img
-            src="/textures/earth-blue-marble.jpg"
-            alt="Earth from space, showing oceans and continents"
-            className="aspect-16/10 w-full object-cover"
-          />
+          <ProjectionMap />
         </div>
       </div>
     </section>

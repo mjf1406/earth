@@ -13,7 +13,7 @@ export const CONTINENT_STEPS: LessonStep[] = [
           { kind: "keyword", word: "continent" },
           {
             kind: "text",
-            text: " is a huge area of land. This lesson uses the seven-continent model: Africa, Antarctica, Asia, Australia, Europe, North America, and South America.",
+            text: " is a huge area of land. Drag the globe to see every side. This lesson uses the seven-continent model: Africa, Antarctica, Asia, Australia, Europe, North America, and South America.",
           },
         ],
       },
@@ -28,7 +28,9 @@ export const CONTINENT_STEPS: LessonStep[] = [
         pieces: [{ kind: "text", text: "Click the continent of Africa." }],
       },
     ],
-    hints: ["Africa is the large continent south of Europe."],
+    hints: [
+      "Drag the globe until Africa is in view. It is the large continent south of Europe.",
+    ],
     task: { type: "click", target: "africa" },
   },
   {
@@ -39,12 +41,12 @@ export const CONTINENT_STEPS: LessonStep[] = [
         pieces: [
           {
             kind: "text",
-            text: "Click Antarctica, the icy continent at the bottom of the map.",
+            text: "Click Antarctica, the icy continent around the South Pole.",
           },
         ],
       },
     ],
-    hints: ["Antarctica stretches along the bottom edge of the map."],
+    hints: ["Spin the globe toward the South Pole to find Antarctica."],
     task: { type: "click", target: "antarctica" },
   },
   {

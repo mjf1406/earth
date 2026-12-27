@@ -2,7 +2,6 @@ import {
   BookOpen,
   Globe2,
   GraduationCap,
-  Map,
   ShieldCheck,
   Sparkles,
   type LucideIcon,
@@ -22,10 +21,10 @@ const featureList: Array<{
       "Equator, prime meridian, and hemispheres make more sense on a round Earth.",
   },
   {
-    icon: Map,
-    title: "A map you can click",
+    icon: Globe2,
+    title: "A globe you can click",
     description:
-      "Oceans and continents are easier to name on a flat world map.",
+      "Oceans and continents are easier to name when you can spin Earth and tap a place.",
   },
   {
     icon: Sparkles,
@@ -60,7 +59,7 @@ export function FeaturesSection() {
         Features
       </h2>
       <h2 className="mb-4 text-center font-heading text-3xl font-bold md:text-4xl">
-        Built for learning maps
+        Built for learning Earth
       </h2>
       <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {featureList.map(({ icon: Icon, title, description }) => (

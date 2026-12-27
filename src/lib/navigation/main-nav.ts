@@ -1,39 +1,94 @@
-export type MainNavLink = {
-  kind: "link"
+import {
+  LESSON_DEFAULT_LINK_SEARCH,
+  type LessonRouteSearch,
+} from "@/lib/earth/lessons/url-search"
+
+export type MainNavPath =
+  | "/"
+  | "/about"
+  | "/concepts/grid"
+  | "/concepts/hemispheres"
+  | "/concepts/oceans"
+  | "/concepts/continents"
+  | "/lessons/grid"
+  | "/lessons/hemispheres"
+  | "/lessons/oceans"
+  | "/lessons/continents"
+
+export type MainNavChildLink = {
   to:
-    | "/"
-    | "/about"
+    | "/concepts/grid"
+    | "/concepts/hemispheres"
+    | "/concepts/oceans"
+    | "/concepts/continents"
     | "/lessons/grid"
     | "/lessons/hemispheres"
     | "/lessons/oceans"
     | "/lessons/continents"
   label: string
+  search?: LessonRouteSearch
+}
+
+export type MainNavLink = {
+  kind: "link"
+  to: MainNavPath
+  label: string
+  search?: LessonRouteSearch
 }
 
 export type MainNavGroup = {
   kind: "group"
   label: string
-  items: Array<{
-    to:
-      | "/lessons/grid"
-      | "/lessons/hemispheres"
-      | "/lessons/oceans"
-      | "/lessons/continents"
-    label: string
-  }>
+  items: MainNavChildLink[]
 }
 
 export type MainNavEntry = MainNavLink | MainNavGroup
 
-export const LESSON_LINKS: MainNavGroup["items"] = [
-  { to: "/lessons/grid", label: "Equator and prime meridian" },
-  { to: "/lessons/hemispheres", label: "Four hemispheres" },
-  { to: "/lessons/oceans", label: "Oceans" },
-  { to: "/lessons/continents", label: "Seven continents" },
+export const CONCEPT_LINKS: MainNavChildLink[] = [
+  {
+    to: "/concepts/grid",
+    label: "Imaginary Lines",
+  },
+  {
+    to: "/concepts/hemispheres",
+    label: "The Hemispheres",
+  },
+  {
+    to: "/concepts/oceans",
+    label: "The Oceans",
+  },
+  {
+    to: "/concepts/continents",
+    label: "The Continents",
+  },
+]
+
+export const LESSON_LINKS: MainNavChildLink[] = [
+  {
+    to: "/lessons/grid",
+    label: "Equator and prime meridian",
+    search: LESSON_DEFAULT_LINK_SEARCH,
+  },
+  {
+    to: "/lessons/hemispheres",
+    label: "Four hemispheres",
+    search: LESSON_DEFAULT_LINK_SEARCH,
+  },
+  {
+    to: "/lessons/oceans",
+    label: "Oceans",
+    search: LESSON_DEFAULT_LINK_SEARCH,
+  },
+  {
+    to: "/lessons/continents",
+    label: "Seven continents",
+    search: LESSON_DEFAULT_LINK_SEARCH,
+  },
 ]
 
 export const mainNav: MainNavEntry[] = [
   { kind: "link", to: "/", label: "Home" },
+  { kind: "group", label: "Concepts", items: CONCEPT_LINKS },
   { kind: "group", label: "Lessons", items: LESSON_LINKS },
   { kind: "link", to: "/about", label: "About" },
 ]

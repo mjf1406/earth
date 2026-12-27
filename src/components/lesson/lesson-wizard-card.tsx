@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react"
+import { Link } from "@tanstack/react-router"
 
 import { ReadingKeyword } from "@/components/reading/reading-keyword"
 import { Button } from "@/components/ui/button"
@@ -9,8 +10,16 @@ import type {
   LessonStep,
 } from "@/lib/earth/lessons/types"
 
+export type ConceptPath =
+  | "/concepts/grid"
+  | "/concepts/hemispheres"
+  | "/concepts/oceans"
+  | "/concepts/continents"
+
 const POPOVER_CLASS =
   "border border-sidebar-border bg-sidebar/95 text-sidebar-foreground backdrop-blur-sm"
+
+const BODY_TEXT = "text-base leading-relaxed text-white/85 lg:text-lg"
 
 function LessonPieceView({ piece }: { piece: LessonPiece }) {
   if (piece.kind === "text") return <>{piece.text}</>
@@ -48,6 +57,7 @@ export function LessonWizardCard({
   wrong,
   shaking,
   extra,
+  finishTo,
   onStep,
   onRevealAnswer,
   onChoice,
@@ -58,6 +68,7 @@ export function LessonWizardCard({
   wrong: boolean
   shaking: boolean
   extra?: ReactNode
+  finishTo: ConceptPath
   onStep: (step: number) => void
   onRevealAnswer?: () => void
   onChoice?: (choice: string) => void
@@ -69,6 +80,7 @@ export function LessonWizardCard({
   const nextLocked =
     (asksForAnswer && !answerRevealed) ||
     (step.task.type !== "none" && step.task.type !== "reveal" && !taskDone)
+  const isLastStep = step.id >= stepCount
 
   useEffect(() => {
     setHintsShown(0)
@@ -77,88 +89,74 @@ export function LessonWizardCard({
 
   return (
     <div
-      className={`pointer-events-auto mx-auto flex w-full max-w-2xl shrink-0 flex-col gap-2 rounded-2xl border border-white/15 bg-[#0f172a]/92 px-3 py-2.5 text-white shadow-xl backdrop-blur-md md:gap-3 md:px-4 md:py-3${shaking ? " lesson-page-shake" : ""}`}
+      className={`pointer-events-auto mx-auto flex max-h-[min(48svh,28rem)] w-full max-w-3xl shrink-0 flex-col gap-2 rounded-2xl border border-white/15 bg-[#0f172a]/92 px-3 py-2.5 text-white shadow-xl backdrop-blur-md md:max-h-[min(52svh,36rem)] md:gap-3 md:px-4 md:py-3 lg:max-h-none lg:max-w-4xl${shaking ? " lesson-page-shake" : ""}`}
     >
-      <p className="text-xs font-medium text-white/65">
-        Step {step.id} of {stepCount}
-      </p>
-      <h2 className="font-heading text-xl text-white">{step.title}</h2>
-      <div className="space-y-2">
-        {step.paragraphs.map((paragraph, index) => {
-          if (!paragraphVisible(paragraph, answerRevealed, taskDone)) {
-            return null
-          }
-          return (
-            <p key={index} className="text-base leading-relaxed text-white/85">
-              {paragraph.pieces.map((piece, pieceIndex) => (
-                <LessonPieceView key={pieceIndex} piece={piece} />
-              ))}
-            </p>
-          )
-        })}
-      </div>
-      {asksForAnswer && !answerRevealed ? (
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
-          className="self-start border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
-          onClick={() => {
-            setAnswerRevealed(true)
-            onRevealAnswer?.()
-          }}
-        >
-          Show answer
-        </Button>
-      ) : null}
-      {step.task.type === "choice" && !taskDone ? (
-        <div className="flex flex-wrap gap-2">
-          {step.task.options.map((option) => (
-            <Button
-              key={option}
-              type="button"
-              size="sm"
-              variant="outline"
-              className="border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
-              onClick={() => onChoice?.(option)}
-            >
-              {option}
-            </Button>
-          ))}
-        </div>
-      ) : null}
-      {hintsShown > 0
-        ? hints.slice(0, hintsShown).map((hint) => (
-            <p
-              key={hint}
-              role="status"
-              className="text-base leading-relaxed text-white/85"
-            >
-              {hint}
-            </p>
-          ))
-        : null}
-      {hintsShown < hints.length ? (
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
-          className="self-start border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
-          onClick={() => setHintsShown((shown) => shown + 1)}
-        >
-          {hintsShown === 0 ? "Give me a hint" : "Give me another hint"}
-        </Button>
-      ) : null}
-      {wrong ? (
-        <p
-          role="status"
-          className="text-base leading-relaxed font-medium text-white"
-        >
-          Try again.
+      <div className="min-h-0 flex-1 space-y-2 overflow-y-auto">
+        <p className="text-xs font-medium text-white/65 lg:text-sm">
+          Step {step.id} of {stepCount}
         </p>
-      ) : null}
-      {extra}
-      <div className="flex gap-2 pt-1">
+        <h2 className="font-heading text-xl text-white lg:text-2xl">
+          {step.title}
+        </h2>
+        <div className="space-y-2">
+          {step.paragraphs.map((paragraph, index) => {
+            if (!paragraphVisible(paragraph, answerRevealed, taskDone)) {
+              return null
+            }
+            return (
+              <p key={index} className={BODY_TEXT}>
+                {paragraph.pieces.map((piece, pieceIndex) => (
+                  <LessonPieceView key={pieceIndex} piece={piece} />
+                ))}
+              </p>
+            )
+          })}
+        </div>
+        {step.task.type === "choice" && !taskDone ? (
+          <div className="flex flex-wrap gap-2">
+            {step.task.options.map((option) => (
+              <Button
+                key={option}
+                type="button"
+                size="sm"
+                variant="outline"
+                className="border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
+                onClick={() => onChoice?.(option)}
+              >
+                {option}
+              </Button>
+            ))}
+          </div>
+        ) : null}
+        {hintsShown > 0
+          ? hints.slice(0, hintsShown).map((hint) => (
+              <p key={hint} role="status" className={BODY_TEXT}>
+                {hint}
+              </p>
+            ))
+          : null}
+        {hintsShown < hints.length ? (
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            className="self-start border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
+            onClick={() => setHintsShown((shown) => shown + 1)}
+          >
+            {hintsShown === 0 ? "Give me a hint" : "Give me another hint"}
+          </Button>
+        ) : null}
+        {wrong ? (
+          <p
+            role="status"
+            className="text-base leading-relaxed font-medium text-white lg:text-lg"
+          >
+            Try again.
+          </p>
+        ) : null}
+        {extra}
+      </div>
+      <div className="flex shrink-0 gap-2 pt-1">
         <Button
           type="button"
           variant="outline"
@@ -168,7 +166,18 @@ export function LessonWizardCard({
         >
           Back
         </Button>
-        {step.id < stepCount ? (
+        {asksForAnswer && !answerRevealed ? (
+          <Button
+            type="button"
+            className="flex-1"
+            onClick={() => {
+              setAnswerRevealed(true)
+              onRevealAnswer?.()
+            }}
+          >
+            Show the answer
+          </Button>
+        ) : !isLastStep ? (
           <Button
             type="button"
             className="flex-1"
@@ -177,7 +186,15 @@ export function LessonWizardCard({
           >
             Next
           </Button>
-        ) : null}
+        ) : nextLocked ? (
+          <Button type="button" className="flex-1" disabled>
+            Finish
+          </Button>
+        ) : (
+          <Button asChild className="flex-1">
+            <Link to={finishTo}>Finish</Link>
+          </Button>
+        )}
       </div>
     </div>
   )
