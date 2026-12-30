@@ -6,55 +6,158 @@ import {
 } from "@/components/ui/card"
 import { Link } from "@tanstack/react-router"
 
+import {
+  DeferredHomeGlobePreview,
+  DeferredHomeProjectionPreview,
+} from "@/components/earth/deferred-home-maps"
 import { LESSON_DEFAULT_LINK_SEARCH } from "@/lib/earth/lessons/url-search"
 
-const pageList = [
+const conceptList = [
+  {
+    title: "Imaginary Lines",
+    description:
+      "Find the equator, prime meridian, and the grid that names every place.",
+    to: "/concepts/grid" as const,
+    preview: "grid" as const,
+  },
+  {
+    title: "The Hemispheres",
+    description:
+      "Split Earth into north, south, east, and west, and see that every place sits in two halves.",
+    to: "/concepts/hemispheres" as const,
+    preview: "hemispheres" as const,
+  },
+  {
+    title: "The Oceans",
+    description: "Meet the five oceans and spin the globe to find each one.",
+    to: "/concepts/oceans" as const,
+    preview: "oceans" as const,
+  },
+  {
+    title: "The Continents",
+    description:
+      "Find Africa, Antarctica, Asia, Australia, Europe, North America, and South America.",
+    to: "/concepts/continents" as const,
+    preview: "continents" as const,
+  },
+  {
+    title: "Map Projections",
+    description:
+      "See how a round Earth becomes a flat map, and why every flat map stretches something.",
+    to: "/concepts/projections" as const,
+    preview: "projections" as const,
+  },
+]
+
+const lessonList = [
   {
     title: "Equator and prime meridian",
     description:
       "Find the middle lines of Earth, then use latitude and longitude to name a place.",
     to: "/lessons/grid" as const,
+    preview: "grid" as const,
   },
   {
     title: "Four hemispheres",
     description:
       "Split Earth into north, south, east, and west, and see that every place sits in two halves.",
     to: "/lessons/hemispheres" as const,
+    preview: "hemispheres" as const,
   },
   {
     title: "Oceans",
     description: "Meet the five oceans and click each one on the globe.",
     to: "/lessons/oceans" as const,
+    preview: "oceans" as const,
   },
   {
     title: "Seven continents",
     description:
       "Find Africa, Antarctica, Asia, Australia, Europe, North America, and South America.",
     to: "/lessons/continents" as const,
+    preview: "continents" as const,
   },
 ]
 
+function CardPreview({
+  preview,
+  title,
+}: {
+  preview: "grid" | "hemispheres" | "oceans" | "continents" | "projections"
+  title: string
+}) {
+  if (preview === "projections") {
+    return (
+      <DeferredHomeProjectionPreview
+        label={`${title} preview`}
+        className="rounded-md"
+      />
+    )
+  }
+
+  return (
+    <DeferredHomeGlobePreview
+      lon={preview === "oceans" ? -30 : 10}
+      lat={preview === "hemispheres" ? 18 : 12}
+      showGrid={preview === "grid" || preview === "hemispheres"}
+      showCountries={preview === "continents"}
+      highlightOcean={preview === "oceans" ? "atlantic" : null}
+      label={`${title} preview`}
+      className="aspect-video rounded-md"
+    />
+  )
+}
+
 export function PagesSection() {
   return (
-    <section id="pages" className="container scroll-mt-20 py-24 sm:py-32">
-      <h2 className="mb-2 text-center text-lg tracking-wider text-primary">
+    <section
+      id="pages"
+      className="container scroll-mt-20 px-4 py-20 sm:py-28 lg:px-8"
+    >
+      <h2 className="mb-2 text-center text-lg tracking-wider text-link">
         Learn
       </h2>
       <h2 className="mb-4 text-center font-heading text-3xl font-bold md:text-4xl">
         Choose what to learn
       </h2>
       <h3 className="mx-auto mb-8 text-center text-xl text-muted-foreground md:w-1/2">
-        Each lesson walks you step by step, then asks you to click the globe.
+        Explore a concept on the globe, or follow a lesson step by step.
       </h3>
 
       <div className="mx-auto grid w-full gap-4 sm:grid-cols-2 lg:w-[80%]">
-        {pageList.map(({ title, description, to }) => (
+        {conceptList.map(({ title, description, to, preview }) => (
           <Card
             key={title}
             asChild
-            className="h-full bg-muted/60 transition-shadow hover:shadow-lg dark:bg-card"
+            className="h-full bg-muted/60 transition-all hover:-translate-y-0.5 hover:shadow-lg hover:ring-primary/25 dark:bg-card"
+          >
+            <Link to={to}>
+              <span className="block px-4 pt-4">
+                <CardPreview preview={preview} title={title} />
+              </span>
+              <CardHeader>
+                <CardTitle>{title}</CardTitle>
+                <CardDescription>{description}</CardDescription>
+              </CardHeader>
+            </Link>
+          </Card>
+        ))}
+      </div>
+
+      <h3 className="mt-12 mb-4 text-center font-heading text-xl font-semibold tracking-tight">
+        Guided lessons
+      </h3>
+      <div className="mx-auto grid w-full gap-4 sm:grid-cols-2 lg:w-[80%]">
+        {lessonList.map(({ title, description, to, preview }) => (
+          <Card
+            key={title}
+            asChild
+            className="h-full bg-muted/60 transition-all hover:-translate-y-0.5 hover:shadow-lg hover:ring-primary/25 dark:bg-card"
           >
             <Link to={to} search={LESSON_DEFAULT_LINK_SEARCH}>
+              <span className="block px-4 pt-4">
+                <CardPreview preview={preview} title={title} />
+              </span>
               <CardHeader>
                 <CardTitle>{title}</CardTitle>
                 <CardDescription>{description}</CardDescription>

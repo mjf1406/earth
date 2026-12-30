@@ -1,14 +1,19 @@
 import { useEffect, useState } from "react"
 
-import { fetchLand, type LandPolygon } from "@/lib/earth/land"
+import {
+  fetchLakes,
+  fetchLandWithLakeHoles,
+  type LandPolygon,
+} from "@/lib/earth/land"
 
 export function useLand() {
   const [land, setLand] = useState<LandPolygon[] | null>(null)
+  const [lakes, setLakes] = useState<LandPolygon[] | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     let cancelled = false
-    fetchLand()
+    fetchLandWithLakeHoles()
       .then((next) => {
         if (!cancelled) setLand(next)
       })
@@ -18,10 +23,17 @@ export function useLand() {
           caught instanceof Error ? caught.message : "Could not load Earth."
         )
       })
+    fetchLakes()
+      .then((next) => {
+        if (!cancelled) setLakes(next)
+      })
+      .catch(() => {
+        if (!cancelled) setLakes([])
+      })
     return () => {
       cancelled = true
     }
   }, [])
 
-  return { land, error }
+  return { land, lakes, error }
 }

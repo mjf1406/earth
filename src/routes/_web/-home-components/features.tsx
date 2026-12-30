@@ -54,7 +54,7 @@ const featureList: Array<{
 
 export function FeaturesSection() {
   return (
-    <section id="features" className="container py-24 sm:py-32">
+    <section id="features" className="container px-4 py-20 sm:py-28 lg:px-8">
       <h2 className="mb-2 text-center text-lg tracking-wider text-primary">
         Features
       </h2>
@@ -65,7 +65,7 @@ export function FeaturesSection() {
         {featureList.map(({ icon: Icon, title, description }) => (
           <Card
             key={title}
-            className="h-full rounded-xl ring-border transition-shadow hover:shadow-md"
+            className="h-full rounded-xl ring-border transition-all hover:-translate-y-0.5 hover:shadow-lg hover:ring-primary/25"
           >
             <CardHeader className="flex flex-col items-center text-center">
               <div className="mb-2 inline-flex items-center justify-center rounded-full bg-primary/20 p-2 ring-8 ring-primary/10">

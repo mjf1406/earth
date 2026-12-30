@@ -173,8 +173,89 @@
   animation: lesson-page-shake 500ms ease-in-out;
 }
 
+.home-atmosphere {
+  background-color: #04151f;
+  background-image:
+    radial-gradient(
+      ellipse 80% 60% at 72% 42%,
+      rgb(26 125 216 / 0.38),
+      transparent 58%
+    ),
+    radial-gradient(
+      ellipse 50% 40% at 16% 82%,
+      rgb(47 191 42 / 0.16),
+      transparent 55%
+    ),
+    radial-gradient(
+      1.4px 1.4px at 12% 18%,
+      rgb(255 255 255 / 0.85),
+      transparent
+    ),
+    radial-gradient(1px 1px at 28% 72%, rgb(186 230 253 / 0.7), transparent),
+    radial-gradient(
+      1.2px 1.2px at 46% 24%,
+      rgb(255 255 255 / 0.75),
+      transparent
+    ),
+    radial-gradient(1px 1px at 63% 81%, rgb(255 255 255 / 0.55), transparent),
+    radial-gradient(
+      1.5px 1.5px at 81% 16%,
+      rgb(255 255 255 / 0.8),
+      transparent
+    ),
+    radial-gradient(1px 1px at 91% 58%, rgb(186 230 253 / 0.65), transparent),
+    radial-gradient(1px 1px at 8% 48%, rgb(255 255 255 / 0.5), transparent),
+    radial-gradient(
+      1.3px 1.3px at 37% 91%,
+      rgb(255 255 255 / 0.7),
+      transparent
+    ),
+    radial-gradient(1px 1px at 54% 8%, rgb(255 255 255 / 0.55), transparent);
+  background-size:
+    auto,
+    auto,
+    180px 180px,
+    220px 220px,
+    160px 160px,
+    240px 240px,
+    200px 200px,
+    190px 190px,
+    210px 210px,
+    170px 170px;
+}
+
+.home-earthy-bubble {
+  animation: home-earthy-bubble-in 420ms ease-out;
+}
+
+.home-earthy-bubble::before {
+  content: "";
+  position: absolute;
+  left: -6px;
+  bottom: 12px;
+  width: 12px;
+  height: 12px;
+  background: rgb(255 255 255 / 0.95);
+  transform: rotate(45deg);
+}
+
+@keyframes home-earthy-bubble-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .lesson-page-shake {
     animation: none !important;
+  }
+
+  .home-earthy-bubble {
+    animation: none;
   }
 }

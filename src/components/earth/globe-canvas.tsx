@@ -7,8 +7,9 @@ import {
 } from "three/addons/renderers/CSS2DRenderer.js"
 
 import type { CountryFeature } from "@/lib/earth/countries"
-import { regionAt } from "@/lib/earth/countries"
+import { fetchCountries, regionAt } from "@/lib/earth/countries"
 import {
+  CONTINENT_FILL,
   EARTH_ICE,
   EARTH_LAND,
   EARTH_OCEAN,
@@ -30,18 +31,20 @@ import {
   OCEAN_LABELS,
 } from "@/lib/earth/geo-math"
 import {
-  CONTINENT_FILL,
+  appendPolygonOutlinePositions,
   countryFill,
-  countryOutline,
   disposeObject,
+  lakeFill,
+  lakeOutline,
   landFill,
   landOutline,
   latLonBandTint,
   lineFromLatLon,
+  lineSegmentsFromPositions,
   setLineMaterialResolution,
   thickLineFromLatLon,
 } from "@/lib/earth/globe-geometry"
-import { fetchLand, polygonIsIce } from "@/lib/earth/land"
+import { fetchLakes, fetchLand, polygonIsIce } from "@/lib/earth/land"
 
 export type GlobeMarker = LatLon & {
   id: string
@@ -63,8 +66,14 @@ export type GlobeCanvasProps = {
   foundContinents?: ContinentId[]
   foundOceans?: OceanId[]
   markers?: GlobeMarker[]
+  userPin?: LatLon | null
   onPick?: (point: LatLon) => void
   onSpin?: () => void
+  autoRotate?: boolean
+  enableZoom?: boolean
+  transparentBackground?: boolean
+  initialLon?: number
+  initialLat?: number
 }
 
 const OCEAN_LABEL_POINTS: Record<OceanId, LatLon> = {
@@ -93,6 +102,9 @@ function parallelPoints(lat: number): LatLon[] {
 
 const ZERO_LINE_WIDTH = 5
 const TROPIC_LINE_WIDTH = 3
+const COUNTRY_OUTLINE_RADIUS = 1.01
+const DEFAULT_COUNTRY_STROKE = 0x1f3b2c
+const HIGHLIGHT_COUNTRY_STROKE = 0xfff7d6
 
 function makeLabel(text: string, active: boolean) {
   const element = document.createElement("div")
@@ -105,6 +117,37 @@ function makeLabel(text: string, active: boolean) {
     ? "rgba(14,116,144,0.9)"
     : "rgba(15,23,42,0.75)"
   return element
+}
+
+function makeUserPin() {
+  const element = document.createElement("div")
+  element.setAttribute("aria-hidden", "true")
+  element.style.width = "28px"
+  element.style.height = "40px"
+  element.style.filter = "drop-shadow(0 1px 2px rgba(0,0,0,0.45))"
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg")
+  svg.setAttribute("viewBox", "-12 -36 24 36")
+  svg.setAttribute("width", "28")
+  svg.setAttribute("height", "40")
+  const path = document.createElementNS("http://www.w3.org/2000/svg", "path")
+  path.setAttribute("d", "M0 0L-10.4-18A12 12 0 1 1 10.4-18Z")
+  path.setAttribute("fill", "#f2644b")
+  const circle = document.createElementNS(
+    "http://www.w3.org/2000/svg",
+    "circle"
+  )
+  circle.setAttribute("cy", "-24")
+  circle.setAttribute("r", "4.5")
+  circle.setAttribute("fill", "#fff")
+  svg.append(path, circle)
+  element.append(svg)
+  return element
+}
+
+function pinFacesCamera(pin: THREE.Vector3, camera: THREE.Vector3) {
+  const pinLength = pin.length() || 1
+  const cameraLength = camera.length() || 1
+  return pin.dot(camera) / (pinLength * cameraLength) > 0.08
 }
 
 export function GlobeCanvas({
@@ -120,8 +163,14 @@ export function GlobeCanvas({
   foundContinents = [],
   foundOceans = [],
   markers = [],
+  userPin = null,
   onPick,
   onSpin,
+  autoRotate = false,
+  enableZoom = true,
+  transparentBackground = false,
+  initialLon,
+  initialLat,
 }: GlobeCanvasProps) {
   const mountRef = useRef<HTMLDivElement>(null)
   const [hover, setHover] = useState<string | null>(null)
@@ -138,8 +187,14 @@ export function GlobeCanvas({
     foundContinents,
     foundOceans,
     markers,
+    userPin,
     onPick,
     onSpin,
+    autoRotate,
+    enableZoom,
+    transparentBackground,
+    initialLon,
+    initialLat,
   })
   propsRef.current = {
     mode,
@@ -154,8 +209,14 @@ export function GlobeCanvas({
     foundContinents,
     foundOceans,
     markers,
+    userPin,
     onPick,
     onSpin,
+    autoRotate,
+    enableZoom,
+    transparentBackground,
+    initialLon,
+    initialLat,
   }
 
   useEffect(() => {
@@ -163,12 +224,30 @@ export function GlobeCanvas({
     if (!mount) return
 
     const scene = new THREE.Scene()
-    scene.background = new THREE.Color("#07141f")
+    const transparent = Boolean(propsRef.current.transparentBackground)
+    if (transparent) {
+      scene.background = null
+    } else {
+      scene.background = new THREE.Color("#07141f")
+    }
 
     const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100)
-    camera.position.set(0, 0.15, 2.55)
+    const startLon = propsRef.current.initialLon
+    const startLat = propsRef.current.initialLat
+    if (startLon != null && startLat != null) {
+      const start = latLonToXyz(startLat, startLon, 2.55)
+      camera.position.set(start.x, start.y, start.z)
+    } else {
+      camera.position.set(0, 0.15, 2.55)
+    }
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true })
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      alpha: transparent,
+    })
+    if (transparent) {
+      renderer.setClearColor(0x000000, 0)
+    }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
     renderer.domElement.style.display = "block"
     renderer.domElement.style.width = "100%"
@@ -183,9 +262,11 @@ export function GlobeCanvas({
 
     const controls = new OrbitControls(camera, renderer.domElement)
     controls.enablePan = false
+    controls.enableZoom = Boolean(propsRef.current.enableZoom)
     controls.minDistance = 1.6
     controls.maxDistance = 5
     controls.enableDamping = true
+    controls.autoRotateSpeed = 0.55
 
     const ambient = new THREE.AmbientLight(0xffffff, 0.85)
     const sun = new THREE.DirectionalLight(0xffffff, 1.1)
@@ -236,9 +317,12 @@ export function GlobeCanvas({
       }
     }
 
+    let loadedCountries: CountryFeature[] | null = propsRef.current.countries
+
     const rebuildOverlay = () => {
       clearGroup(overlay)
       const current = propsRef.current
+      const countries = current.countries ?? loadedCountries
       const drawGrid = current.showGrid || current.mode === "grid"
       if (drawGrid) {
         for (const lat of [-60, -30, 30, 60]) {
@@ -311,11 +395,11 @@ export function GlobeCanvas({
           overlay.add(latLonBandTint("southern", 0x7dd3fc, 0.32))
         }
       }
-      if (
-        current.countries &&
-        (current.mode === "continents" || current.mode === "oceans")
-      ) {
-        for (const country of current.countries) {
+      if (countries) {
+        const drawCountryFill =
+          current.mode === "continents" || current.mode === "oceans"
+        const outlinesByColor = new Map<number, number[]>()
+        for (const country of countries) {
           const continent = country.continent
           const found =
             continent != null && current.foundContinents.includes(continent)
@@ -334,23 +418,49 @@ export function GlobeCanvas({
                 : "#cbb892"
           const opacity =
             current.mode === "continents" ? (dimmed ? 0.18 : 0.42) : 0.28
-          const stroke = active || found ? 0xfff7d6 : 0x1f3b2c
-          for (const ring of country.rings) {
-            overlay.add(countryFill(ring, fill, opacity))
-            overlay.add(countryOutline(ring, stroke))
+          const stroke =
+            current.mode === "continents" && (active || found)
+              ? HIGHLIGHT_COUNTRY_STROKE
+              : DEFAULT_COUNTRY_STROKE
+          const positions = outlinesByColor.get(stroke) ?? []
+          for (const polygon of country.polygons) {
+            if (drawCountryFill) {
+              overlay.add(countryFill(polygon, fill, opacity))
+            }
+            appendPolygonOutlinePositions(
+              polygon,
+              COUNTRY_OUTLINE_RADIUS,
+              positions
+            )
           }
+          outlinesByColor.set(stroke, positions)
+        }
+        for (const [color, positions] of outlinesByColor) {
+          if (positions.length === 0) continue
+          overlay.add(lineSegmentsFromPositions(positions, color))
         }
       }
     }
 
+    const pinObjects: CSS2DObject[] = []
+
     const rebuildLabels = () => {
       clearGroup(labelGroup)
+      pinObjects.length = 0
       const current = propsRef.current
       for (const marker of current.markers) {
         const label = new CSS2DObject(makeLabel(marker.label, true))
         const xyz = latLonToXyz(marker.lat, marker.lon, 1.05)
         label.position.set(xyz.x, xyz.y, xyz.z)
         labelGroup.add(label)
+      }
+      if (current.userPin) {
+        const pin = new CSS2DObject(makeUserPin())
+        pin.center.set(0.5, 1)
+        const xyz = latLonToXyz(current.userPin.lat, current.userPin.lon, 1.02)
+        pin.position.set(xyz.x, xyz.y, xyz.z)
+        labelGroup.add(pin)
+        pinObjects.push(pin)
       }
       if (current.mode === "oceans") {
         for (const ocean of Object.keys(OCEAN_LABEL_POINTS) as OceanId[]) {
@@ -407,6 +517,29 @@ export function GlobeCanvas({
         // Keep the ocean sphere if land shapes fail to load.
       })
 
+    fetchLakes()
+      .then((polygons) => {
+        if (cancelled) return
+        for (const polygon of polygons) {
+          landGroup.add(lakeFill(polygon, EARTH_OCEAN))
+          landGroup.add(lakeOutline(polygon))
+        }
+      })
+      .catch(() => {
+        // Keep land and ocean if lake shapes fail to load.
+      })
+
+    if (!propsRef.current.countries) {
+      fetchCountries()
+        .then((countries) => {
+          if (cancelled) return
+          loadedCountries = countries
+        })
+        .catch(() => {
+          // Keep land and ocean if country borders fail to load.
+        })
+    }
+
     const pickPoint = (event: PointerEvent) => {
       const rect = renderer.domElement.getBoundingClientRect()
       pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1
@@ -445,6 +578,7 @@ export function GlobeCanvas({
     }
     const handlePointerUp = (event: PointerEvent) => {
       if (dragged) {
+        userDragged = true
         propsRef.current.onSpin?.()
         return
       }
@@ -461,12 +595,29 @@ export function GlobeCanvas({
     let frame = 0
     let lastOverlayKey = ""
     let lastMarkerKey = ""
+    let orientedKey = `${startLon ?? ""}|${startLat ?? ""}`
+    let userDragged = false
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)")
     const animate = () => {
       frame = requestAnimationFrame(animate)
       const current = propsRef.current
+      const nextOrientedKey = `${current.initialLon ?? ""}|${current.initialLat ?? ""}`
+      if (
+        !userDragged &&
+        current.initialLon != null &&
+        current.initialLat != null &&
+        nextOrientedKey !== orientedKey
+      ) {
+        orientedKey = nextOrientedKey
+        const next = latLonToXyz(current.initialLat, current.initialLon, 2.55)
+        camera.position.set(next.x, next.y, next.z)
+      }
+      controls.autoRotate =
+        Boolean(current.autoRotate) && !reducedMotion.matches
+      controls.enableZoom = Boolean(current.enableZoom)
       const overlayKey = [
         current.mode,
-        current.countries?.length ?? 0,
+        current.countries?.length ?? loadedCountries?.length ?? 0,
         current.showEquator,
         current.showPrimeMeridian,
         current.showTropics,
@@ -486,6 +637,7 @@ export function GlobeCanvas({
         current.markers
           .map((marker) => `${marker.id}:${marker.lat}:${marker.lon}`)
           .join("|"),
+        current.userPin ? `${current.userPin.lat}:${current.userPin.lon}` : "",
       ].join("||")
       if (overlayKey !== lastOverlayKey) {
         lastOverlayKey = overlayKey
@@ -498,6 +650,14 @@ export function GlobeCanvas({
       controls.update()
       renderer.render(scene, camera)
       labelRenderer.render(scene, camera)
+      for (const pin of pinObjects) {
+        pin.element.style.visibility = pinFacesCamera(
+          pin.position,
+          camera.position
+        )
+          ? "visible"
+          : "hidden"
+      }
     }
     animate()
 

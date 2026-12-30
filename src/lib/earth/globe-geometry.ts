@@ -7,7 +7,6 @@ import { EARTH_COAST, EARTH_ICE_COAST } from "./earth-style"
 import {
   latLonToXyz,
   wrapLongitude,
-  type ContinentId,
   type HemisphereId,
   type LatLon,
 } from "./geo-math"
@@ -21,65 +20,24 @@ import {
   type LonLat,
 } from "./land"
 
-export const CONTINENT_FILL: Record<ContinentId, string> = {
-  africa: "#e0b15a",
-  antarctica: "#e8eef5",
-  asia: "#d9784a",
-  australia: "#c9a227",
-  europe: "#6aa84f",
-  "north-america": "#4f8fba",
-  "south-america": "#7b6bb0",
-}
-
 const EARTH_RADIUS = 1
-
-function densifyRing(ring: Array<[number, number]>, maxStepDeg = 4): LatLon[] {
-  if (ring.length === 0) return []
-  const points: LatLon[] = []
-  for (let index = 0; index < ring.length; index += 1) {
-    const current = ring[index]!
-    const next = ring[(index + 1) % ring.length]!
-    const start = { lon: current[0], lat: current[1] }
-    const end = { lon: next[0], lat: next[1] }
-    points.push(start)
-    const lonDelta = wrapLongitude(end.lon - start.lon)
-    const latDelta = end.lat - start.lat
-    const steps = Math.max(
-      1,
-      Math.ceil(Math.max(Math.abs(lonDelta), Math.abs(latDelta)) / maxStepDeg)
-    )
-    for (let step = 1; step < steps; step += 1) {
-      const t = step / steps
-      points.push({
-        lat: start.lat + latDelta * t,
-        lon: wrapLongitude(start.lon + lonDelta * t),
-      })
-    }
-  }
-  return points
-}
-
-export function splitRingAtAntimeridian(
-  ring: Array<[number, number]>
-): Array<Array<[number, number]>> {
-  if (ring.length < 2) return [ring]
-  const parts: Array<Array<[number, number]>> = [[ring[0]!]]
-  for (let index = 1; index < ring.length; index += 1) {
-    const previous = ring[index - 1]!
-    const current = ring[index]!
-    if (Math.abs(current[0] - previous[0]) > 180) {
-      parts.push([current])
-    } else {
-      parts[parts.length - 1]!.push(current)
-    }
-  }
-  return parts.filter((part) => part.length >= 2)
-}
+const LAND_FILL_RADIUS = EARTH_RADIUS * 1.003
+const LAND_OUTLINE_RADIUS = EARTH_RADIUS * 1.006
+const COUNTRY_FILL_RADIUS = EARTH_RADIUS * 1.008
+const COUNTRY_OUTLINE_RADIUS = EARTH_RADIUS * 1.01
+const LAKE_FILL_RADIUS = EARTH_RADIUS * 1.011
+const LAKE_OUTLINE_RADIUS = EARTH_RADIUS * 1.0115
+const GRID_LINE_RADIUS = EARTH_RADIUS * 1.012
+const REFERENCE_LINE_RADIUS = EARTH_RADIUS * 1.014
+const BAND_TINT_RADIUS = EARTH_RADIUS * 1.016
+const POLE_LAT_EPSILON = 0.05
+const ANTIMERIDIAN_LON = 179.999
+const OUTLINE_STEP_DEG = 4
 
 export function lineFromLatLon(
   points: LatLon[],
   color: number,
-  radius = EARTH_RADIUS * 1.012
+  radius = GRID_LINE_RADIUS
 ) {
   const positions = points.flatMap((point) => {
     const xyz = latLonToXyz(point.lat, point.lon, radius)
@@ -110,7 +68,7 @@ export function thickLineFromLatLon(
   points: LatLon[],
   options: ThickLineOptions
 ) {
-  const radius = options.radius ?? EARTH_RADIUS * 1.014
+  const radius = options.radius ?? REFERENCE_LINE_RADIUS
   const positions = points.flatMap((point) => {
     const xyz = latLonToXyz(point.lat, point.lon, radius)
     return [xyz.x, xyz.y, xyz.z]
@@ -144,18 +102,97 @@ export function setLineMaterialResolution(
   })
 }
 
-export function countryOutline(
-  ring: Array<[number, number]>,
-  color: number,
-  radius = EARTH_RADIUS * 1.014
-) {
-  const group = new THREE.Group()
-  for (const part of splitRingAtAntimeridian(ring)) {
-    const points = densifyRing(part)
-    if (points.length < 2) continue
-    group.add(lineFromLatLon(points, color, radius))
+function isPoleVertex(lat: number) {
+  return Math.abs(lat) > 90 - POLE_LAT_EPSILON
+}
+
+function isAntimeridianVertex(lon: number) {
+  return Math.abs(lon) >= ANTIMERIDIAN_LON
+}
+
+function shouldSkipOutlineEdge(start: LonLat, end: LonLat) {
+  if (isPoleVertex(start[1]) || isPoleVertex(end[1])) return true
+  if (Math.abs(end[0] - start[0]) > 180) return true
+  if (isAntimeridianVertex(start[0]) && isAntimeridianVertex(end[0]))
+    return true
+  return false
+}
+
+function densifyOutlineEdge(
+  start: LonLat,
+  end: LonLat,
+  maxStepDeg = OUTLINE_STEP_DEG
+): LonLat[] {
+  const points: LonLat[] = [start]
+  let lonDelta = end[0] - start[0]
+  while (lonDelta > 180) lonDelta -= 360
+  while (lonDelta < -180) lonDelta += 360
+  const latDelta = end[1] - start[1]
+  const steps = Math.max(
+    1,
+    Math.ceil(Math.max(Math.abs(lonDelta), Math.abs(latDelta)) / maxStepDeg)
+  )
+  for (let step = 1; step < steps; step += 1) {
+    const t = step / steps
+    points.push([start[0] + lonDelta * t, start[1] + latDelta * t])
   }
-  return group
+  points.push(end)
+  return points
+}
+
+function appendRingOutlinePositions(
+  ring: LonLat[],
+  radius: number,
+  positions: number[]
+) {
+  const open = closeRing(ring)
+  if (open.length < 2) return
+  for (let index = 0; index < open.length; index += 1) {
+    const start = open[index]!
+    const end = open[(index + 1) % open.length]!
+    if (shouldSkipOutlineEdge(start, end)) continue
+    const dense = densifyOutlineEdge(start, end)
+    for (let pointIndex = 1; pointIndex < dense.length; pointIndex += 1) {
+      const from = dense[pointIndex - 1]!
+      const to = dense[pointIndex]!
+      const fromXyz = latLonToXyz(from[1], from[0], radius)
+      const toXyz = latLonToXyz(to[1], to[0], radius)
+      positions.push(fromXyz.x, fromXyz.y, fromXyz.z, toXyz.x, toXyz.y, toXyz.z)
+    }
+  }
+}
+
+export function appendPolygonOutlinePositions(
+  polygon: LandPolygon,
+  radius: number,
+  positions: number[]
+) {
+  appendRingOutlinePositions(polygon.outer, radius, positions)
+  for (const hole of polygon.holes) {
+    appendRingOutlinePositions(hole, radius, positions)
+  }
+}
+
+export function lineSegmentsFromPositions(positions: number[], color: number) {
+  const geometry = new THREE.BufferGeometry()
+  geometry.setAttribute(
+    "position",
+    new THREE.Float32BufferAttribute(positions, 3)
+  )
+  return new THREE.LineSegments(
+    geometry,
+    new THREE.LineBasicMaterial({ color })
+  )
+}
+
+export function countryOutline(
+  polygon: LandPolygon,
+  color: number,
+  radius = COUNTRY_OUTLINE_RADIUS
+) {
+  const positions: number[] = []
+  appendPolygonOutlinePositions(polygon, radius, positions)
+  return lineSegmentsFromPositions(positions, color)
 }
 
 function densifyUnwrappedRing(ring: LonLat[], maxStepDeg = 4): LonLat[] {
@@ -192,46 +229,55 @@ function preparedLandRings(polygon: LandPolygon) {
   return { outer, holes }
 }
 
-function preparedCoastRings(polygon: LandPolygon) {
-  const outer = densifyUnwrappedRing(unwrapRing(closeRing(polygon.outer)))
-  const holes = polygon.holes
-    .map((hole) =>
-      densifyUnwrappedRing(alignRingTo(unwrapRing(closeRing(hole)), outer))
-    )
-    .filter((hole) => hole.length >= 3)
-  return { outer, holes }
-}
-
 const MAX_FILL_EDGE_RAD = (5 * Math.PI) / 180
+const MAX_FILL_EDGE_DEG = 4
 
 function midpointOnSphere(a: THREE.Vector3, b: THREE.Vector3, radius: number) {
   return a.clone().add(b).normalize().multiplyScalar(radius)
 }
 
+function lonLatEdgeDeg(start: LonLat, end: LonLat) {
+  return Math.max(Math.abs(end[0] - start[0]), Math.abs(end[1] - start[1]))
+}
+
+function midpointLonLat(start: LonLat, end: LonLat): LonLat {
+  return [(start[0] + end[0]) / 2, (start[1] + end[1]) / 2]
+}
+
+function subdivideLonLatTriangle(
+  a: LonLat,
+  b: LonLat,
+  c: LonLat,
+  maxStepDeg: number,
+  emit: (a: LonLat, b: LonLat, c: LonLat) => void
+) {
+  const ab = lonLatEdgeDeg(a, b)
+  const bc = lonLatEdgeDeg(b, c)
+  const ca = lonLatEdgeDeg(c, a)
+  if (ab <= maxStepDeg && bc <= maxStepDeg && ca <= maxStepDeg) {
+    emit(a, b, c)
+    return
+  }
+  if (ab >= bc && ab >= ca) {
+    const mid = midpointLonLat(a, b)
+    subdivideLonLatTriangle(a, mid, c, maxStepDeg, emit)
+    subdivideLonLatTriangle(mid, b, c, maxStepDeg, emit)
+    return
+  }
+  if (bc >= ca) {
+    const mid = midpointLonLat(b, c)
+    subdivideLonLatTriangle(b, mid, a, maxStepDeg, emit)
+    subdivideLonLatTriangle(mid, c, a, maxStepDeg, emit)
+    return
+  }
+  const mid = midpointLonLat(c, a)
+  subdivideLonLatTriangle(c, mid, b, maxStepDeg, emit)
+  subdivideLonLatTriangle(mid, a, b, maxStepDeg, emit)
+}
+
 function lonLatToVector(lon: number, lat: number, radius: number) {
   const xyz = latLonToXyz(lat, lon, radius)
   return new THREE.Vector3(xyz.x, xyz.y, xyz.z)
-}
-
-function subdivideSphereTriangle(
-  a: THREE.Vector3,
-  b: THREE.Vector3,
-  c: THREE.Vector3,
-  depth: number,
-  radius: number,
-  positions: number[]
-) {
-  if (depth === 0) {
-    positions.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z)
-    return
-  }
-  const ab = midpointOnSphere(a, b, radius)
-  const bc = midpointOnSphere(b, c, radius)
-  const ca = midpointOnSphere(c, a, radius)
-  subdivideSphereTriangle(a, ab, ca, depth - 1, radius, positions)
-  subdivideSphereTriangle(b, bc, ab, depth - 1, radius, positions)
-  subdivideSphereTriangle(c, ca, bc, depth - 1, radius, positions)
-  subdivideSphereTriangle(ab, bc, ca, depth - 1, radius, positions)
 }
 
 function subdivideSphereTriangleToFit(
@@ -264,16 +310,21 @@ function geometryFromLonLatTriangles(
   triangles: number[][],
   radius: number
 ) {
-  const points = vertices.map((pair) =>
-    lonLatToVector(pair[0], pair[1], radius)
-  )
   const positions: number[] = []
   for (const triangle of triangles) {
-    const a = points[triangle[0] ?? -1]
-    const b = points[triangle[1] ?? -1]
-    const c = points[triangle[2] ?? -1]
+    const a = vertices[triangle[0] ?? -1]
+    const b = vertices[triangle[1] ?? -1]
+    const c = vertices[triangle[2] ?? -1]
     if (!a || !b || !c) continue
-    subdivideSphereTriangleToFit(a, b, c, radius, positions)
+    subdivideLonLatTriangle(a, b, c, MAX_FILL_EDGE_DEG, (p, q, r) => {
+      subdivideSphereTriangleToFit(
+        lonLatToVector(p[0], p[1], radius),
+        lonLatToVector(q[0], q[1], radius),
+        lonLatToVector(r[0], r[1], radius),
+        radius,
+        positions
+      )
+    })
   }
   const geometry = new THREE.BufferGeometry()
   geometry.setAttribute(
@@ -284,35 +335,133 @@ function geometryFromLonLatTriangles(
   return geometry
 }
 
+type FillMaterialOptions = {
+  opacity?: number
+  transparent?: boolean
+}
+
+function fillMaterial(color: string, options?: FillMaterialOptions) {
+  const transparent = options?.transparent ?? false
+  return new THREE.MeshBasicMaterial({
+    color,
+    transparent,
+    opacity: options?.opacity ?? 1,
+    side: THREE.DoubleSide,
+    depthWrite: !transparent,
+  })
+}
+
+function polarPlanePoint(
+  lon: number,
+  lat: number,
+  pole: "north" | "south"
+): [number, number] {
+  const rho = pole === "south" ? lat + 90 : 90 - lat
+  const rad = (lon * Math.PI) / 180
+  return [rho * Math.cos(rad), rho * Math.sin(rad)]
+}
+
+function polarPlaneToLonLat(
+  x: number,
+  y: number,
+  pole: "north" | "south"
+): LonLat {
+  const rho = Math.hypot(x, y)
+  const lon = (Math.atan2(y, x) * 180) / Math.PI
+  const lat = pole === "south" ? rho - 90 : 90 - rho
+  return [lon, lat]
+}
+
+function subdividePolarPlaneTriangle(
+  a: [number, number],
+  b: [number, number],
+  c: [number, number],
+  pole: "north" | "south",
+  radius: number,
+  positions: number[]
+) {
+  const ab = Math.hypot(b[0] - a[0], b[1] - a[1])
+  const bc = Math.hypot(c[0] - b[0], c[1] - b[1])
+  const ca = Math.hypot(a[0] - c[0], a[1] - c[1])
+  if (
+    ab <= MAX_FILL_EDGE_DEG &&
+    bc <= MAX_FILL_EDGE_DEG &&
+    ca <= MAX_FILL_EDGE_DEG
+  ) {
+    const lonLatA = polarPlaneToLonLat(a[0], a[1], pole)
+    const lonLatB = polarPlaneToLonLat(b[0], b[1], pole)
+    const lonLatC = polarPlaneToLonLat(c[0], c[1], pole)
+    subdivideSphereTriangleToFit(
+      lonLatToVector(lonLatA[0], lonLatA[1], radius),
+      lonLatToVector(lonLatB[0], lonLatB[1], radius),
+      lonLatToVector(lonLatC[0], lonLatC[1], radius),
+      radius,
+      positions
+    )
+    return
+  }
+  if (ab >= bc && ab >= ca) {
+    const mid: [number, number] = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]
+    subdividePolarPlaneTriangle(a, mid, c, pole, radius, positions)
+    subdividePolarPlaneTriangle(mid, b, c, pole, radius, positions)
+    return
+  }
+  if (bc >= ca) {
+    const mid: [number, number] = [(b[0] + c[0]) / 2, (b[1] + c[1]) / 2]
+    subdividePolarPlaneTriangle(b, mid, a, pole, radius, positions)
+    subdividePolarPlaneTriangle(mid, c, a, pole, radius, positions)
+    return
+  }
+  const mid: [number, number] = [(c[0] + a[0]) / 2, (c[1] + a[1]) / 2]
+  subdividePolarPlaneTriangle(c, mid, b, pole, radius, positions)
+  subdividePolarPlaneTriangle(mid, a, b, pole, radius, positions)
+}
+
 function polarLandFill(
   polygon: LandPolygon,
   pole: "north" | "south",
   color: string,
-  radius: number
+  radius: number,
+  materialOptions?: FillMaterialOptions
 ) {
   const group = new THREE.Group()
   const coast = densifyUnwrappedRing(
-    unwrapRing(closeRing(polygon.outer))
-  ).filter((pair) => Math.abs(pair[1] - (pole === "south" ? -90 : 90)) > 0.05)
+    unwrapRing(
+      closeRing(polygon.outer).filter(
+        (pair) => Math.abs(pair[1]) < 90 - POLE_LAT_EPSILON
+      )
+    )
+  )
   if (coast.length < 3) return group
 
-  const poleLat = pole === "south" ? -90 : 90
-  const poleXyz = latLonToXyz(poleLat, 0, radius)
-  const polePoint = new THREE.Vector3(poleXyz.x, poleXyz.y, poleXyz.z)
-  const positions: number[] = []
-  for (let index = 0; index < coast.length; index += 1) {
-    const current = coast[index]!
-    const next = coast[(index + 1) % coast.length]!
-    const currentXyz = latLonToXyz(current[1], current[0], radius)
-    const nextXyz = latLonToXyz(next[1], next[0], radius)
-    subdivideSphereTriangle(
-      polePoint,
-      new THREE.Vector3(currentXyz.x, currentXyz.y, currentXyz.z),
-      new THREE.Vector3(nextXyz.x, nextXyz.y, nextXyz.z),
-      3,
-      radius,
-      positions
+  const contour = coast.map((pair) => {
+    const plane = polarPlanePoint(pair[0], pair[1], pole)
+    return new THREE.Vector2(plane[0], plane[1])
+  })
+  const holeContours = polygon.holes
+    .map((hole) =>
+      densifyUnwrappedRing(unwrapRing(closeRing(hole))).map((pair) => {
+        const plane = polarPlanePoint(pair[0], pair[1], pole)
+        return new THREE.Vector2(plane[0], plane[1])
+      })
     )
+    .filter((hole) => hole.length >= 3)
+  const triangles = THREE.ShapeUtils.triangulateShape(contour, holeContours)
+  if (triangles.length === 0) return group
+
+  const planeVertices = [
+    ...contour.map((point) => [point.x, point.y] as [number, number]),
+    ...holeContours.flatMap((hole) =>
+      hole.map((point) => [point.x, point.y] as [number, number])
+    ),
+  ]
+  const positions: number[] = []
+  for (const triangle of triangles) {
+    const a = planeVertices[triangle[0] ?? -1]
+    const b = planeVertices[triangle[1] ?? -1]
+    const c = planeVertices[triangle[2] ?? -1]
+    if (!a || !b || !c) continue
+    subdividePolarPlaneTriangle(a, b, c, pole, radius, positions)
   }
 
   const geometry = new THREE.BufferGeometry()
@@ -321,26 +470,16 @@ function polarLandFill(
     new THREE.Float32BufferAttribute(positions, 3)
   )
   geometry.computeVertexNormals()
-  group.add(
-    new THREE.Mesh(
-      geometry,
-      new THREE.MeshBasicMaterial({
-        color,
-        side: THREE.DoubleSide,
-      })
-    )
-  )
+  group.add(new THREE.Mesh(geometry, fillMaterial(color, materialOptions)))
   return group
 }
 
-export function landFill(
+function triangulatedFill(
   polygon: LandPolygon,
   color: string,
-  radius = EARTH_RADIUS * 1.003
+  radius: number,
+  materialOptions?: FillMaterialOptions
 ) {
-  const pole = ringContainsPole(polygon.outer)
-  if (pole) return polarLandFill(polygon, pole, color, radius)
-
   const group = new THREE.Group()
   const { outer, holes } = preparedLandRings(polygon)
   if (outer.length < 3) return group
@@ -357,88 +496,68 @@ export function landFill(
     triangles,
     radius
   )
-  group.add(
-    new THREE.Mesh(
-      geometry,
-      new THREE.MeshBasicMaterial({
-        color,
-        side: THREE.DoubleSide,
-      })
-    )
-  )
+  group.add(new THREE.Mesh(geometry, fillMaterial(color, materialOptions)))
   return group
 }
 
-function coastRingWithoutPole(ring: LonLat[], pole: "north" | "south" | null) {
-  if (!pole) return ring
-  const poleLat = pole === "south" ? -90 : 90
-  return ring.filter((pair) => Math.abs(pair[1] - poleLat) > 0.05)
+function polygonFill(
+  polygon: LandPolygon,
+  color: string,
+  radius: number,
+  materialOptions?: FillMaterialOptions
+) {
+  const pole = ringContainsPole(polygon.outer)
+  if (pole) return polarLandFill(polygon, pole, color, radius, materialOptions)
+  return triangulatedFill(polygon, color, radius, materialOptions)
+}
+
+export function landFill(
+  polygon: LandPolygon,
+  color: string,
+  radius = LAND_FILL_RADIUS
+) {
+  return polygonFill(polygon, color, radius)
 }
 
 export function landOutline(
   polygon: LandPolygon,
-  radius = EARTH_RADIUS * 1.006
+  radius = LAND_OUTLINE_RADIUS
 ) {
   const ice = polygonIsIce(polygon)
-  const color = ice ? EARTH_ICE_COAST : EARTH_COAST
-  const group = new THREE.Group()
-  const pole = ringContainsPole(polygon.outer)
-  const { outer, holes } = preparedCoastRings(polygon)
-  for (const ring of [coastRingWithoutPole(outer, pole), ...holes]) {
-    if (ring.length < 2) continue
-    const closed = [...ring, ring[0]!]
-    const points = closed.map((pair) => ({ lon: pair[0], lat: pair[1] }))
-    const positions = points.flatMap((point) => {
-      const xyz = latLonToXyz(point.lat, point.lon, radius)
-      return [xyz.x, xyz.y, xyz.z]
-    })
-    const geometry = new THREE.BufferGeometry()
-    geometry.setAttribute(
-      "position",
-      new THREE.Float32BufferAttribute(positions, 3)
-    )
-    group.add(
-      new THREE.Line(
-        geometry,
-        new THREE.LineBasicMaterial({
-          color: new THREE.Color(color).getHex(),
-        })
-      )
-    )
-  }
-  return group
+  const color = new THREE.Color(ice ? EARTH_ICE_COAST : EARTH_COAST).getHex()
+  const positions: number[] = []
+  appendPolygonOutlinePositions(polygon, radius, positions)
+  return lineSegmentsFromPositions(positions, color)
 }
 
 export function countryFill(
-  ring: Array<[number, number]>,
+  polygon: LandPolygon,
   color: string,
   opacity: number,
-  radius = EARTH_RADIUS * 1.008
+  radius = COUNTRY_FILL_RADIUS
 ) {
-  const group = new THREE.Group()
-  for (const part of splitRingAtAntimeridian(ring)) {
-    const dense = densifyRing(part).map(
-      (point) => [point.lon, point.lat] as [number, number]
-    )
-    if (dense.length < 3) continue
-    const contour = dense.map((pair) => new THREE.Vector2(pair[0], pair[1]))
-    const triangles = THREE.ShapeUtils.triangulateShape(contour, [])
-    if (triangles.length === 0) continue
-    const geometry = geometryFromLonLatTriangles(dense, triangles, radius)
-    group.add(
-      new THREE.Mesh(
-        geometry,
-        new THREE.MeshBasicMaterial({
-          color,
-          transparent: true,
-          opacity,
-          side: THREE.DoubleSide,
-          depthWrite: false,
-        })
-      )
-    )
-  }
-  return group
+  return polygonFill(polygon, color, radius, {
+    opacity,
+    transparent: true,
+  })
+}
+
+export function lakeFill(
+  polygon: LandPolygon,
+  color: string,
+  radius = LAKE_FILL_RADIUS
+) {
+  return polygonFill(polygon, color, radius)
+}
+
+export function lakeOutline(
+  polygon: LandPolygon,
+  radius = LAKE_OUTLINE_RADIUS
+) {
+  const color = new THREE.Color(EARTH_COAST).getHex()
+  const positions: number[] = []
+  appendPolygonOutlinePositions(polygon, radius, positions)
+  return lineSegmentsFromPositions(positions, color)
 }
 
 function bandContains(
@@ -463,7 +582,7 @@ export function latLonBandTint(
   const indices: number[] = []
   const latStep = 6
   const lonStep = 6
-  const radius = EARTH_RADIUS * 1.016
+  const radius = BAND_TINT_RADIUS
   let vertex = 0
 
   for (let lat = -90; lat < 90; lat += latStep) {

@@ -1,4 +1,4 @@
-# EarthSim
+# Earthy
 
 Interactive geography lessons for elementary and middle school students.
 
@@ -9,4 +9,4 @@ Interactive geography lessons for elementary and middle school students.
 - https://github.com/mrdoob/three.js
 - https://github.com/nobruf/shadcn-landing-page/tree/main
 
-The Earth icon (`public/Earth.svg`) is original EarthSim/SolSim artwork.
+The Earth icon (`public/Earth.svg`) is original Earthy/SolSim artwork.

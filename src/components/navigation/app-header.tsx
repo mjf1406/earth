@@ -3,6 +3,7 @@ import { useEffect, useState } from "react"
 import { Link } from "@tanstack/react-router"
 import { MenuIcon } from "lucide-react"
 
+import { EarthyLogo } from "@/components/earth/earthy-logo"
 import { ThemeToggle } from "@/components/theme/theme-toggle"
 import {
   Accordion,
@@ -70,13 +71,7 @@ function BrandLink() {
       to="/"
       className="flex items-center gap-2 font-heading text-lg font-bold tracking-tight"
     >
-      <img
-        src="/Earth.svg"
-        alt=""
-        aria-hidden
-        draggable={false}
-        className="size-8 select-none"
-      />
+      <EarthyLogo className="size-8" />
       {APP_NAME}
     </Link>
   )

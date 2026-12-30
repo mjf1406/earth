@@ -1,1 +1,1 @@
-export const APP_NAME = "EarthSim"
+export const APP_NAME = "Earthy"

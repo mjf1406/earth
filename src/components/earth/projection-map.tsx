@@ -34,6 +34,7 @@ const CYCLE_MS = 5000
 function drawProjectedMap(
   context: CanvasRenderingContext2D,
   land: LandPolygon[],
+  lakes: LandPolygon[],
   projection: GeoProjection,
   fitObject: ClassroomProjection["fitObject"],
   polarRings: boolean,
@@ -78,6 +79,17 @@ function drawProjectedMap(
     context.stroke()
   }
 
+  const lakeFeatures = landFeatureCollection(lakes, { polarRings: false })
+  for (const feature of lakeFeatures.features) {
+    context.beginPath()
+    path(feature)
+    context.fillStyle = EARTH_OCEAN
+    context.fill()
+    context.strokeStyle = EARTH_COAST
+    context.lineWidth = 0.7
+    context.stroke()
+  }
+
   context.beginPath()
   path({ type: "Sphere" })
   context.strokeStyle = "rgba(10, 75, 205, 0.55)"
@@ -88,6 +100,7 @@ function drawProjectedMap(
 function drawProjection(
   canvas: HTMLCanvasElement,
   land: LandPolygon[],
+  lakes: LandPolygon[],
   projection: ClassroomProjection
 ) {
   const width = canvas.clientWidth || 1
@@ -110,11 +123,11 @@ function drawProjection(
     const [north, south] = geoGottGoldbergVanderbeiHemispheres()
     const hemisphere = projection.fitObject
 
-    drawProjectedMap(context, land, north, hemisphere, false, [
+    drawProjectedMap(context, land, lakes, north, hemisphere, false, [
       [left, top],
       [left + diameter, top + diameter],
     ])
-    drawProjectedMap(context, land, south, hemisphere, false, [
+    drawProjectedMap(context, land, lakes, south, hemisphere, false, [
       [left + diameter + gap, top],
       [left + diameter + gap + diameter, top + diameter],
     ])
@@ -124,6 +137,7 @@ function drawProjection(
   drawProjectedMap(
     context,
     land,
+    lakes,
     projection.create(),
     projection.fitObject,
     projection.polarRings ?? true,
@@ -137,9 +151,11 @@ function drawProjection(
 function ProjectionCanvas({
   projection,
   land,
+  lakes,
 }: {
   projection: ClassroomProjection
   land: LandPolygon[] | null
+  lakes: LandPolygon[] | null
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
@@ -148,7 +164,7 @@ function ProjectionCanvas({
     if (!canvas || !land) return
 
     const draw = () => {
-      drawProjection(canvas, land, projection)
+      drawProjection(canvas, land, lakes ?? [], projection)
     }
 
     draw()
@@ -157,7 +173,7 @@ function ProjectionCanvas({
     return () => {
       observer.disconnect()
     }
-  }, [land, projection])
+  }, [lakes, land, projection])
 
   return (
     <canvas
@@ -169,7 +185,7 @@ function ProjectionCanvas({
 }
 
 export function ProjectionMap() {
-  const { land, error } = useLand()
+  const { land, lakes, error } = useLand()
   const [api, setApi] = useState<CarouselApi>()
   const [index, setIndex] = useState(0)
   const [autoplayEnabled, setAutoplayEnabled] = useState(() => {
@@ -241,7 +257,7 @@ export function ProjectionMap() {
         <CarouselContent className="ml-0">
           {CLASSROOM_PROJECTIONS.map((item) => (
             <CarouselItem key={item.id} className="pl-0">
-              <ProjectionCanvas projection={item} land={land} />
+              <ProjectionCanvas projection={item} land={land} lakes={lakes} />
             </CarouselItem>
           ))}
         </CarouselContent>

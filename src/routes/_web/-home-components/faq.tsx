@@ -32,7 +32,10 @@ const faqs = [
 
 export function FAQSection() {
   return (
-    <section id="faq" className="container py-24 sm:py-32 md:w-[700px]">
+    <section
+      id="faq"
+      className="container px-4 py-20 sm:py-28 md:w-[700px] lg:px-8"
+    >
       <div className="mb-8 text-center">
         <h2 className="mb-2 text-center text-lg tracking-wider text-primary">
           FAQS

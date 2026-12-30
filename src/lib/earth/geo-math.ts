@@ -44,6 +44,24 @@ export const HEMISPHERE_LABELS: Record<HemisphereId, string> = {
 export const CONTINENT_IDS = Object.keys(CONTINENT_LABELS) as ContinentId[]
 export const OCEAN_IDS = Object.keys(OCEAN_LABELS) as OceanId[]
 
+export const CONTINENT_CENTERS: Record<ContinentId, LatLon> = {
+  africa: { lat: 2, lon: 20 },
+  antarctica: { lat: -80, lon: 0 },
+  asia: { lat: 45, lon: 90 },
+  australia: { lat: -25, lon: 134 },
+  europe: { lat: 54, lon: 15 },
+  "north-america": { lat: 45, lon: -100 },
+  "south-america": { lat: -15, lon: -60 },
+}
+
+export const OCEAN_CENTERS: Record<OceanId, LatLon> = {
+  pacific: { lat: 0, lon: -150 },
+  atlantic: { lat: 10, lon: -30 },
+  indian: { lat: -20, lon: 80 },
+  southern: { lat: -68, lon: 0 },
+  arctic: { lat: 80, lon: 0 },
+}
+
 const NATURAL_EARTH_CONTINENT: Record<string, ContinentId | null> = {
   Africa: "africa",
   Antarctica: "antarctica",

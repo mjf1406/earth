@@ -1,4 +1,4 @@
-import { wrapLongitude } from "./geo-math"
+import { pointInRing, wrapLongitude } from "./geo-math"
 
 export type LonLat = [number, number]
 
@@ -23,7 +23,7 @@ function ringFromCoords(ring: number[][]): LonLat[] {
   return ring.map((pair) => [pair[0] ?? 0, pair[1] ?? 0] as LonLat)
 }
 
-function polygonsFromGeometry(geometry: GeoJsonGeometry): LandPolygon[] {
+export function polygonsFromGeometry(geometry: GeoJsonGeometry): LandPolygon[] {
   const polygons =
     geometry.type === "Polygon" ? [geometry.coordinates] : geometry.coordinates
   return polygons
@@ -43,13 +43,98 @@ export function parseLand(collection: GeoJsonCollection): LandPolygon[] {
   return land
 }
 
-export async function fetchLand(): Promise<LandPolygon[]> {
-  const response = await fetch("/data/land.geojson")
+function ringSamplePoint(ring: LonLat[]): LonLat {
+  const open = closeRing(ring)
+  if (open.length === 0) return [0, 0]
+  let lon = 0
+  let lat = 0
+  for (const pair of open) {
+    lon += pair[0]
+    lat += pair[1]
+  }
+  const centroid: LonLat = [lon / open.length, lat / open.length]
+  if (pointInRing(centroid[0], centroid[1], open)) return centroid
+  return open[0]!
+}
+
+function polygonContainsPoint(
+  polygon: LandPolygon,
+  lon: number,
+  lat: number
+): boolean {
+  if (!pointInRing(lon, lat, polygon.outer)) return false
+  return !polygon.holes.some((hole) => pointInRing(lon, lat, hole))
+}
+
+export function punchLakeHoles(
+  land: LandPolygon[],
+  lakes: LandPolygon[]
+): LandPolygon[] {
+  const next = land.map((polygon) => ({
+    outer: polygon.outer,
+    holes: [...polygon.holes],
+  }))
+  for (const lake of lakes) {
+    const sample = ringSamplePoint(lake.outer)
+    const host = next.find((polygon) =>
+      polygonContainsPoint(polygon, sample[0], sample[1])
+    )
+    if (!host) continue
+    host.holes.push(lake.outer)
+  }
+  return next
+}
+
+let landPromise: Promise<LandPolygon[]> | null = null
+let lakesPromise: Promise<LandPolygon[]> | null = null
+
+async function fetchGeoJson(path: string): Promise<GeoJsonCollection> {
+  const response = await fetch(path)
   if (!response.ok) {
     throw new Error("Could not load Earth.")
   }
-  const json = (await response.json()) as GeoJsonCollection
-  return parseLand(json)
+  return (await response.json()) as GeoJsonCollection
+}
+
+export async function fetchLakes(): Promise<LandPolygon[]> {
+  if (!lakesPromise) {
+    lakesPromise = fetchGeoJson("/data/lakes.geojson")
+      .then(parseLand)
+      .catch((error: unknown) => {
+        lakesPromise = null
+        throw error
+      })
+  }
+  return lakesPromise
+}
+
+export async function fetchLand(): Promise<LandPolygon[]> {
+  if (!landPromise) {
+    landPromise = fetchGeoJson("/data/land.geojson")
+      .then(parseLand)
+      .catch((error: unknown) => {
+        landPromise = null
+        throw error
+      })
+  }
+  return landPromise
+}
+
+let landWithLakesPromise: Promise<LandPolygon[]> | null = null
+
+export async function fetchLandWithLakeHoles(): Promise<LandPolygon[]> {
+  if (!landWithLakesPromise) {
+    landWithLakesPromise = Promise.all([
+      fetchLand(),
+      fetchLakes().catch(() => [] as LandPolygon[]),
+    ])
+      .then(([land, lakes]) => punchLakeHoles(land, lakes))
+      .catch((error: unknown) => {
+        landWithLakesPromise = null
+        throw error
+      })
+  }
+  return landWithLakesPromise
 }
 
 export function closeRing(ring: LonLat[]): LonLat[] {
@@ -75,17 +160,28 @@ export function unwrapRing(ring: LonLat[]): LonLat[] {
   return unwrapped
 }
 
+const POLE_LAT_EPSILON = 0.05
+
 export function ringContainsPole(ring: LonLat[]): "north" | "south" | null {
   const open = closeRing(ring)
   if (open.length < 3) return null
   let wind = 0
   let latSum = 0
+  let nearNorthPole = false
+  let nearSouthPole = false
   for (let index = 0; index < open.length; index += 1) {
     const current = open[index]!
     const next = open[(index + 1) % open.length]!
     wind += wrapLongitude(next[0] - current[0])
     latSum += current[1]
+    if (current[1] >= 90 - POLE_LAT_EPSILON) nearNorthPole = true
+    if (current[1] <= -90 + POLE_LAT_EPSILON) nearSouthPole = true
   }
+  // Natural Earth 110m closes Antarctica through the south pole. Older 50m
+  // rings walked the polar circle, which cancels the coastline winding, so
+  // near-pole vertices still mean the ring contains the pole.
+  if (nearSouthPole) return "south"
+  if (nearNorthPole) return "north"
   if (Math.abs(wind) < 180) return null
   return latSum / open.length < 0 ? "south" : "north"
 }
@@ -101,7 +197,7 @@ export function preparePolarRing(
 ): LonLat[] {
   const poleLat = pole === "south" ? -90 : 90
   const coast = closeRing(ring).filter(
-    (pair) => Math.abs(pair[1] - poleLat) > 0.05
+    (pair) => Math.abs(pair[1] - poleLat) > POLE_LAT_EPSILON
   )
   const unwrapped = unwrapRing(coast)
   if (unwrapped.length < 3) return unwrapped

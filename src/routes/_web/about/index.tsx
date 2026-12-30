@@ -43,8 +43,9 @@ function AboutPage() {
             </h3>
             <div className="space-y-3 leading-relaxed text-muted-foreground">
               <p>
-                The Earth icon used as the favicon, header mark, footer mark,
-                and loading image is original EarthSim/SolSim artwork.
+                The favicon, header mark, footer mark, and loading image use
+                Earthy, the site&apos;s globe mascot. Earthy faces the part of
+                the world that matches your country.
               </p>
               <p>The below is a list of art and data used on the website.</p>
               <ul className="list-inside list-disc space-y-1 pl-1">
@@ -65,8 +66,8 @@ function AboutPage() {
                   style as the Earth icon.
                 </li>
                 <li>
-                  The homepage Earthy mascot guesses your country from this
-                  device&apos;s time zone (via the{" "}
+                  Earthy guesses your country from this device&apos;s time zone
+                  (via the{" "}
                   <a
                     href="https://www.iana.org/time-zones"
                     target="_blank"
@@ -77,8 +78,10 @@ function AboutPage() {
                     <ExternalLink aria-hidden className="size-3.5 shrink-0" />
                     <span className="sr-only">(opens in new tab)</span>
                   </a>
-                  ) and places a pin using country label coordinates from
-                  Natural Earth.
+                  ). That guess does not use your IP address or GPS. The
+                  homepage spinning globe places a pin using country label
+                  coordinates from Natural Earth. Navbar, favicon, footer, and
+                  loading marks use the same regional view without the pin.
                 </li>
                 <li>
                   Icons on the site by{" "}
