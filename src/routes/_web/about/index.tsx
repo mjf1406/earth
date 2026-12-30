@@ -65,6 +65,22 @@ function AboutPage() {
                   style as the Earth icon.
                 </li>
                 <li>
+                  The homepage Earthy mascot guesses your country from this
+                  device&apos;s time zone (via the{" "}
+                  <a
+                    href="https://www.iana.org/time-zones"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 underline"
+                  >
+                    IANA time zone database
+                    <ExternalLink aria-hidden className="size-3.5 shrink-0" />
+                    <span className="sr-only">(opens in new tab)</span>
+                  </a>
+                  ) and places a pin using country label coordinates from
+                  Natural Earth.
+                </li>
+                <li>
                   Icons on the site by{" "}
                   <a
                     href="https://lucide.dev/"

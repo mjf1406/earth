@@ -1,0 +1,2049 @@
+{
+  "zones": {
+    "Europe/Andorra": "AD",
+    "Asia/Dubai": "AE",
+    "Asia/Kabul": "AF",
+    "Europe/Tirane": "AL",
+    "Asia/Yerevan": "AM",
+    "Antarctica/Casey": "AQ",
+    "Antarctica/Davis": "AQ",
+    "Antarctica/Mawson": "AQ",
+    "Antarctica/Palmer": "AQ",
+    "Antarctica/Rothera": "AQ",
+    "Antarctica/Troll": "AQ",
+    "Antarctica/Vostok": "AQ",
+    "America/Argentina/Buenos_Aires": "AR",
+    "America/Argentina/Cordoba": "AR",
+    "America/Argentina/Salta": "AR",
+    "America/Argentina/Jujuy": "AR",
+    "America/Argentina/Tucuman": "AR",
+    "America/Argentina/Catamarca": "AR",
+    "America/Argentina/La_Rioja": "AR",
+    "America/Argentina/San_Juan": "AR",
+    "America/Argentina/Mendoza": "AR",
+    "America/Argentina/San_Luis": "AR",
+    "America/Argentina/Rio_Gallegos": "AR",
+    "America/Argentina/Ushuaia": "AR",
+    "Pacific/Pago_Pago": "AS",
+    "Europe/Vienna": "AT",
+    "Australia/Lord_Howe": "AU",
+    "Antarctica/Macquarie": "AU",
+    "Australia/Hobart": "AU",
+    "Australia/Melbourne": "AU",
+    "Australia/Sydney": "AU",
+    "Australia/Broken_Hill": "AU",
+    "Australia/Brisbane": "AU",
+    "Australia/Lindeman": "AU",
+    "Australia/Adelaide": "AU",
+    "Australia/Darwin": "AU",
+    "Australia/Perth": "AU",
+    "Australia/Eucla": "AU",
+    "Asia/Baku": "AZ",
+    "America/Barbados": "BB",
+    "Asia/Dhaka": "BD",
+    "Europe/Brussels": "BE",
+    "Europe/Sofia": "BG",
+    "Atlantic/Bermuda": "BM",
+    "America/La_Paz": "BO",
+    "America/Noronha": "BR",
+    "America/Belem": "BR",
+    "America/Fortaleza": "BR",
+    "America/Recife": "BR",
+    "America/Araguaina": "BR",
+    "America/Maceio": "BR",
+    "America/Bahia": "BR",
+    "America/Sao_Paulo": "BR",
+    "America/Campo_Grande": "BR",
+    "America/Cuiaba": "BR",
+    "America/Santarem": "BR",
+    "America/Porto_Velho": "BR",
+    "America/Boa_Vista": "BR",
+    "America/Manaus": "BR",
+    "America/Eirunepe": "BR",
+    "America/Rio_Branco": "BR",
+    "Asia/Thimphu": "BT",
+    "Europe/Minsk": "BY",
+    "America/Belize": "BZ",
+    "America/St_Johns": "CA",
+    "America/Halifax": "CA",
+    "America/Glace_Bay": "CA",
+    "America/Moncton": "CA",
+    "America/Goose_Bay": "CA",
+    "America/Toronto": "CA",
+    "America/Iqaluit": "CA",
+    "America/Winnipeg": "CA",
+    "America/Resolute": "CA",
+    "America/Rankin_Inlet": "CA",
+    "America/Regina": "CA",
+    "America/Swift_Current": "CA",
+    "America/Edmonton": "CA",
+    "America/Cambridge_Bay": "CA",
+    "America/Inuvik": "CA",
+    "America/Vancouver": "CA",
+    "America/Dawson_Creek": "CA",
+    "America/Fort_Nelson": "CA",
+    "America/Whitehorse": "CA",
+    "America/Dawson": "CA",
+    "Europe/Zurich": "CH",
+    "Africa/Abidjan": "CI",
+    "Pacific/Rarotonga": "CK",
+    "America/Santiago": "CL",
+    "America/Coyhaique": "CL",
+    "America/Punta_Arenas": "CL",
+    "Pacific/Easter": "CL",
+    "Asia/Shanghai": "CN",
+    "Asia/Urumqi": "CN",
+    "America/Bogota": "CO",
+    "America/Costa_Rica": "CR",
+    "America/Havana": "CU",
+    "Atlantic/Cape_Verde": "CV",
+    "Asia/Nicosia": "CY",
+    "Asia/Famagusta": "CY",
+    "Europe/Prague": "CZ",
+    "Europe/Berlin": "DE",
+    "America/Santo_Domingo": "DO",
+    "Africa/Algiers": "DZ",
+    "America/Guayaquil": "EC",
+    "Pacific/Galapagos": "EC",
+    "Europe/Tallinn": "EE",
+    "Africa/Cairo": "EG",
+    "Africa/El_Aaiun": "EH",
+    "Europe/Madrid": "ES",
+    "Africa/Ceuta": "ES",
+    "Atlantic/Canary": "ES",
+    "Europe/Helsinki": "FI",
+    "Pacific/Fiji": "FJ",
+    "Atlantic/Stanley": "FK",
+    "Pacific/Kosrae": "FM",
+    "Atlantic/Faroe": "FO",
+    "Europe/Paris": "FR",
+    "Europe/London": "GB",
+    "Asia/Tbilisi": "GE",
+    "America/Cayenne": "GF",
+    "Europe/Gibraltar": "GI",
+    "America/Nuuk": "GL",
+    "America/Danmarkshavn": "GL",
+    "America/Scoresbysund": "GL",
+    "America/Thule": "GL",
+    "Europe/Athens": "GR",
+    "Atlantic/South_Georgia": "GS",
+    "America/Guatemala": "GT",
+    "Pacific/Guam": "GU",
+    "Africa/Bissau": "GW",
+    "America/Guyana": "GY",
+    "Asia/Hong_Kong": "HK",
+    "America/Tegucigalpa": "HN",
+    "America/Port-au-Prince": "HT",
+    "Europe/Budapest": "HU",
+    "Asia/Jakarta": "ID",
+    "Asia/Pontianak": "ID",
+    "Asia/Makassar": "ID",
+    "Asia/Jayapura": "ID",
+    "Europe/Dublin": "IE",
+    "Asia/Jerusalem": "IL",
+    "Asia/Kolkata": "IN",
+    "Indian/Chagos": "IO",
+    "Asia/Baghdad": "IQ",
+    "Asia/Tehran": "IR",
+    "Europe/Rome": "IT",
+    "America/Jamaica": "JM",
+    "Asia/Amman": "JO",
+    "Asia/Tokyo": "JP",
+    "Africa/Nairobi": "KE",
+    "Asia/Bishkek": "KG",
+    "Pacific/Tarawa": "KI",
+    "Pacific/Kanton": "KI",
+    "Pacific/Kiritimati": "KI",
+    "Asia/Pyongyang": "KP",
+    "Asia/Seoul": "KR",
+    "Asia/Almaty": "KZ",
+    "Asia/Qyzylorda": "KZ",
+    "Asia/Qostanay": "KZ",
+    "Asia/Aqtobe": "KZ",
+    "Asia/Aqtau": "KZ",
+    "Asia/Atyrau": "KZ",
+    "Asia/Oral": "KZ",
+    "Asia/Beirut": "LB",
+    "Asia/Colombo": "LK",
+    "Africa/Monrovia": "LR",
+    "Europe/Vilnius": "LT",
+    "Europe/Riga": "LV",
+    "Africa/Tripoli": "LY",
+    "Africa/Casablanca": "MA",
+    "Europe/Chisinau": "MD",
+    "Pacific/Kwajalein": "MH",
+    "Asia/Yangon": "MM",
+    "Asia/Ulaanbaatar": "MN",
+    "Asia/Hovd": "MN",
+    "Asia/Macau": "MO",
+    "America/Martinique": "MQ",
+    "Europe/Malta": "MT",
+    "Indian/Mauritius": "MU",
+    "Indian/Maldives": "MV",
+    "America/Mexico_City": "MX",
+    "America/Cancun": "MX",
+    "America/Merida": "MX",
+    "America/Monterrey": "MX",
+    "America/Matamoros": "MX",
+    "America/Chihuahua": "MX",
+    "America/Ciudad_Juarez": "MX",
+    "America/Ojinaga": "MX",
+    "America/Mazatlan": "MX",
+    "America/Bahia_Banderas": "MX",
+    "America/Hermosillo": "MX",
+    "America/Tijuana": "MX",
+    "Asia/Kuching": "MY",
+    "Africa/Maputo": "MZ",
+    "Africa/Windhoek": "NA",
+    "Pacific/Noumea": "NC",
+    "Pacific/Norfolk": "NF",
+    "Africa/Lagos": "NG",
+    "America/Managua": "NI",
+    "Asia/Kathmandu": "NP",
+    "Pacific/Nauru": "NR",
+    "Pacific/Niue": "NU",
+    "Pacific/Auckland": "NZ",
+    "Pacific/Chatham": "NZ",
+    "America/Panama": "PA",
+    "America/Lima": "PE",
+    "Pacific/Tahiti": "PF",
+    "Pacific/Marquesas": "PF",
+    "Pacific/Gambier": "PF",
+    "Pacific/Port_Moresby": "PG",
+    "Pacific/Bougainville": "PG",
+    "Asia/Manila": "PH",
+    "Asia/Karachi": "PK",
+    "Europe/Warsaw": "PL",
+    "America/Miquelon": "PM",
+    "Pacific/Pitcairn": "PN",
+    "America/Puerto_Rico": "PR",
+    "Asia/Gaza": "PS",
+    "Asia/Hebron": "PS",
+    "Europe/Lisbon": "PT",
+    "Atlantic/Madeira": "PT",
+    "Atlantic/Azores": "PT",
+    "Pacific/Palau": "PW",
+    "America/Asuncion": "PY",
+    "Asia/Qatar": "QA",
+    "Europe/Bucharest": "RO",
+    "Europe/Belgrade": "RS",
+    "Europe/Kaliningrad": "RU",
+    "Europe/Moscow": "RU",
+    "Europe/Simferopol": "RU",
+    "Europe/Kirov": "RU",
+    "Europe/Volgograd": "RU",
+    "Europe/Astrakhan": "RU",
+    "Europe/Saratov": "RU",
+    "Europe/Ulyanovsk": "RU",
+    "Europe/Samara": "RU",
+    "Asia/Yekaterinburg": "RU",
+    "Asia/Omsk": "RU",
+    "Asia/Novosibirsk": "RU",
+    "Asia/Barnaul": "RU",
+    "Asia/Tomsk": "RU",
+    "Asia/Novokuznetsk": "RU",
+    "Asia/Krasnoyarsk": "RU",
+    "Asia/Irkutsk": "RU",
+    "Asia/Chita": "RU",
+    "Asia/Yakutsk": "RU",
+    "Asia/Khandyga": "RU",
+    "Asia/Vladivostok": "RU",
+    "Asia/Ust-Nera": "RU",
+    "Asia/Magadan": "RU",
+    "Asia/Sakhalin": "RU",
+    "Asia/Srednekolymsk": "RU",
+    "Asia/Kamchatka": "RU",
+    "Asia/Anadyr": "RU",
+    "Asia/Riyadh": "SA",
+    "Pacific/Guadalcanal": "SB",
+    "Africa/Khartoum": "SD",
+    "Asia/Singapore": "SG",
+    "America/Paramaribo": "SR",
+    "Africa/Juba": "SS",
+    "Africa/Sao_Tome": "ST",
+    "America/El_Salvador": "SV",
+    "Asia/Damascus": "SY",
+    "America/Grand_Turk": "TC",
+    "Africa/Ndjamena": "TD",
+    "Asia/Bangkok": "TH",
+    "Asia/Dushanbe": "TJ",
+    "Pacific/Fakaofo": "TK",
+    "Asia/Dili": "TL",
+    "Asia/Ashgabat": "TM",
+    "Africa/Tunis": "TN",
+    "Pacific/Tongatapu": "TO",
+    "Europe/Istanbul": "TR",
+    "Asia/Taipei": "TW",
+    "Europe/Kyiv": "UA",
+    "America/New_York": "US",
+    "America/Detroit": "US",
+    "America/Kentucky/Louisville": "US",
+    "America/Kentucky/Monticello": "US",
+    "America/Indiana/Indianapolis": "US",
+    "America/Indiana/Vincennes": "US",
+    "America/Indiana/Winamac": "US",
+    "America/Indiana/Marengo": "US",
+    "America/Indiana/Petersburg": "US",
+    "America/Indiana/Vevay": "US",
+    "America/Chicago": "US",
+    "America/Indiana/Tell_City": "US",
+    "America/Indiana/Knox": "US",
+    "America/Menominee": "US",
+    "America/North_Dakota/Center": "US",
+    "America/North_Dakota/New_Salem": "US",
+    "America/North_Dakota/Beulah": "US",
+    "America/Denver": "US",
+    "America/Boise": "US",
+    "America/Phoenix": "US",
+    "America/Los_Angeles": "US",
+    "America/Anchorage": "US",
+    "America/Juneau": "US",
+    "America/Sitka": "US",
+    "America/Metlakatla": "US",
+    "America/Yakutat": "US",
+    "America/Nome": "US",
+    "America/Adak": "US",
+    "Pacific/Honolulu": "US",
+    "America/Montevideo": "UY",
+    "Asia/Samarkand": "UZ",
+    "Asia/Tashkent": "UZ",
+    "America/Caracas": "VE",
+    "Asia/Ho_Chi_Minh": "VN",
+    "Pacific/Efate": "VU",
+    "Pacific/Apia": "WS",
+    "Africa/Johannesburg": "ZA",
+    "Australia/ACT": "AU",
+    "Australia/LHI": "AU",
+    "Australia/NSW": "AU",
+    "Australia/North": "AU",
+    "Australia/Queensland": "AU",
+    "Australia/South": "AU",
+    "Australia/Tasmania": "AU",
+    "Australia/Victoria": "AU",
+    "Australia/West": "AU",
+    "Australia/Yancowinna": "AU",
+    "Brazil/Acre": "BR",
+    "Brazil/DeNoronha": "BR",
+    "Brazil/East": "BR",
+    "Brazil/West": "BR",
+    "CET": "BE",
+    "Canada/Atlantic": "CA",
+    "Canada/Central": "CA",
+    "Canada/Eastern": "CA",
+    "Canada/Mountain": "CA",
+    "Canada/Newfoundland": "CA",
+    "Canada/Pacific": "CA",
+    "Canada/Saskatchewan": "CA",
+    "Canada/Yukon": "CA",
+    "Chile/Continental": "CL",
+    "Chile/EasterIsland": "CL",
+    "Cuba": "CU",
+    "EET": "GR",
+    "EST": "PA",
+    "Egypt": "EG",
+    "Eire": "IE",
+    "GB": "GB",
+    "GB-Eire": "GB",
+    "Hongkong": "HK",
+    "Iceland": "CI",
+    "Iran": "IR",
+    "Israel": "IL",
+    "Jamaica": "JM",
+    "Japan": "JP",
+    "Kwajalein": "MH",
+    "Libya": "LY",
+    "MET": "BE",
+    "MST": "US",
+    "Mexico/BajaNorte": "MX",
+    "Mexico/BajaSur": "MX",
+    "Mexico/General": "MX",
+    "NZ": "NZ",
+    "NZ-CHAT": "NZ",
+    "Navajo": "US",
+    "PRC": "CN",
+    "Poland": "PL",
+    "Portugal": "PT",
+    "ROC": "TW",
+    "ROK": "KR",
+    "Singapore": "SG",
+    "Turkey": "TR",
+    "US/Alaska": "US",
+    "US/Aleutian": "US",
+    "US/Arizona": "US",
+    "US/Central": "US",
+    "US/East-Indiana": "US",
+    "US/Eastern": "US",
+    "US/Hawaii": "US",
+    "US/Indiana-Starke": "US",
+    "US/Michigan": "US",
+    "US/Mountain": "US",
+    "US/Pacific": "US",
+    "US/Samoa": "AS",
+    "W-SU": "RU",
+    "America/Buenos_Aires": "AR",
+    "America/Catamarca": "AR",
+    "America/Cordoba": "AR",
+    "America/Indianapolis": "US",
+    "America/Jujuy": "AR",
+    "America/Knox_IN": "US",
+    "America/Louisville": "US",
+    "America/Mendoza": "AR",
+    "America/Virgin": "PR",
+    "Pacific/Samoa": "AS",
+    "Africa/Accra": "CI",
+    "Africa/Addis_Ababa": "KE",
+    "Africa/Asmara": "KE",
+    "Africa/Bamako": "CI",
+    "Africa/Bangui": "NG",
+    "Africa/Banjul": "CI",
+    "Africa/Blantyre": "MZ",
+    "Africa/Brazzaville": "NG",
+    "Africa/Bujumbura": "MZ",
+    "Africa/Conakry": "CI",
+    "Africa/Dakar": "CI",
+    "Africa/Dar_es_Salaam": "KE",
+    "Africa/Djibouti": "KE",
+    "Africa/Douala": "NG",
+    "Africa/Freetown": "CI",
+    "Africa/Gaborone": "MZ",
+    "Africa/Harare": "MZ",
+    "Africa/Kampala": "KE",
+    "Africa/Kigali": "MZ",
+    "Africa/Kinshasa": "NG",
+    "Africa/Libreville": "NG",
+    "Africa/Lome": "CI",
+    "Africa/Luanda": "NG",
+    "Africa/Lubumbashi": "MZ",
+    "Africa/Lusaka": "MZ",
+    "Africa/Malabo": "NG",
+    "Africa/Maseru": "ZA",
+    "Africa/Mbabane": "ZA",
+    "Africa/Mogadishu": "KE",
+    "Africa/Niamey": "NG",
+    "Africa/Nouakchott": "CI",
+    "Africa/Ouagadougou": "CI",
+    "Africa/Porto-Novo": "NG",
+    "America/Anguilla": "PR",
+    "America/Antigua": "PR",
+    "America/Aruba": "PR",
+    "America/Atikokan": "PA",
+    "America/Blanc-Sablon": "PR",
+    "America/Cayman": "PA",
+    "America/Creston": "US",
+    "America/Curacao": "PR",
+    "America/Dominica": "PR",
+    "America/Grenada": "PR",
+    "America/Guadeloupe": "PR",
+    "America/Kralendijk": "PR",
+    "America/Lower_Princes": "PR",
+    "America/Marigot": "PR",
+    "America/Montserrat": "PR",
+    "America/Nassau": "CA",
+    "America/Port_of_Spain": "PR",
+    "America/St_Barthelemy": "PR",
+    "America/St_Kitts": "PR",
+    "America/St_Lucia": "PR",
+    "America/St_Thomas": "PR",
+    "America/St_Vincent": "PR",
+    "America/Tortola": "PR",
+    "Antarctica/DumontDUrville": "PG",
+    "Antarctica/McMurdo": "NZ",
+    "Antarctica/Syowa": "SA",
+    "Arctic/Longyearbyen": "DE",
+    "Asia/Aden": "SA",
+    "Asia/Bahrain": "QA",
+    "Asia/Brunei": "MY",
+    "Asia/Kuala_Lumpur": "SG",
+    "Asia/Kuwait": "SA",
+    "Asia/Muscat": "AE",
+    "Asia/Phnom_Penh": "TH",
+    "Asia/Vientiane": "TH",
+    "Atlantic/Reykjavik": "CI",
+    "Atlantic/St_Helena": "CI",
+    "Europe/Amsterdam": "BE",
+    "Europe/Bratislava": "CZ",
+    "Europe/Busingen": "CH",
+    "Europe/Copenhagen": "DE",
+    "Europe/Guernsey": "GB",
+    "Europe/Isle_of_Man": "GB",
+    "Europe/Jersey": "GB",
+    "Europe/Ljubljana": "RS",
+    "Europe/Luxembourg": "BE",
+    "Europe/Mariehamn": "FI",
+    "Europe/Monaco": "FR",
+    "Europe/Oslo": "DE",
+    "Europe/Podgorica": "RS",
+    "Europe/San_Marino": "IT",
+    "Europe/Sarajevo": "RS",
+    "Europe/Skopje": "RS",
+    "Europe/Stockholm": "DE",
+    "Europe/Vaduz": "CH",
+    "Europe/Vatican": "IT",
+    "Europe/Zagreb": "RS",
+    "Indian/Antananarivo": "KE",
+    "Indian/Christmas": "TH",
+    "Indian/Cocos": "MM",
+    "Indian/Comoro": "KE",
+    "Indian/Kerguelen": "MV",
+    "Indian/Mahe": "AE",
+    "Indian/Mayotte": "KE",
+    "Indian/Reunion": "AE",
+    "Pacific/Chuuk": "PG",
+    "Pacific/Funafuti": "KI",
+    "Pacific/Majuro": "KI",
+    "Pacific/Midway": "AS",
+    "Pacific/Pohnpei": "SB",
+    "Pacific/Saipan": "GU",
+    "Pacific/Wake": "KI",
+    "Pacific/Wallis": "KI",
+    "Africa/Timbuktu": "CI",
+    "America/Argentina/ComodRivadavia": "AR",
+    "America/Atka": "US",
+    "America/Coral_Harbour": "PA",
+    "America/Ensenada": "MX",
+    "America/Fort_Wayne": "US",
+    "America/Montreal": "CA",
+    "America/Nipigon": "CA",
+    "America/Pangnirtung": "CA",
+    "America/Porto_Acre": "BR",
+    "America/Rainy_River": "CA",
+    "America/Rosario": "AR",
+    "America/Santa_Isabel": "MX",
+    "America/Shiprock": "US",
+    "America/Thunder_Bay": "CA",
+    "America/Yellowknife": "CA",
+    "Antarctica/South_Pole": "NZ",
+    "Asia/Choibalsan": "MN",
+    "Asia/Chongqing": "CN",
+    "Asia/Harbin": "CN",
+    "Asia/Kashgar": "CN",
+    "Asia/Tel_Aviv": "IL",
+    "Atlantic/Jan_Mayen": "DE",
+    "Australia/Canberra": "AU",
+    "Australia/Currie": "AU",
+    "Europe/Belfast": "GB",
+    "Europe/Tiraspol": "MD",
+    "Europe/Uzhgorod": "UA",
+    "Europe/Zaporozhye": "UA",
+    "Pacific/Enderbury": "KI",
+    "Pacific/Johnston": "US",
+    "Pacific/Yap": "PG",
+    "WET": "PT",
+    "Africa/Asmera": "KE",
+    "America/Godthab": "GL",
+    "Asia/Ashkhabad": "TM",
+    "Asia/Calcutta": "IN",
+    "Asia/Chungking": "CN",
+    "Asia/Dacca": "BD",
+    "Asia/Istanbul": "TR",
+    "Asia/Katmandu": "NP",
+    "Asia/Macao": "MO",
+    "Asia/Rangoon": "MM",
+    "Asia/Saigon": "VN",
+    "Asia/Thimbu": "BT",
+    "Asia/Ujung_Pandang": "ID",
+    "Asia/Ulan_Bator": "MN",
+    "Atlantic/Faeroe": "FO",
+    "Europe/Kiev": "UA",
+    "Europe/Nicosia": "CY",
+    "HST": "US",
+    "Pacific/Ponape": "SB",
+    "Pacific/Truk": "PG"
+  },
+  "countries": {
+    "AD": {
+      "name": "Andorra",
+      "lon": 1.539409,
+      "lat": 42.547643,
+      "view": "europe"
+    },
+    "AE": {
+      "name": "United Arab Emirates",
+      "lon": 54.547256,
+      "lat": 23.466285,
+      "view": "asia"
+    },
+    "AF": {
+      "name": "Afghanistan",
+      "lon": 66.496586,
+      "lat": 34.164262,
+      "view": "asia"
+    },
+    "AG": {
+      "name": "Antigua & Barbuda",
+      "lon": -61.790612,
+      "lat": 17.352249,
+      "view": "north-america"
+    },
+    "AI": {
+      "name": "Anguilla",
+      "lon": -63.026361,
+      "lat": 18.242979,
+      "view": "north-america"
+    },
+    "AL": {
+      "name": "Albania",
+      "lon": 20.11384,
+      "lat": 40.654855,
+      "view": "europe"
+    },
+    "AM": {
+      "name": "Armenia",
+      "lon": 44.800564,
+      "lat": 40.459077,
+      "view": "asia"
+    },
+    "AO": {
+      "name": "Angola",
+      "lon": 17.984249,
+      "lat": -12.182762,
+      "view": "africa"
+    },
+    "AQ": {
+      "name": "Antarctica",
+      "lon": 35.885455,
+      "lat": -79.843222,
+      "view": "antarctica"
+    },
+    "AR": {
+      "name": "Argentina",
+      "lon": -64.173331,
+      "lat": -33.501159,
+      "view": "south-america"
+    },
+    "AS": {
+      "name": "Samoa (American)",
+      "lon": -170.747153,
+      "lat": -14.32671,
+      "view": "oceania"
+    },
+    "AT": {
+      "name": "Austria",
+      "lon": 14.130515,
+      "lat": 47.518859,
+      "view": "europe"
+    },
+    "AU": {
+      "name": "Australia",
+      "lon": 134.04972,
+      "lat": -24.129522,
+      "view": "oceania"
+    },
+    "AW": {
+      "name": "Aruba",
+      "lon": -69.972795,
+      "lat": 12.5174,
+      "view": "north-america"
+    },
+    "AX": {
+      "name": "Åland Islands",
+      "lon": 19.869671,
+      "lat": 60.156467,
+      "view": "europe"
+    },
+    "AZ": {
+      "name": "Azerbaijan",
+      "lon": 47.210994,
+      "lat": 40.402387,
+      "view": "asia"
+    },
+    "BA": {
+      "name": "Bosnia & Herzegovina",
+      "lon": 18.06841,
+      "lat": 44.091051,
+      "view": "europe"
+    },
+    "BB": {
+      "name": "Barbados",
+      "lon": -59.568966,
+      "lat": 13.163709,
+      "view": "north-america"
+    },
+    "BD": {
+      "name": "Bangladesh",
+      "lon": 89.684963,
+      "lat": 24.214956,
+      "view": "asia"
+    },
+    "BE": {
+      "name": "Belgium",
+      "lon": 4.800448,
+      "lat": 50.785392,
+      "view": "europe"
+    },
+    "BF": {
+      "name": "Burkina Faso",
+      "lon": -1.36388,
+      "lat": 12.673048,
+      "view": "africa"
+    },
+    "BG": {
+      "name": "Bulgaria",
+      "lon": 25.15709,
+      "lat": 42.508785,
+      "view": "europe"
+    },
+    "BH": {
+      "name": "Bahrain",
+      "lon": 50.554816,
+      "lat": 26.055972,
+      "view": "asia"
+    },
+    "BI": {
+      "name": "Burundi",
+      "lon": 29.917086,
+      "lat": -3.332836,
+      "view": "africa"
+    },
+    "BJ": {
+      "name": "Benin",
+      "lon": 2.352018,
+      "lat": 10.324775,
+      "view": "africa"
+    },
+    "BL": {
+      "name": "St Barthelemy",
+      "lon": -62.833193,
+      "lat": 17.901987,
+      "view": "north-america"
+    },
+    "BM": {
+      "name": "Bermuda",
+      "lon": -64.763573,
+      "lat": 32.296592,
+      "view": "north-america"
+    },
+    "BN": {
+      "name": "Brunei",
+      "lon": 114.551943,
+      "lat": 4.448298,
+      "view": "asia"
+    },
+    "BO": {
+      "name": "Bolivia",
+      "lon": -64.593433,
+      "lat": -16.666015,
+      "view": "south-america"
+    },
+    "BQ": {
+      "name": "Caribbean NL",
+      "lon": -68.25,
+      "lat": 12.18,
+      "view": "north-america"
+    },
+    "BR": {
+      "name": "Brazil",
+      "lon": -49.55945,
+      "lat": -12.098687,
+      "view": "south-america"
+    },
+    "BS": {
+      "name": "Bahamas",
+      "lon": -77.146688,
+      "lat": 26.401789,
+      "view": "north-america"
+    },
+    "BT": {
+      "name": "Bhutan",
+      "lon": 90.040294,
+      "lat": 27.536685,
+      "view": "asia"
+    },
+    "BV": {
+      "name": "Bouvet Island",
+      "lon": 3.35,
+      "lat": -54.42,
+      "view": "antarctica"
+    },
+    "BW": {
+      "name": "Botswana",
+      "lon": 24.179216,
+      "lat": -22.102634,
+      "view": "africa"
+    },
+    "BY": {
+      "name": "Belarus",
+      "lon": 28.417701,
+      "lat": 53.821888,
+      "view": "europe"
+    },
+    "BZ": {
+      "name": "Belize",
+      "lon": -88.712962,
+      "lat": 17.202068,
+      "view": "north-america"
+    },
+    "CA": {
+      "name": "Canada",
+      "lon": -101.9107,
+      "lat": 60.324287,
+      "view": "north-america"
+    },
+    "CC": {
+      "name": "Cocos (Keeling) Islands",
+      "lon": 96.87,
+      "lat": -12.16,
+      "view": "asia"
+    },
+    "CD": {
+      "name": "Congo (Dem. Rep.)",
+      "lon": 23.458829,
+      "lat": -1.858167,
+      "view": "africa"
+    },
+    "CF": {
+      "name": "Central African Rep.",
+      "lon": 20.906897,
+      "lat": 6.989681,
+      "view": "africa"
+    },
+    "CG": {
+      "name": "Congo (Rep.)",
+      "lon": 15.9005,
+      "lat": 0.142331,
+      "view": "africa"
+    },
+    "CH": {
+      "name": "Switzerland",
+      "lon": 7.463965,
+      "lat": 46.719114,
+      "view": "europe"
+    },
+    "CI": {
+      "name": "Côte d’Ivoire",
+      "lon": -5.568618,
+      "lat": 7.49139,
+      "view": "africa"
+    },
+    "CK": {
+      "name": "Cook Islands",
+      "lon": -159.785675,
+      "lat": -21.215993,
+      "view": "oceania"
+    },
+    "CL": {
+      "name": "Chile",
+      "lon": -72.318871,
+      "lat": -38.151771,
+      "view": "south-america"
+    },
+    "CM": {
+      "name": "Cameroon",
+      "lon": 12.473488,
+      "lat": 4.585041,
+      "view": "africa"
+    },
+    "CN": {
+      "name": "China",
+      "lon": 106.337289,
+      "lat": 32.498178,
+      "view": "asia"
+    },
+    "CO": {
+      "name": "Colombia",
+      "lon": -73.174347,
+      "lat": 3.373111,
+      "view": "south-america"
+    },
+    "CR": {
+      "name": "Costa Rica",
+      "lon": -84.077922,
+      "lat": 10.0651,
+      "view": "north-america"
+    },
+    "CU": {
+      "name": "Cuba",
+      "lon": -77.975855,
+      "lat": 21.334024,
+      "view": "north-america"
+    },
+    "CV": {
+      "name": "Cape Verde",
+      "lon": -23.639434,
+      "lat": 15.074761,
+      "view": "africa"
+    },
+    "CW": {
+      "name": "Curaçao",
+      "lon": -68.920578,
+      "lat": 12.145039,
+      "view": "north-america"
+    },
+    "CX": {
+      "name": "Christmas Island",
+      "lon": 105.62,
+      "lat": -10.45,
+      "view": "asia"
+    },
+    "CY": {
+      "name": "Cyprus",
+      "lon": 33.084182,
+      "lat": 34.913329,
+      "view": "asia"
+    },
+    "CZ": {
+      "name": "Czech Republic",
+      "lon": 15.377555,
+      "lat": 49.882364,
+      "view": "europe"
+    },
+    "DE": {
+      "name": "Germany",
+      "lon": 9.678348,
+      "lat": 50.961733,
+      "view": "europe"
+    },
+    "DJ": {
+      "name": "Djibouti",
+      "lon": 42.498825,
+      "lat": 11.976343,
+      "view": "africa"
+    },
+    "DK": {
+      "name": "Denmark",
+      "lon": 9.018163,
+      "lat": 55.966965,
+      "view": "europe"
+    },
+    "DM": {
+      "name": "Dominica",
+      "lon": -61.344958,
+      "lat": 15.458829,
+      "view": "north-america"
+    },
+    "DO": {
+      "name": "Dominican Republic",
+      "lon": -70.653998,
+      "lat": 19.104137,
+      "view": "north-america"
+    },
+    "DZ": {
+      "name": "Algeria",
+      "lon": 2.808241,
+      "lat": 27.397406,
+      "view": "africa"
+    },
+    "EC": {
+      "name": "Ecuador",
+      "lon": -78.188375,
+      "lat": -1.259076,
+      "view": "south-america"
+    },
+    "EE": {
+      "name": "Estonia",
+      "lon": 25.867126,
+      "lat": 58.724865,
+      "view": "europe"
+    },
+    "EG": {
+      "name": "Egypt",
+      "lon": 29.445837,
+      "lat": 26.186173,
+      "view": "africa"
+    },
+    "EH": {
+      "name": "Western Sahara",
+      "lon": -12.630304,
+      "lat": 23.967592,
+      "view": "africa"
+    },
+    "ER": {
+      "name": "Eritrea",
+      "lon": 38.285566,
+      "lat": 15.787401,
+      "view": "africa"
+    },
+    "ES": {
+      "name": "Spain",
+      "lon": -3.464718,
+      "lat": 40.090953,
+      "view": "europe"
+    },
+    "ET": {
+      "name": "Ethiopia",
+      "lon": 39.0886,
+      "lat": 8.032795,
+      "view": "africa"
+    },
+    "FI": {
+      "name": "Finland",
+      "lon": 27.276449,
+      "lat": 63.252361,
+      "view": "europe"
+    },
+    "FJ": {
+      "name": "Fiji",
+      "lon": 177.975427,
+      "lat": -17.826099,
+      "view": "oceania"
+    },
+    "FK": {
+      "name": "Falkland Islands",
+      "lon": -58.738602,
+      "lat": -51.608913,
+      "view": "south-america"
+    },
+    "FM": {
+      "name": "Micronesia",
+      "lon": 158.234019,
+      "lat": 6.887553,
+      "view": "asia"
+    },
+    "FO": {
+      "name": "Faroe Islands",
+      "lon": -7.058429,
+      "lat": 62.185604,
+      "view": "europe"
+    },
+    "FR": {
+      "name": "France",
+      "lon": 2.552275,
+      "lat": 46.696113,
+      "view": "europe"
+    },
+    "GA": {
+      "name": "Gabon",
+      "lon": 11.835939,
+      "lat": -0.437739,
+      "view": "africa"
+    },
+    "GB": {
+      "name": "Britain (UK)",
+      "lon": -2.116346,
+      "lat": 54.402739,
+      "view": "europe"
+    },
+    "GD": {
+      "name": "Grenada",
+      "lon": -61.680461,
+      "lat": 12.113156,
+      "view": "north-america"
+    },
+    "GE": {
+      "name": "Georgia",
+      "lon": 43.735724,
+      "lat": 41.870087,
+      "view": "asia"
+    },
+    "GF": {
+      "name": "French Guiana",
+      "lon": -52.333333333333336,
+      "lat": 4.933333333333334,
+      "view": "south-america"
+    },
+    "GG": {
+      "name": "Guernsey",
+      "lon": -2.561736,
+      "lat": 49.463533,
+      "view": "europe"
+    },
+    "GH": {
+      "name": "Ghana",
+      "lon": -1.036941,
+      "lat": 7.717639,
+      "view": "africa"
+    },
+    "GI": {
+      "name": "Gibraltar",
+      "lon": -5.3467,
+      "lat": 36.129426,
+      "view": "europe"
+    },
+    "GL": {
+      "name": "Greenland",
+      "lon": -39.335251,
+      "lat": 74.319387,
+      "view": "europe"
+    },
+    "GM": {
+      "name": "Gambia",
+      "lon": -14.998318,
+      "lat": 13.641721,
+      "view": "africa"
+    },
+    "GN": {
+      "name": "Guinea",
+      "lon": -10.016402,
+      "lat": 10.618516,
+      "view": "africa"
+    },
+    "GP": {
+      "name": "Guadeloupe",
+      "lon": -61.43,
+      "lat": 16.27,
+      "view": "north-america"
+    },
+    "GQ": {
+      "name": "Equatorial Guinea",
+      "lon": 8.9902,
+      "lat": 2.333,
+      "view": "africa"
+    },
+    "GR": {
+      "name": "Greece",
+      "lon": 21.72568,
+      "lat": 39.492763,
+      "view": "europe"
+    },
+    "GS": {
+      "name": "South Georgia & the South Sandwich Islands",
+      "lon": -31.063179,
+      "lat": -55.683402,
+      "view": "antarctica"
+    },
+    "GT": {
+      "name": "Guatemala",
+      "lon": -90.497134,
+      "lat": 14.982133,
+      "view": "north-america"
+    },
+    "GU": {
+      "name": "Guam",
+      "lon": 144.703614,
+      "lat": 13.354173,
+      "view": "asia"
+    },
+    "GW": {
+      "name": "Guinea-Bissau",
+      "lon": -14.52413,
+      "lat": 12.163712,
+      "view": "africa"
+    },
+    "GY": {
+      "name": "Guyana",
+      "lon": -58.942643,
+      "lat": 5.124317,
+      "view": "south-america"
+    },
+    "HK": {
+      "name": "Hong Kong",
+      "lon": 114.097769,
+      "lat": 22.448829,
+      "view": "asia"
+    },
+    "HM": {
+      "name": "Heard Island & McDonald Islands",
+      "lon": 73.51,
+      "lat": -53.1,
+      "view": "antarctica"
+    },
+    "HN": {
+      "name": "Honduras",
+      "lon": -86.887604,
+      "lat": 14.794801,
+      "view": "north-america"
+    },
+    "HR": {
+      "name": "Croatia",
+      "lon": 16.37241,
+      "lat": 45.805799,
+      "view": "europe"
+    },
+    "HT": {
+      "name": "Haiti",
+      "lon": -72.224051,
+      "lat": 19.263784,
+      "view": "north-america"
+    },
+    "HU": {
+      "name": "Hungary",
+      "lon": 19.447867,
+      "lat": 47.086841,
+      "view": "europe"
+    },
+    "ID": {
+      "name": "Indonesia",
+      "lon": 101.892949,
+      "lat": -0.954404,
+      "view": "asia"
+    },
+    "IE": {
+      "name": "Ireland",
+      "lon": -7.798588,
+      "lat": 53.078726,
+      "view": "europe"
+    },
+    "IL": {
+      "name": "Israel",
+      "lon": 34.847915,
+      "lat": 30.911148,
+      "view": "asia"
+    },
+    "IM": {
+      "name": "Isle of Man",
+      "lon": -4.530069,
+      "lat": 54.220833,
+      "view": "europe"
+    },
+    "IN": {
+      "name": "India",
+      "lon": 79.358105,
+      "lat": 22.686852,
+      "view": "asia"
+    },
+    "IO": {
+      "name": "British Indian Ocean Territory",
+      "lon": 71.348349,
+      "lat": -6.190826,
+      "view": "antarctica"
+    },
+    "IQ": {
+      "name": "Iraq",
+      "lon": 43.26181,
+      "lat": 33.09403,
+      "view": "asia"
+    },
+    "IR": {
+      "name": "Iran",
+      "lon": 54.931495,
+      "lat": 32.166225,
+      "view": "asia"
+    },
+    "IS": {
+      "name": "Iceland",
+      "lon": -18.673711,
+      "lat": 64.779286,
+      "view": "europe"
+    },
+    "IT": {
+      "name": "Italy",
+      "lon": 11.076907,
+      "lat": 44.732482,
+      "view": "europe"
+    },
+    "JE": {
+      "name": "Jersey",
+      "lon": -2.090146,
+      "lat": 49.220808,
+      "view": "europe"
+    },
+    "JM": {
+      "name": "Jamaica",
+      "lon": -77.318767,
+      "lat": 18.137124,
+      "view": "north-america"
+    },
+    "JO": {
+      "name": "Jordan",
+      "lon": 36.375991,
+      "lat": 30.805025,
+      "view": "asia"
+    },
+    "JP": {
+      "name": "Japan",
+      "lon": 138.44217,
+      "lat": 36.142538,
+      "view": "asia"
+    },
+    "KE": {
+      "name": "Kenya",
+      "lon": 37.907632,
+      "lat": 0.549043,
+      "view": "africa"
+    },
+    "KG": {
+      "name": "Kyrgyzstan",
+      "lon": 74.532637,
+      "lat": 41.66854,
+      "view": "asia"
+    },
+    "KH": {
+      "name": "Cambodia",
+      "lon": 104.50487,
+      "lat": 12.647584,
+      "view": "asia"
+    },
+    "KI": {
+      "name": "Kiribati",
+      "lon": -157.384577,
+      "lat": 1.820437,
+      "view": "oceania"
+    },
+    "KM": {
+      "name": "Comoros",
+      "lon": 43.318094,
+      "lat": -11.727683,
+      "view": "africa"
+    },
+    "KN": {
+      "name": "St Kitts & Nevis",
+      "lon": -62.757975,
+      "lat": 17.336558,
+      "view": "north-america"
+    },
+    "KP": {
+      "name": "Korea (North)",
+      "lon": 126.444516,
+      "lat": 39.885252,
+      "view": "asia"
+    },
+    "KR": {
+      "name": "Korea (South)",
+      "lon": 128.129504,
+      "lat": 36.384924,
+      "view": "asia"
+    },
+    "KW": {
+      "name": "Kuwait",
+      "lon": 47.313999,
+      "lat": 29.413628,
+      "view": "asia"
+    },
+    "KY": {
+      "name": "Cayman Islands",
+      "lon": -81.24055,
+      "lat": 19.319862,
+      "view": "north-america"
+    },
+    "KZ": {
+      "name": "Kazakhstan",
+      "lon": 68.685548,
+      "lat": 49.054149,
+      "view": "asia"
+    },
+    "LA": {
+      "name": "Laos",
+      "lon": 102.533912,
+      "lat": 19.431821,
+      "view": "asia"
+    },
+    "LB": {
+      "name": "Lebanon",
+      "lon": 35.992892,
+      "lat": 34.133368,
+      "view": "asia"
+    },
+    "LC": {
+      "name": "St Lucia",
+      "lon": -60.980094,
+      "lat": 13.892371,
+      "view": "north-america"
+    },
+    "LI": {
+      "name": "Liechtenstein",
+      "lon": 9.559439,
+      "lat": 47.111405,
+      "view": "europe"
+    },
+    "LK": {
+      "name": "Sri Lanka",
+      "lon": 80.704823,
+      "lat": 7.581097,
+      "view": "asia"
+    },
+    "LR": {
+      "name": "Liberia",
+      "lon": -9.460379,
+      "lat": 6.447177,
+      "view": "africa"
+    },
+    "LS": {
+      "name": "Lesotho",
+      "lon": 28.246639,
+      "lat": -29.480158,
+      "view": "africa"
+    },
+    "LT": {
+      "name": "Lithuania",
+      "lon": 24.089932,
+      "lat": 55.103703,
+      "view": "europe"
+    },
+    "LU": {
+      "name": "Luxembourg",
+      "lon": 6.07762,
+      "lat": 49.733732,
+      "view": "europe"
+    },
+    "LV": {
+      "name": "Latvia",
+      "lon": 25.458723,
+      "lat": 57.066872,
+      "view": "europe"
+    },
+    "LY": {
+      "name": "Libya",
+      "lon": 18.011015,
+      "lat": 26.638944,
+      "view": "africa"
+    },
+    "MA": {
+      "name": "Morocco",
+      "lon": -7.187296,
+      "lat": 31.650723,
+      "view": "africa"
+    },
+    "MC": {
+      "name": "Monaco",
+      "lon": 7.398291,
+      "lat": 43.739652,
+      "view": "europe"
+    },
+    "MD": {
+      "name": "Moldova",
+      "lon": 28.487904,
+      "lat": 47.434999,
+      "view": "europe"
+    },
+    "ME": {
+      "name": "Montenegro",
+      "lon": 19.143727,
+      "lat": 42.803101,
+      "view": "europe"
+    },
+    "MF": {
+      "name": "St Martin (French)",
+      "lon": -63.049399,
+      "lat": 18.081302,
+      "view": "north-america"
+    },
+    "MG": {
+      "name": "Madagascar",
+      "lon": 46.704241,
+      "lat": -18.628288,
+      "view": "africa"
+    },
+    "MH": {
+      "name": "Marshall Islands",
+      "lon": 171.193609,
+      "lat": 7.082568,
+      "view": "oceania"
+    },
+    "MK": {
+      "name": "North Macedonia",
+      "lon": 21.555839,
+      "lat": 41.558223,
+      "view": "europe"
+    },
+    "ML": {
+      "name": "Mali",
+      "lon": -2.038455,
+      "lat": 18.692713,
+      "view": "africa"
+    },
+    "MM": {
+      "name": "Myanmar (Burma)",
+      "lon": 95.804497,
+      "lat": 21.573855,
+      "view": "asia"
+    },
+    "MN": {
+      "name": "Mongolia",
+      "lon": 104.150405,
+      "lat": 45.997488,
+      "view": "asia"
+    },
+    "MO": {
+      "name": "Macau",
+      "lon": 113.556038,
+      "lat": 22.129735,
+      "view": "asia"
+    },
+    "MP": {
+      "name": "Northern Mariana Islands",
+      "lon": 145.734397,
+      "lat": 15.188188,
+      "view": "asia"
+    },
+    "MQ": {
+      "name": "Martinique",
+      "lon": -61.083333333333336,
+      "lat": 14.6,
+      "view": "north-america"
+    },
+    "MR": {
+      "name": "Mauritania",
+      "lon": -9.740299,
+      "lat": 19.587062,
+      "view": "africa"
+    },
+    "MS": {
+      "name": "Montserrat",
+      "lon": -62.188252,
+      "lat": 16.73717,
+      "view": "north-america"
+    },
+    "MT": {
+      "name": "Malta",
+      "lon": 14.433005,
+      "lat": 35.892886,
+      "view": "europe"
+    },
+    "MU": {
+      "name": "Mauritius",
+      "lon": 57.565848,
+      "lat": -20.299506,
+      "view": "antarctica"
+    },
+    "MV": {
+      "name": "Maldives",
+      "lon": 73.507554,
+      "lat": 4.174441,
+      "view": "antarctica"
+    },
+    "MW": {
+      "name": "Malawi",
+      "lon": 33.608082,
+      "lat": -13.386737,
+      "view": "africa"
+    },
+    "MX": {
+      "name": "Mexico",
+      "lon": -102.289448,
+      "lat": 23.919988,
+      "view": "north-america"
+    },
+    "MY": {
+      "name": "Malaysia",
+      "lon": 113.83708,
+      "lat": 2.528667,
+      "view": "asia"
+    },
+    "MZ": {
+      "name": "Mozambique",
+      "lon": 37.83789,
+      "lat": -13.94323,
+      "view": "africa"
+    },
+    "NA": {
+      "name": "Namibia",
+      "lon": 17.108166,
+      "lat": -20.575298,
+      "view": "africa"
+    },
+    "NC": {
+      "name": "New Caledonia",
+      "lon": 165.084004,
+      "lat": -21.064697,
+      "view": "oceania"
+    },
+    "NE": {
+      "name": "Niger",
+      "lon": 9.504356,
+      "lat": 17.446195,
+      "view": "africa"
+    },
+    "NF": {
+      "name": "Norfolk Island",
+      "lon": 167.954531,
+      "lat": -29.033042,
+      "view": "oceania"
+    },
+    "NG": {
+      "name": "Nigeria",
+      "lon": 7.50322,
+      "lat": 9.439799,
+      "view": "africa"
+    },
+    "NI": {
+      "name": "Nicaragua",
+      "lon": -85.069347,
+      "lat": 12.670697,
+      "view": "north-america"
+    },
+    "NL": {
+      "name": "Netherlands",
+      "lon": 5.61144,
+      "lat": 52.422211,
+      "view": "europe"
+    },
+    "NO": {
+      "name": "Norway",
+      "lon": 9.679975,
+      "lat": 61.357092,
+      "view": "europe"
+    },
+    "NP": {
+      "name": "Nepal",
+      "lon": 83.639914,
+      "lat": 28.297925,
+      "view": "asia"
+    },
+    "NR": {
+      "name": "Nauru",
+      "lon": 166.932644,
+      "lat": -0.520261,
+      "view": "oceania"
+    },
+    "NU": {
+      "name": "Niue",
+      "lon": -169.862565,
+      "lat": -19.045956,
+      "view": "oceania"
+    },
+    "NZ": {
+      "name": "New Zealand",
+      "lon": 172.787,
+      "lat": -39.759,
+      "view": "oceania"
+    },
+    "OM": {
+      "name": "Oman",
+      "lon": 57.336553,
+      "lat": 22.120427,
+      "view": "asia"
+    },
+    "PA": {
+      "name": "Panama",
+      "lon": -80.352106,
+      "lat": 8.72198,
+      "view": "north-america"
+    },
+    "PE": {
+      "name": "Peru",
+      "lon": -72.90016,
+      "lat": -12.976679,
+      "view": "south-america"
+    },
+    "PF": {
+      "name": "French Polynesia",
+      "lon": -149.46157,
+      "lat": -17.628081,
+      "view": "oceania"
+    },
+    "PG": {
+      "name": "Papua New Guinea",
+      "lon": 143.910216,
+      "lat": -5.695285,
+      "view": "oceania"
+    },
+    "PH": {
+      "name": "Philippines",
+      "lon": 122.465,
+      "lat": 11.198,
+      "view": "asia"
+    },
+    "PK": {
+      "name": "Pakistan",
+      "lon": 68.545632,
+      "lat": 29.328389,
+      "view": "asia"
+    },
+    "PL": {
+      "name": "Poland",
+      "lon": 19.490468,
+      "lat": 51.990316,
+      "view": "europe"
+    },
+    "PM": {
+      "name": "St Pierre & Miquelon",
+      "lon": -56.332352,
+      "lat": 47.040344,
+      "view": "north-america"
+    },
+    "PN": {
+      "name": "Pitcairn",
+      "lon": -128.317536,
+      "lat": -24.364576,
+      "view": "north-america"
+    },
+    "PR": {
+      "name": "Puerto Rico",
+      "lon": -66.481065,
+      "lat": 18.234668,
+      "view": "north-america"
+    },
+    "PS": {
+      "name": "Palestine",
+      "lon": 35.291341,
+      "lat": 32.047431,
+      "view": "asia"
+    },
+    "PT": {
+      "name": "Portugal",
+      "lon": -8.271754,
+      "lat": 39.606675,
+      "view": "europe"
+    },
+    "PW": {
+      "name": "Palau",
+      "lon": 134.580157,
+      "lat": 7.518252,
+      "view": "oceania"
+    },
+    "PY": {
+      "name": "Paraguay",
+      "lon": -60.146394,
+      "lat": -21.674509,
+      "view": "south-america"
+    },
+    "QA": {
+      "name": "Qatar",
+      "lon": 51.143509,
+      "lat": 25.237383,
+      "view": "asia"
+    },
+    "RE": {
+      "name": "Réunion",
+      "lon": 55.54,
+      "lat": -21.11,
+      "view": "africa"
+    },
+    "RO": {
+      "name": "Romania",
+      "lon": 24.972624,
+      "lat": 45.733237,
+      "view": "europe"
+    },
+    "RS": {
+      "name": "Serbia",
+      "lon": 20.787989,
+      "lat": 44.189919,
+      "view": "europe"
+    },
+    "RU": {
+      "name": "Russia",
+      "lon": 44.686469,
+      "lat": 58.249357,
+      "view": "europe"
+    },
+    "RW": {
+      "name": "Rwanda",
+      "lon": 30.103894,
+      "lat": -1.897196,
+      "view": "africa"
+    },
+    "SA": {
+      "name": "Saudi Arabia",
+      "lon": 44.6996,
+      "lat": 23.806908,
+      "view": "asia"
+    },
+    "SB": {
+      "name": "Solomon Islands",
+      "lon": 159.170468,
+      "lat": -8.029548,
+      "view": "oceania"
+    },
+    "SC": {
+      "name": "Seychelles",
+      "lon": 55.480175,
+      "lat": -4.676659,
+      "view": "antarctica"
+    },
+    "SD": {
+      "name": "Sudan",
+      "lon": 29.260657,
+      "lat": 16.330746,
+      "view": "africa"
+    },
+    "SE": {
+      "name": "Sweden",
+      "lon": 19.01705,
+      "lat": 65.85918,
+      "view": "europe"
+    },
+    "SG": {
+      "name": "Singapore",
+      "lon": 103.816925,
+      "lat": 1.366587,
+      "view": "asia"
+    },
+    "SH": {
+      "name": "St Helena",
+      "lon": -5.71262,
+      "lat": -15.950487,
+      "view": "antarctica"
+    },
+    "SI": {
+      "name": "Slovenia",
+      "lon": 14.915312,
+      "lat": 46.06076,
+      "view": "europe"
+    },
+    "SJ": {
+      "name": "Svalbard & Jan Mayen",
+      "lon": 16,
+      "lat": 78,
+      "view": "europe"
+    },
+    "SK": {
+      "name": "Slovakia",
+      "lon": 19.049868,
+      "lat": 48.734044,
+      "view": "europe"
+    },
+    "SL": {
+      "name": "Sierra Leone",
+      "lon": -11.763677,
+      "lat": 8.617449,
+      "view": "africa"
+    },
+    "SM": {
+      "name": "San Marino",
+      "lon": 12.441206,
+      "lat": 43.933916,
+      "view": "europe"
+    },
+    "SN": {
+      "name": "Senegal",
+      "lon": -14.778586,
+      "lat": 15.138125,
+      "view": "africa"
+    },
+    "SO": {
+      "name": "Somalia",
+      "lon": 45.19238,
+      "lat": 3.568925,
+      "view": "africa"
+    },
+    "SR": {
+      "name": "Suriname",
+      "lon": -55.91094,
+      "lat": 4.143987,
+      "view": "south-america"
+    },
+    "SS": {
+      "name": "South Sudan",
+      "lon": 30.390151,
+      "lat": 7.230477,
+      "view": "africa"
+    },
+    "ST": {
+      "name": "Sao Tome & Principe",
+      "lon": 7.021,
+      "lat": 0.9709,
+      "view": "africa"
+    },
+    "SV": {
+      "name": "El Salvador",
+      "lon": -88.890124,
+      "lat": 13.685371,
+      "view": "north-america"
+    },
+    "SX": {
+      "name": "St Maarten (Dutch)",
+      "lon": -63.070133,
+      "lat": 18.04088,
+      "view": "north-america"
+    },
+    "SY": {
+      "name": "Syria",
+      "lon": 38.277783,
+      "lat": 35.006636,
+      "view": "asia"
+    },
+    "SZ": {
+      "name": "Eswatini (Swaziland)",
+      "lon": 31.467264,
+      "lat": -26.533676,
+      "view": "africa"
+    },
+    "TC": {
+      "name": "Turks & Caicos Is",
+      "lon": -71.752704,
+      "lat": 21.81663,
+      "view": "north-america"
+    },
+    "TD": {
+      "name": "Chad",
+      "lon": 18.645041,
+      "lat": 15.142959,
+      "view": "africa"
+    },
+    "TF": {
+      "name": "French S. Terr.",
+      "lon": 69.122136,
+      "lat": -49.303721,
+      "view": "antarctica"
+    },
+    "TG": {
+      "name": "Togo",
+      "lon": 1.058113,
+      "lat": 8.80722,
+      "view": "africa"
+    },
+    "TH": {
+      "name": "Thailand",
+      "lon": 101.073198,
+      "lat": 15.45974,
+      "view": "asia"
+    },
+    "TJ": {
+      "name": "Tajikistan",
+      "lon": 72.587276,
+      "lat": 38.199835,
+      "view": "asia"
+    },
+    "TK": {
+      "name": "Tokelau",
+      "lon": -171.23333333333332,
+      "lat": -9.366666666666667,
+      "view": "oceania"
+    },
+    "TL": {
+      "name": "East Timor",
+      "lon": 125.854679,
+      "lat": -8.803705,
+      "view": "asia"
+    },
+    "TM": {
+      "name": "Turkmenistan",
+      "lon": 58.676647,
+      "lat": 39.855246,
+      "view": "asia"
+    },
+    "TN": {
+      "name": "Tunisia",
+      "lon": 9.007881,
+      "lat": 33.687263,
+      "view": "africa"
+    },
+    "TO": {
+      "name": "Tonga",
+      "lon": -175.163014,
+      "lat": -21.210026,
+      "view": "oceania"
+    },
+    "TR": {
+      "name": "Turkey",
+      "lon": 34.508268,
+      "lat": 39.345388,
+      "view": "asia"
+    },
+    "TT": {
+      "name": "Trinidad & Tobago",
+      "lon": -60.9184,
+      "lat": 10.9989,
+      "view": "north-america"
+    },
+    "TV": {
+      "name": "Tuvalu",
+      "lon": 179.209587,
+      "lat": -8.513717,
+      "view": "oceania"
+    },
+    "TW": {
+      "name": "Taiwan",
+      "lon": 120.868204,
+      "lat": 23.652408,
+      "view": "asia"
+    },
+    "TZ": {
+      "name": "Tanzania",
+      "lon": 34.959183,
+      "lat": -6.051866,
+      "view": "africa"
+    },
+    "UA": {
+      "name": "Ukraine",
+      "lon": 32.140865,
+      "lat": 49.724739,
+      "view": "europe"
+    },
+    "UG": {
+      "name": "Uganda",
+      "lon": 32.948555,
+      "lat": 1.972589,
+      "view": "africa"
+    },
+    "UM": {
+      "name": "US minor outlying islands",
+      "lon": 166.644535,
+      "lat": 19.285663,
+      "view": "asia"
+    },
+    "US": {
+      "name": "United States",
+      "lon": -97.482602,
+      "lat": 39.538479,
+      "view": "north-america"
+    },
+    "UY": {
+      "name": "Uruguay",
+      "lon": -55.966942,
+      "lat": -32.961127,
+      "view": "south-america"
+    },
+    "UZ": {
+      "name": "Uzbekistan",
+      "lon": 64.005429,
+      "lat": 41.693603,
+      "view": "asia"
+    },
+    "VA": {
+      "name": "Vatican City",
+      "lon": 12.453418,
+      "lat": 41.903323,
+      "view": "europe"
+    },
+    "VC": {
+      "name": "St Vincent",
+      "lon": -61.3359,
+      "lat": 13.0879,
+      "view": "north-america"
+    },
+    "VE": {
+      "name": "Venezuela",
+      "lon": -64.599381,
+      "lat": 7.182476,
+      "view": "south-america"
+    },
+    "VG": {
+      "name": "Virgin Islands (UK)",
+      "lon": -64.63661,
+      "lat": 18.426606,
+      "view": "north-america"
+    },
+    "VI": {
+      "name": "Virgin Islands (US)",
+      "lon": -64.779172,
+      "lat": 17.746706,
+      "view": "north-america"
+    },
+    "VN": {
+      "name": "Vietnam",
+      "lon": 105.387292,
+      "lat": 21.715416,
+      "view": "asia"
+    },
+    "VU": {
+      "name": "Vanuatu",
+      "lon": 166.908762,
+      "lat": -15.37153,
+      "view": "oceania"
+    },
+    "WF": {
+      "name": "Wallis & Futuna",
+      "lon": -178.137436,
+      "lat": -14.286415,
+      "view": "oceania"
+    },
+    "WS": {
+      "name": "Samoa (western)",
+      "lon": -172.438241,
+      "lat": -13.639139,
+      "view": "oceania"
+    },
+    "YE": {
+      "name": "Yemen",
+      "lon": 45.874383,
+      "lat": 15.328226,
+      "view": "asia"
+    },
+    "YT": {
+      "name": "Mayotte",
+      "lon": 45.17,
+      "lat": -12.83,
+      "view": "africa"
+    },
+    "ZA": {
+      "name": "South Africa",
+      "lon": 23.665734,
+      "lat": -29.708776,
+      "view": "africa"
+    },
+    "ZM": {
+      "name": "Zambia",
+      "lon": 26.395298,
+      "lat": -14.660804,
+      "view": "africa"
+    },
+    "ZW": {
+      "name": "Zimbabwe",
+      "lon": 29.925444,
+      "lat": -18.91164,
+      "view": "africa"
+    }
+  }
+}

@@ -1,6 +1,7 @@
 import { ArrowRight } from "lucide-react"
 import { Link } from "@tanstack/react-router"
 
+import { EarthyMascot } from "@/components/earth/earthy-mascot"
 import { ProjectionMap } from "@/components/earth/projection-map"
 import { Badge } from "@/components/ui/badge"
 import { buttonVariants } from "@/components/ui/button"
@@ -57,6 +58,8 @@ export function HeroSection() {
             </Link>
           </div>
         </div>
+
+        <EarthyMascot className="mt-2" />
 
         <div className="relative mt-6 w-full max-w-[920px] overflow-hidden rounded-xl border bg-card pb-1 shadow-lg">
           <ProjectionMap />
