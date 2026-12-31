@@ -7,7 +7,11 @@ import {
 } from "three/addons/renderers/CSS2DRenderer.js"
 
 import { halfMarkSvg } from "@/components/earth/half-mark"
-import { LineSwatch } from "@/components/earth/line-swatch"
+import {
+  GridLineSwatch,
+  LineSwatch,
+  TimezoneBandSwatch,
+} from "@/components/earth/line-swatch"
 import type { HalfShape } from "@/lib/earth/half-marks"
 import type { CountryFeature } from "@/lib/earth/countries"
 import { fetchCountries, regionAt } from "@/lib/earth/countries"
@@ -430,6 +434,11 @@ export function GlobeCanvas({
     if (id === "antarctic-circle") return showAntarcticCircle
     return showDateLine
   })
+  const legendHasEntries =
+    legendLines.length > 0 ||
+    showLatitudeLines ||
+    showLongitudeLines ||
+    showTimezones
   const mountRef = useRef<HTMLDivElement>(null)
   const [hover, setHover] = useState<string | null>(null)
   const propsRef = useRef({
@@ -1465,7 +1474,7 @@ export function GlobeCanvas({
         current.markers
           .map(
             (marker) =>
-              `${marker.id}:${marker.lat}:${marker.lon}:${marker.pin ? 1 : 0}`
+              `${marker.id}:${marker.lat}:${marker.lon}:${marker.pin ? 1 : 0}:${marker.label}`
           )
           .join("|"),
         current.userPin ? `${current.userPin.lat}:${current.userPin.lon}` : "",
@@ -1618,7 +1627,7 @@ export function GlobeCanvas({
   return (
     <div className="relative h-full w-full">
       <div ref={mountRef} className="h-full w-full" />
-      {legendVisible && legendLines.length > 0 ? (
+      {legendVisible && legendHasEntries ? (
         <ul className="pointer-events-none absolute top-3 right-3 z-10 space-y-1 rounded-lg bg-black/55 px-2 py-1.5 text-xs text-white">
           {legendLines.map((id) => {
             const style = NAMED_LINE_STYLES[id]
@@ -1629,6 +1638,27 @@ export function GlobeCanvas({
               </li>
             )
           })}
+          {showLatitudeLines ? (
+            <li className="flex items-center gap-2">
+              <GridLineSwatch />
+              Latitude lines
+            </li>
+          ) : null}
+          {showLongitudeLines ? (
+            <li className="flex items-center gap-2">
+              <GridLineSwatch />
+              Longitude lines
+            </li>
+          ) : null}
+          {showTimezones ? (
+            <li className="flex items-center gap-2">
+              <TimezoneBandSwatch
+                colorA={`#${TIMEZONE_BAND_A.toString(16).padStart(6, "0")}`}
+                colorB={`#${TIMEZONE_BAND_B.toString(16).padStart(6, "0")}`}
+              />
+              Time zones
+            </li>
+          ) : null}
         </ul>
       ) : null}
       {hover ? (

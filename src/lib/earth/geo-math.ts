@@ -177,6 +177,30 @@ export function formatLatLon(point: LatLon): string {
   return `${formatLatitude(point.lat)}, ${formatLongitude(point.lon)}`
 }
 
+const PRECISE_DEGREE_DIGITS = 4
+const PRECISE_ZERO_DEG = 0.5 * 10 ** -PRECISE_DEGREE_DIGITS
+const PRECISE_ANTIMERIDIAN_DEG = 180 - PRECISE_ZERO_DEG
+
+export function formatPreciseLatitude(lat: number): string {
+  const abs = Math.abs(lat)
+  if (abs < PRECISE_ZERO_DEG) return `0.${"0".repeat(PRECISE_DEGREE_DIGITS)}°`
+  return `${abs.toFixed(PRECISE_DEGREE_DIGITS)}° ${lat > 0 ? "N" : "S"}`
+}
+
+export function formatPreciseLongitude(lon: number): string {
+  const wrapped = wrapLongitude(lon)
+  const abs = Math.abs(wrapped)
+  if (abs < PRECISE_ZERO_DEG) return `0.${"0".repeat(PRECISE_DEGREE_DIGITS)}°`
+  if (abs > PRECISE_ANTIMERIDIAN_DEG) {
+    return `180.${"0".repeat(PRECISE_DEGREE_DIGITS)}°`
+  }
+  return `${abs.toFixed(PRECISE_DEGREE_DIGITS)}° ${wrapped > 0 ? "E" : "W"}`
+}
+
+export function formatPreciseLatLon(point: LatLon): string {
+  return `${formatPreciseLatitude(point.lat)}, ${formatPreciseLongitude(point.lon)}`
+}
+
 export function nearLatitude(
   lat: number,
   target: number,

@@ -3,6 +3,9 @@ import { describe, expect, it } from "vite-plus/test"
 import {
   continentFromNaturalEarth,
   formatLatLon,
+  formatPreciseLatLon,
+  formatPreciseLatitude,
+  formatPreciseLongitude,
   formatUtcOffset,
   globeFitDistance,
   hemispheresFor,
@@ -47,6 +50,21 @@ describe("geo math", () => {
 
   it("formats a sample coordinate", () => {
     expect(formatLatLon({ lat: 0, lon: 0 })).toBe("0°, 0°")
+  })
+
+  it("formats precise decimal-degree coordinates", () => {
+    expect(formatPreciseLatitude(0)).toBe("0.0000°")
+    expect(formatPreciseLatitude(37.4219)).toBe("37.4219° N")
+    expect(formatPreciseLatitude(-33.8688)).toBe("33.8688° S")
+    expect(formatPreciseLongitude(0)).toBe("0.0000°")
+    expect(formatPreciseLongitude(-122.084)).toBe("122.0840° W")
+    expect(formatPreciseLongitude(151.2093)).toBe("151.2093° E")
+    expect(formatPreciseLongitude(180)).toBe("180.0000°")
+    expect(formatPreciseLongitude(-180)).toBe("180.0000°")
+    expect(formatPreciseLatLon({ lat: 40.7128, lon: -74.006 })).toBe(
+      "40.7128° N, 74.0060° W"
+    )
+    expect(formatLatLon({ lat: 40.7128, lon: -74.006 })).toBe("41° N, 74° W")
   })
 
   it("accepts a nearby click as a match", () => {

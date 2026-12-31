@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router"
+import { MapPinIcon } from "lucide-react"
 import { useState } from "react"
 
 import { GlobeCanvas } from "@/components/earth/globe-canvas"
@@ -10,8 +11,10 @@ import {
 import { Button } from "@/components/ui/button"
 import { nearestNamedLineOnGlobe } from "@/lib/earth/date-line"
 import {
+  formatPreciseLatLon,
   formatUtcOffset,
   timezoneOffsetFromLongitude,
+  type LatLon,
   type NamedLineId,
 } from "@/lib/earth/geo-math"
 import { GLOSSARY } from "@/lib/earth/glossary"
@@ -44,12 +47,25 @@ type ExplorerInfo =
 const BODY_TEXT =
   "text-base leading-relaxed text-sidebar-foreground/85 lg:text-lg"
 
+const LINE_CHIP_CLASS =
+  "inline-flex cursor-pointer items-center gap-2 rounded-full border px-2.5 py-1 text-sm text-sidebar-foreground hover:bg-sidebar-accent"
+
+function lineChipClass(pressed: boolean) {
+  return `${LINE_CHIP_CLASS} ${
+    pressed
+      ? "border-sidebar-foreground bg-sidebar-accent"
+      : "border-sidebar-border bg-sidebar-accent/40"
+  }`
+}
+
 export function ImaginaryLinesExplorer() {
   const [showLatitudeLines, setShowLatitudeLines] = useState(false)
   const [showLongitudeLines, setShowLongitudeLines] = useState(false)
   const [showTimezones, setShowTimezones] = useState(false)
   const [info, setInfo] = useState<ExplorerInfo | null>(null)
   const [focusNonce, setFocusNonce] = useState(0)
+  const [pinDropMode, setPinDropMode] = useState(false)
+  const [pin, setPin] = useState<LatLon | null>(null)
 
   const selectedLine =
     info?.kind === "line" ? NAMED_LINE_STYLES[info.id] : undefined
@@ -71,8 +87,27 @@ export function ImaginaryLinesExplorer() {
           showTimezones={showTimezones}
           selectedLine={info?.kind === "line" ? info.id : null}
           focusNonce={focusNonce}
-          hoverPick
+          markers={
+            pin
+              ? [
+                  {
+                    id: "sandbox-pin",
+                    label: formatPreciseLatLon(pin),
+                    pin: true,
+                    ...pin,
+                  },
+                ]
+              : []
+          }
+          canvasCursor={pinDropMode ? "pointer" : "auto"}
+          hoverPick={!pinDropMode}
           onPick={(point) => {
+            if (pinDropMode) {
+              setPin(point)
+              setShowLatitudeLines(true)
+              setShowLongitudeLines(true)
+              return
+            }
             const line = nearestNamedLineOnGlobe(point, 4)
             if (line) {
               if (info?.kind === "line" && info.id === line) {
@@ -119,22 +154,21 @@ export function ImaginaryLinesExplorer() {
           </div>
           <p className={BODY_TEXT}>
             Click a line on the globe, or a name below, to learn what it is.
+            Press Pin, then click the globe to drop a pin and read its
+            coordinates.
           </p>
           <ul className="flex flex-wrap gap-2">
             {NAMED_LINE_ORDER.map((id) => {
               const line = NAMED_LINE_STYLES[id]
+              const pressed = info?.kind === "line" && info.id === id
               return (
                 <li key={id}>
                   <button
                     type="button"
-                    className={`inline-flex cursor-pointer items-center gap-2 rounded-full border px-2.5 py-1 text-sm text-sidebar-foreground hover:bg-sidebar-accent ${
-                      info?.kind === "line" && info.id === id
-                        ? "border-sidebar-foreground bg-sidebar-accent"
-                        : "border-sidebar-border bg-sidebar-accent/40"
-                    }`}
-                    aria-pressed={info?.kind === "line" && info.id === id}
+                    className={lineChipClass(pressed)}
+                    aria-pressed={pressed}
                     onClick={() => {
-                      if (info?.kind === "line" && info.id === id) {
+                      if (pressed) {
                         setInfo(null)
                         return
                       }
@@ -148,6 +182,20 @@ export function ImaginaryLinesExplorer() {
                 </li>
               )
             })}
+            <li>
+              <button
+                type="button"
+                className={lineChipClass(pinDropMode)}
+                aria-pressed={pinDropMode}
+                onClick={() => setPinDropMode((armed) => !armed)}
+              >
+                <MapPinIcon
+                  className="size-3.5 shrink-0 text-[#f2644b]"
+                  aria-hidden
+                />
+                Pin
+              </button>
+            </li>
           </ul>
           <div className="flex flex-wrap gap-2">
             <Button
