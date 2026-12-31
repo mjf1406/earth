@@ -5,7 +5,8 @@ import {
   type ContinentModelId,
   type DisplayedContinentId,
 } from "./continents"
-import { DISPLAYED_CONTINENT_FILL } from "./earth-style"
+import { DISPLAYED_CONTINENT_FILL, OCEAN_PAINT } from "./earth-style"
+import { OCEAN_IDS, type OceanId } from "./geo-math"
 
 const MODELS: ContinentModelId[] = [
   "seven",
@@ -143,6 +144,29 @@ describe("continent fill colors", () => {
             )
             expect(distance).toBeGreaterThanOrEqual(MIN_DELTA_E)
           }
+        }
+      }
+    }
+  })
+})
+
+describe("ocean paint colors", () => {
+  it("gives every ocean its own color", () => {
+    const colors = OCEAN_IDS.map((id) => OCEAN_PAINT[id].toLowerCase())
+    expect(new Set(colors).size).toBe(colors.length)
+  })
+
+  it("keeps ocean paint colors distinct, including color-vision deficiency", () => {
+    for (const simulate of Object.values(CVD_SIMULATIONS)) {
+      for (let i = 0; i < OCEAN_IDS.length; i += 1) {
+        for (let j = i + 1; j < OCEAN_IDS.length; j += 1) {
+          const left = OCEAN_IDS[i] as OceanId
+          const right = OCEAN_IDS[j] as OceanId
+          const distance = deltaE(
+            simulate(hexToRgb(OCEAN_PAINT[left])),
+            simulate(hexToRgb(OCEAN_PAINT[right]))
+          )
+          expect(distance).toBeGreaterThanOrEqual(MIN_DELTA_E)
         }
       }
     }

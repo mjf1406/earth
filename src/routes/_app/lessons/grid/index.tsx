@@ -1,6 +1,6 @@
 import { createFileRoute, redirect } from "@tanstack/react-router"
 
-import { GRID_WIZARD_STEP_COUNT } from "@/lib/earth/lessons/grid-wizard"
+import { EQUATOR_PRIME_MERIDIAN_WIZARD_STEP_COUNT } from "@/lib/earth/lessons/equator-prime-meridian-wizard"
 import {
   parseLessonRouteSearch,
   type LessonRouteSearch,
@@ -8,7 +8,7 @@ import {
 
 export const Route = createFileRoute("/_app/lessons/grid/")({
   validateSearch: (search: Record<string, unknown>): LessonRouteSearch =>
-    parseLessonRouteSearch(search, GRID_WIZARD_STEP_COUNT),
+    parseLessonRouteSearch(search, EQUATOR_PRIME_MERIDIAN_WIZARD_STEP_COUNT),
   beforeLoad: ({ search }) => {
     throw redirect({
       to: "/lessons/equator-prime-meridian",

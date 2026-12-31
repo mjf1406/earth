@@ -1,8 +1,12 @@
 import type { GlossaryWord } from "@/lib/earth/glossary"
+import { HEMISPHERE_LABELS, type HemisphereId } from "@/lib/earth/geo-math"
+import { HALF_MARKS, type EarthHalfId } from "@/lib/earth/half-marks"
 
 export type LessonPiece =
   | { kind: "text"; text: string }
   | { kind: "keyword"; word: GlossaryWord }
+  | { kind: "half"; half: EarthHalfId }
+  | { kind: "hemisphere"; hemisphere: HemisphereId }
 
 export type LessonParagraph = {
   pieces: LessonPiece[]
@@ -15,6 +19,7 @@ export type LessonTask =
   | { type: "spin" }
   | { type: "click"; target: string }
   | { type: "click-all"; targets: string[] }
+  | { type: "click-order"; targets: string[] }
   | { type: "choice"; answer: string; options: string[] }
 
 export type LessonStep = {
@@ -32,9 +37,14 @@ export function lessonStep(steps: LessonStep[], id: number): LessonStep {
 export function textOf(step: LessonStep): string {
   return step.paragraphs
     .flatMap((paragraph) =>
-      paragraph.pieces.map((piece) =>
-        piece.kind === "text" ? piece.text : piece.word
-      )
+      paragraph.pieces.map((piece) => {
+        if (piece.kind === "text") return piece.text
+        if (piece.kind === "keyword") return piece.word
+        if (piece.kind === "hemisphere") {
+          return HEMISPHERE_LABELS[piece.hemisphere]
+        }
+        return HALF_MARKS[piece.half].label
+      })
     )
     .join("")
 }

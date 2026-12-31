@@ -8,10 +8,10 @@ import {
 } from "react"
 import { deepEqual } from "@tanstack/react-router"
 
-import {
-  LessonWizardCard,
-  type ConceptPath,
-} from "@/components/lesson/lesson-wizard-card"
+import { LessonWizardCard } from "@/components/lesson/lesson-wizard-card"
+import { burstConfetti } from "@/lib/confetti"
+import type { LessonFinishLinks } from "@/lib/earth/lessons/sequence"
+import { shuffleChoiceOptions } from "@/lib/earth/lessons/shuffle-choices"
 import {
   lessonStepFromSearch,
   type LessonRouteSearch,
@@ -21,43 +21,109 @@ import { lessonStep, type LessonStep } from "@/lib/earth/lessons/types"
 export type LessonProgress = {
   taskDone: boolean
   found: string[]
+  lastChoice: string | null
+  wrongCount: number
   markDone: () => void
   markFound: (id: string) => void
   markWrong: () => void
 }
 
 const WIZARD_CARD_INSET_FALLBACK = 220
+const SHAKE_MS = 520
+
+function clickTaskComplete(step: LessonStep, found: string[]): boolean {
+  if (step.task.type === "click") return found.includes(step.task.target)
+  if (step.task.type === "click-all" || step.task.type === "click-order") {
+    return step.task.targets.every((target) => found.includes(target))
+  }
+  return false
+}
 
 export function LessonPage({
   title,
   steps,
   search,
   navigateSearch,
-  finishTo,
+  finish,
   visual,
 }: {
   title: string
   steps: LessonStep[]
   search: LessonRouteSearch
   navigateSearch: (search: LessonRouteSearch) => void
-  finishTo: ConceptPath
+  finish: LessonFinishLinks
   visual: (args: { step: LessonStep; progress: LessonProgress }) => ReactNode
 }) {
+  const [lessonSteps] = useState(() => shuffleChoiceOptions(steps))
   const stepNumber = lessonStepFromSearch(search)
-  const step = lessonStep(steps, stepNumber)
+  const step = lessonStep(lessonSteps, stepNumber)
+  const [seenStepId, setSeenStepId] = useState(step.id)
   const [taskDone, setTaskDone] = useState(step.task.type === "none")
   const [found, setFound] = useState<string[]>([])
   const [wrong, setWrong] = useState(false)
+  const [wrongCount, setWrongCount] = useState(0)
+  const [lastChoice, setLastChoice] = useState<string | null>(null)
   const [shaking, setShaking] = useState(false)
   const overlayRef = useRef<HTMLDivElement>(null)
   const [overlayInset, setOverlayInset] = useState(WIZARD_CARD_INSET_FALLBACK)
+  const shakeGen = useRef(0)
+  const shakeTimer = useRef(0)
+  const taskDoneRef = useRef(taskDone)
+  const lastPointerRef = useRef<{ x: number; y: number } | null>(null)
+  taskDoneRef.current = taskDone
 
-  useEffect(() => {
+  const stepChanged = step.id !== seenStepId
+  if (stepChanged) {
+    setSeenStepId(step.id)
     setFound([])
     setWrong(false)
-    setShaking(false)
+    setWrongCount(0)
+    setLastChoice(null)
     setTaskDone(step.task.type === "none")
-  }, [step.id, step.task.type])
+  }
+
+  const shownTaskDone = stepChanged ? step.task.type === "none" : taskDone
+  const shownFound = stepChanged ? [] : found
+  const shownWrong = stepChanged ? false : wrong
+  const shownWrongCount = stepChanged ? 0 : wrongCount
+  const shownLastChoice = stepChanged ? null : lastChoice
+  taskDoneRef.current = shownTaskDone
+
+  const stopShake = () => {
+    shakeGen.current += 1
+    window.clearTimeout(shakeTimer.current)
+    setShaking(false)
+  }
+
+  const startShake = () => {
+    const gen = shakeGen.current + 1
+    shakeGen.current = gen
+    window.clearTimeout(shakeTimer.current)
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setShaking(false)
+      return
+    }
+    setShaking(false)
+    window.requestAnimationFrame(() => {
+      if (shakeGen.current !== gen) return
+      setShaking(true)
+      shakeTimer.current = window.setTimeout(() => {
+        if (shakeGen.current !== gen) return
+        setShaking(false)
+      }, SHAKE_MS)
+    })
+  }
+
+  useEffect(() => {
+    stopShake()
+  }, [step.id])
+
+  useEffect(() => {
+    return () => {
+      shakeGen.current += 1
+      window.clearTimeout(shakeTimer.current)
+    }
+  }, [])
 
   useLayoutEffect(() => {
     const el = overlayRef.current
@@ -72,40 +138,45 @@ export function LessonPage({
     observer.observe(el)
     if (el.parentElement) observer.observe(el.parentElement)
     return () => observer.disconnect()
-  }, [step.id, taskDone, found.length, wrong])
+  }, [step.id, shownTaskDone, shownFound.length, shownWrong])
 
   const progress = useMemo<LessonProgress>(
     () => ({
-      taskDone,
-      found,
+      taskDone: shownTaskDone,
+      found: shownFound,
+      lastChoice: shownLastChoice,
+      wrongCount: shownWrongCount,
       markDone: () => {
         setWrong(false)
         setTaskDone(true)
       },
       markFound: (id: string) => {
+        if (taskDoneRef.current || shownFound.includes(id)) return
+        const pointer = lastPointerRef.current
+        if (pointer) burstConfetti(pointer)
         setWrong(false)
         setFound((current) => {
           if (current.includes(id)) return current
           const next = [...current, id]
-          if (
-            step.task.type === "click-all" &&
-            step.task.targets.every((target) => next.includes(target))
-          ) {
+          if (clickTaskComplete(step, next)) {
+            taskDoneRef.current = true
             setTaskDone(true)
           }
           return next
         })
         if (step.task.type === "click" && step.task.target === id) {
+          taskDoneRef.current = true
           setTaskDone(true)
         }
       },
       markWrong: () => {
+        if (taskDoneRef.current) return
         setWrong(true)
-        setShaking(true)
-        window.setTimeout(() => setShaking(false), 500)
+        setWrongCount((count) => count + 1)
+        startShake()
       },
     }),
-    [found, step.task, taskDone]
+    [shownFound, shownLastChoice, shownTaskDone, shownWrongCount, step]
   )
 
   const goToStep = (nextStep: number) => {
@@ -115,11 +186,16 @@ export function LessonPage({
   }
 
   return (
-    <div className="relative flex min-h-0 flex-1 flex-col bg-[#07141f]">
+    <div
+      className={`relative flex min-h-0 flex-1 flex-col bg-[#07141f]${shaking ? " lesson-page-shake" : ""}`}
+    >
       <h1 className="sr-only">{title}</h1>
       <div
         className="relative min-h-0 flex-1"
         style={{ paddingBottom: overlayInset }}
+        onPointerUpCapture={(event) => {
+          lastPointerRef.current = { x: event.clientX, y: event.clientY }
+        }}
       >
         {visual({ step, progress })}
       </div>
@@ -129,16 +205,18 @@ export function LessonPage({
       >
         <LessonWizardCard
           step={step}
-          stepCount={steps.length}
-          taskDone={taskDone}
-          wrong={wrong}
-          shaking={shaking}
-          finishTo={finishTo}
+          stepCount={lessonSteps.length}
+          taskDone={shownTaskDone}
+          wrong={shownWrong}
+          wrongCount={shownWrongCount}
+          finish={finish}
           onStep={goToStep}
           onRevealAnswer={() => setTaskDone(true)}
-          onChoice={(choice) => {
+          onChoice={(choice, origin) => {
             if (step.task.type !== "choice") return
+            setLastChoice(choice)
             if (choice === step.task.answer) {
+              burstConfetti(origin)
               progress.markDone()
               return
             }

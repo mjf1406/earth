@@ -48,6 +48,11 @@ type GeoJsonCollection = {
 const WESTERN_SAHARA_BORDER_LAT = 27.656426
 const RING_EPS = 1e-9
 
+/** Classroom maps put European Russia west of the Urals and Asian Russia east of them. */
+const URAL_LON = 60
+/** French Guiana sits west of this line; metropolitan France and Corsica sit east of it. */
+const FRENCH_GUIANA_MAX_LON = -20
+
 function samePoint(a: LonLat, b: LonLat): boolean {
   return Math.abs(a[0] - b[0]) < RING_EPS && Math.abs(a[1] - b[1]) < RING_EPS
 }
@@ -133,6 +138,40 @@ function clipRingByLat(
   return dedupeRing(clipped)
 }
 
+function lonSide(point: LonLat, lon: number, keepWest: boolean): boolean {
+  return keepWest ? point[0] <= lon + RING_EPS : point[0] >= lon - RING_EPS
+}
+
+function intersectAtLon(a: LonLat, b: LonLat, lon: number): LonLat {
+  if (Math.abs(a[0] - lon) < RING_EPS) return [lon, a[1]]
+  if (Math.abs(b[0] - lon) < RING_EPS) return [lon, b[1]]
+  const t = (lon - a[0]) / (b[0] - a[0])
+  return [lon, a[1] + (b[1] - a[1]) * t]
+}
+
+function clipRingByLon(
+  ring: LonLat[],
+  lon: number,
+  keepWest: boolean
+): LonLat[] {
+  const source = openRing(ring)
+  if (source.length === 0) return []
+  const clipped: LonLat[] = []
+  for (let index = 0; index < source.length; index += 1) {
+    const current = source[index]!
+    const previous = source[(index + source.length - 1) % source.length]!
+    const currentIn = lonSide(current, lon, keepWest)
+    const previousIn = lonSide(previous, lon, keepWest)
+    if (currentIn) {
+      if (!previousIn) clipped.push(intersectAtLon(previous, current, lon))
+      clipped.push([current[0], current[1]])
+    } else if (previousIn) {
+      clipped.push(intersectAtLon(previous, current, lon))
+    }
+  }
+  return dedupeRing(clipped)
+}
+
 function pointKey(point: LonLat): string {
   return `${point[0].toFixed(6)},${point[1].toFixed(6)}`
 }
@@ -203,6 +242,112 @@ function unionRingsSharingEdges(
 
 function featureName(feature: GeoJsonFeature): string {
   return feature.properties.NAME ?? feature.properties.ADMIN ?? "Unknown"
+}
+
+function polygonMaxLon(polygon: LandPolygon): number {
+  let max = -Infinity
+  for (const point of polygon.outer) {
+    if (point[0] > max) max = point[0]
+  }
+  return max
+}
+
+function polygonMinLon(polygon: LandPolygon): number {
+  let min = Infinity
+  for (const point of polygon.outer) {
+    if (point[0] < min) min = point[0]
+  }
+  return min
+}
+
+function clipPolygonByLon(
+  polygon: LandPolygon,
+  lon: number,
+  keepWest: boolean
+): LandPolygon | null {
+  const outer = clipRingByLon(polygon.outer, lon, keepWest)
+  if (outer.length < 4) return null
+  const holes = polygon.holes
+    .map((hole) => clipRingByLon(hole, lon, keepWest))
+    .filter((hole) => hole.length >= 4)
+  return { outer, holes }
+}
+
+function ringsFromPolygons(
+  polygons: LandPolygon[]
+): Array<Array<[number, number]>> {
+  return polygons.flatMap((polygon) => [polygon.outer, ...polygon.holes])
+}
+
+function countryFromPolygons(
+  name: string,
+  continent: ContinentId | null,
+  polygons: LandPolygon[]
+): CountryFeature {
+  return {
+    name,
+    continent,
+    rings: ringsFromPolygons(polygons),
+    polygons,
+  }
+}
+
+/**
+ * Natural Earth tags all of Russia as Europe and French Guiana as France.
+ * Classroom continents split Russia at the Urals and put French Guiana in South America.
+ */
+function splitClassroomContinents(
+  countries: CountryFeature[]
+): CountryFeature[] {
+  const next: CountryFeature[] = []
+  for (const country of countries) {
+    if (country.name === "Russia") {
+      const europe: LandPolygon[] = []
+      const asia: LandPolygon[] = []
+      for (const polygon of country.polygons) {
+        if (polygonMaxLon(polygon) < 0) {
+          asia.push(polygon)
+          continue
+        }
+        if (polygonMaxLon(polygon) <= URAL_LON + RING_EPS) {
+          europe.push(polygon)
+          continue
+        }
+        if (polygonMinLon(polygon) >= URAL_LON - RING_EPS) {
+          asia.push(polygon)
+          continue
+        }
+        const west = clipPolygonByLon(polygon, URAL_LON, true)
+        const east = clipPolygonByLon(polygon, URAL_LON, false)
+        if (west) europe.push(west)
+        if (east) asia.push(east)
+      }
+      if (europe.length > 0) {
+        next.push(countryFromPolygons("Russia", "europe", europe))
+      }
+      if (asia.length > 0) {
+        next.push(countryFromPolygons("Russia", "asia", asia))
+      }
+      continue
+    }
+    if (country.name === "France") {
+      const europe: LandPolygon[] = []
+      const guiana: LandPolygon[] = []
+      for (const polygon of country.polygons) {
+        if (polygonMaxLon(polygon) < FRENCH_GUIANA_MAX_LON) guiana.push(polygon)
+        else europe.push(polygon)
+      }
+      if (europe.length > 0) {
+        next.push(countryFromPolygons("France", "europe", europe))
+      }
+      if (guiana.length > 0) {
+        next.push(countryFromPolygons("French Guiana", "south-america", guiana))
+      }
+      continue
+    }
+    next.push(country)
+  }
+  return next
 }
 
 /** Natural Earth splits these along the jagged sand wall; classroom maps use the straight colonial border. */
@@ -279,7 +424,7 @@ export function parseCountries(
       polygons: polygonsFromGeometry(feature.geometry),
     })
   }
-  return countries
+  return splitClassroomContinents(countries)
 }
 
 let countriesPromise: Promise<CountryFeature[]> | null = null

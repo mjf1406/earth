@@ -11,6 +11,7 @@ import {
   DeferredHomeGlobePreview,
   DeferredHomeProjectionPreview,
 } from "@/components/earth/deferred-home-maps"
+import { LESSON_SEQUENCE } from "@/lib/earth/lessons/sequence"
 import { LESSON_DEFAULT_LINK_SEARCH } from "@/lib/earth/lessons/url-search"
 
 const conceptList = [
@@ -51,35 +52,36 @@ const conceptList = [
   },
 ]
 
-const lessonList = [
-  {
-    title: "Equator and prime meridian",
+const lessonCards = {
+  "/lessons/equator-prime-meridian": {
+    title: "The Equator and the Prime Meridian",
     description:
-      "Find the middle lines of Earth, then use latitude and longitude to name a place.",
-    to: "/lessons/equator-prime-meridian" as const,
+      "Meet the equator and the prime meridian, and see how they divide Earth into halves.",
     preview: "grid" as const,
   },
-  {
-    title: "Four hemispheres",
+  "/lessons/hemispheres": {
+    title: "The Four Hemispheres",
     description:
       "Split Earth into north, south, east, and west, and see that every place sits in two halves.",
-    to: "/lessons/hemispheres" as const,
     preview: "hemispheres" as const,
   },
-  {
-    title: "Oceans",
-    description: "Meet the five oceans and click each one on the globe.",
-    to: "/lessons/oceans" as const,
-    preview: "oceans" as const,
-  },
-  {
-    title: "Seven continents",
+  "/lessons/continents": {
+    title: "The Seven Continents",
     description:
       "Find Africa, Antarctica, Asia, Australia, Europe, North America, and South America.",
-    to: "/lessons/continents" as const,
     preview: "continents" as const,
   },
-]
+  "/lessons/oceans": {
+    title: "The Five Oceans",
+    description: "Meet the five oceans and click each one on the globe.",
+    preview: "oceans" as const,
+  },
+}
+
+const lessonList = LESSON_SEQUENCE.map((lesson) => ({
+  to: lesson.to,
+  ...lessonCards[lesson.to],
+}))
 
 function CardPreview({
   preview,

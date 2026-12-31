@@ -3,12 +3,14 @@ import { Line2 } from "three/addons/lines/Line2.js"
 import { LineGeometry } from "three/addons/lines/LineGeometry.js"
 import { LineMaterial } from "three/addons/lines/LineMaterial.js"
 
+import { HALF_MARK_ORANGE, HALF_MARK_WHITE } from "./half-marks"
 import {
   EARTH_COAST,
   EARTH_ICE_COAST,
   HEMISPHERE_CUT_FACE,
   OCEAN_FILL,
   OCEAN_FILL_DIM,
+  OCEAN_PAINT,
   WORLD_OCEAN_FILL,
 } from "./earth-style"
 import {
@@ -631,21 +633,7 @@ function oceanTextureColor(
   return OCEAN_FILL[ocean]
 }
 
-export function oceanRegionMesh(
-  view: "one" | "five",
-  highlight: OceanId | null
-) {
-  const canvas = document.createElement("canvas")
-  canvas.width = OCEAN_TEXTURE_WIDTH
-  canvas.height = OCEAN_TEXTURE_HEIGHT
-  const context = canvas.getContext("2d")
-  if (!context) {
-    return new THREE.Mesh(
-      latLonSphereGeometry(OCEAN_FILL_RADIUS, 48, 96),
-      new THREE.MeshPhongMaterial({ color: WORLD_OCEAN_FILL, shininess: 18 })
-    )
-  }
-
+function sampleOceanIds(): OceanId[] {
   const oceans: OceanId[] = []
   for (let y = 0; y < OCEAN_TEXTURE_HEIGHT; y += 1) {
     const lat = 90 - ((y + 0.5) / OCEAN_TEXTURE_HEIGHT) * 180
@@ -654,7 +642,45 @@ export function oceanRegionMesh(
       oceans.push(oceanFromLatLon(lat, lon))
     }
   }
+  return oceans
+}
 
+function oceanNeighborIds(oceans: OceanId[], x: number, y: number) {
+  const ocean = oceans[y * OCEAN_TEXTURE_WIDTH + x]!
+  const right =
+    oceans[y * OCEAN_TEXTURE_WIDTH + ((x + 1) % OCEAN_TEXTURE_WIDTH)]!
+  const down =
+    y + 1 < OCEAN_TEXTURE_HEIGHT
+      ? oceans[(y + 1) * OCEAN_TEXTURE_WIDTH + x]!
+      : ocean
+  return { ocean, right, down }
+}
+
+function oceanTextureMesh(
+  paint: (
+    oceans: OceanId[],
+    x: number,
+    y: number
+  ) => { color: string; alpha: number },
+  transparent: boolean
+) {
+  const canvas = document.createElement("canvas")
+  canvas.width = OCEAN_TEXTURE_WIDTH
+  canvas.height = OCEAN_TEXTURE_HEIGHT
+  const context = canvas.getContext("2d")
+  if (!context) {
+    return new THREE.Mesh(
+      latLonSphereGeometry(OCEAN_FILL_RADIUS, 48, 96),
+      new THREE.MeshPhongMaterial({
+        color: WORLD_OCEAN_FILL,
+        shininess: 18,
+        transparent,
+        opacity: transparent ? 0 : 1,
+      })
+    )
+  }
+
+  const oceans = sampleOceanIds()
   const image = context.createImageData(
     OCEAN_TEXTURE_WIDTH,
     OCEAN_TEXTURE_HEIGHT
@@ -662,23 +688,13 @@ export function oceanRegionMesh(
   for (let y = 0; y < OCEAN_TEXTURE_HEIGHT; y += 1) {
     for (let x = 0; x < OCEAN_TEXTURE_WIDTH; x += 1) {
       const index = y * OCEAN_TEXTURE_WIDTH + x
-      const ocean = oceans[index]!
-      let color = oceanTextureColor(view, ocean, highlight)
-      if (view === "five") {
-        const right =
-          oceans[y * OCEAN_TEXTURE_WIDTH + ((x + 1) % OCEAN_TEXTURE_WIDTH)]
-        const down =
-          y + 1 < OCEAN_TEXTURE_HEIGHT
-            ? oceans[(y + 1) * OCEAN_TEXTURE_WIDTH + x]
-            : ocean
-        if (right !== ocean || down !== ocean) color = "#f8fafc"
-      }
-      const rgb = new THREE.Color(color)
+      const painted = paint(oceans, x, y)
+      const rgb = new THREE.Color(painted.color)
       const offset = index * 4
       image.data[offset] = Math.round(rgb.r * 255)
       image.data[offset + 1] = Math.round(rgb.g * 255)
       image.data[offset + 2] = Math.round(rgb.b * 255)
-      image.data[offset + 3] = 255
+      image.data[offset + 3] = painted.alpha
     }
   }
   context.putImageData(image, 0, 0)
@@ -689,6 +705,8 @@ export function oceanRegionMesh(
   const material = new THREE.MeshPhongMaterial({
     map: texture,
     shininess: 18,
+    transparent,
+    depthWrite: !transparent,
   })
   const mesh = new THREE.Mesh(
     latLonSphereGeometry(OCEAN_FILL_RADIUS, 64, 128),
@@ -696,6 +714,38 @@ export function oceanRegionMesh(
   )
   mesh.userData.oceanTexture = texture
   return mesh
+}
+
+export function oceanRegionMesh(
+  view: "one" | "five",
+  highlight: OceanId | null
+) {
+  return oceanTextureMesh((oceans, x, y) => {
+    const { ocean, right, down } = oceanNeighborIds(oceans, x, y)
+    let color = oceanTextureColor(view, ocean, highlight)
+    if (view === "five" && (right !== ocean || down !== ocean)) {
+      color = "#f8fafc"
+    }
+    return { color, alpha: 255 }
+  }, false)
+}
+
+export function paintedOceanMesh(painted: OceanId[], distinct = false) {
+  const shown = new Set(painted)
+  return oceanTextureMesh((oceans, x, y) => {
+    const { ocean, right, down } = oceanNeighborIds(oceans, x, y)
+    if (!shown.has(ocean)) {
+      return { color: HALF_MARK_ORANGE, alpha: 0 }
+    }
+    const fill = distinct ? OCEAN_PAINT[ocean] : HALF_MARK_ORANGE
+    const edge = distinct
+      ? right !== ocean || down !== ocean
+      : !shown.has(right) || !shown.has(down)
+    return {
+      color: edge ? HALF_MARK_WHITE : fill,
+      alpha: 255,
+    }
+  }, true)
 }
 
 export function latLonBandTint(

@@ -194,6 +194,22 @@
   animation: lesson-page-shake 500ms ease-in-out;
 }
 
+@keyframes lesson-hint-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgb(251 191 36 / 0.75);
+    transform: scale(1);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgb(251 191 36 / 0);
+    transform: scale(1.04);
+  }
+}
+
+.lesson-hint-pulse {
+  animation: lesson-hint-pulse 1.1s ease-in-out infinite;
+}
+
 .home-atmosphere {
   background-color: #04151f;
   background-image:
@@ -274,6 +290,11 @@
 @media (prefers-reduced-motion: reduce) {
   .lesson-page-shake {
     animation: none !important;
+  }
+
+  .lesson-hint-pulse {
+    animation: none;
+    box-shadow: 0 0 0 3px rgb(251 191 36 / 0.9);
   }
 
   .home-earthy-bubble {

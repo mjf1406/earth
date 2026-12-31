@@ -5,15 +5,18 @@ import {
 
 import { GlobeCanvas } from "@/components/earth/globe-canvas"
 import { LessonPage } from "@/components/lesson/lesson-page"
-import { hemispheresFor, type HemisphereId } from "@/lib/earth/geo-math"
+import { globeHalfMarks, halfTintColors } from "@/lib/earth/half-marks"
 import {
   HEMISPHERE_STEPS,
+  HEMISPHERES_GLOBE,
   HEMISPHERES_WIZARD_STEP_COUNT,
+  hemisphereClickTarget,
 } from "@/lib/earth/lessons/hemispheres-wizard"
 import {
   LessonRouteError,
   redirectInvalidLessonStep,
 } from "@/lib/earth/lessons/route-helpers"
+import { lessonFinishLinks } from "@/lib/earth/lessons/sequence"
 import {
   parseLessonRouteSearch,
   type LessonRouteSearch,
@@ -31,54 +34,53 @@ export const Route = createFileRoute("/_app/lessons/hemispheres/")({
 })
 
 function HemispheresLessonRouteError(props: ErrorComponentProps) {
-  return <LessonRouteError title="Four hemispheres" {...props} />
-}
-
-function highlightForStep(stepId: number): HemisphereId | null {
-  if (stepId === 2) return "north"
-  if (stepId === 3) return "south"
-  if (stepId === 4) return "east"
-  if (stepId === 5) return "west"
-  return null
+  return <LessonRouteError title="The Four Hemispheres" {...props} />
 }
 
 function HemispheresLessonPage() {
   const search = Route.useSearch()
   const navigate = Route.useNavigate()
+  const finish = lessonFinishLinks("/lessons/hemispheres")
 
   return (
     <LessonPage
-      title="Four hemispheres"
+      title="The Four Hemispheres"
       steps={HEMISPHERE_STEPS}
-      finishTo="/concepts/hemispheres"
+      finish={finish}
       search={search}
       navigateSearch={(next) => {
         void navigate({ replace: true, search: next })
       }}
-      visual={({ step, progress }) => (
-        <GlobeCanvas
-          canvasCursor={step.task.type === "click" ? "pointer" : "auto"}
-          showEquator
-          showPrimeMeridian
-          highlightHemisphere={highlightForStep(step.id)}
-          markers={
-            step.id === 6
-              ? [{ id: "us", label: "United States", lat: 39, lon: -98 }]
-              : step.id === 7
-                ? [{ id: "au", label: "Australia", lat: -25, lon: 134 }]
-                : []
-          }
-          onPick={(point) => {
-            if (step.task.type !== "click") return
-            const halves = hemispheresFor(point.lat, point.lon)
-            if (halves.includes(step.task.target as HemisphereId)) {
-              progress.markFound(step.task.target)
-              return
+      visual={({ step, progress }) => {
+        const view = HEMISPHERES_GLOBE[step.id] ?? HEMISPHERES_GLOBE[1]!
+        return (
+          <GlobeCanvas
+            showEquator={view.showEquator}
+            showPrimeMeridian={view.showPrimeMeridian}
+            showAntimeridian={view.showAntimeridian}
+            selectedLine={view.selectedLine}
+            focusPoint={view.focusPoint}
+            focusNonce={step.id}
+            tintHemispheres={view.tintHemispheres}
+            hemisphereTint={
+              view.halfMarks ? halfTintColors(view.halfMarks) : null
             }
-            progress.markWrong()
-          }}
-        />
-      )}
+            hemisphereTintOpacity={view.halfMarks ? 0.42 : 0.26}
+            halfMarks={view.halfMarks ? globeHalfMarks(view.halfMarks) : []}
+            showHemisphereLabels={false}
+            markers={view.markers}
+            canvasCursor={step.task.type === "click" ? "pointer" : "auto"}
+            onPick={(point) => {
+              if (step.task.type !== "click") return
+              if (hemisphereClickTarget(step.task.target, point)) {
+                progress.markFound(step.task.target)
+                return
+              }
+              progress.markWrong()
+            }}
+          />
+        )
+      }}
     />
   )
 }

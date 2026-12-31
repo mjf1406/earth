@@ -1,31 +1,249 @@
 import { describe, expect, it } from "vite-plus/test"
 
+import { continentSizeOrder } from "../continents"
 import {
+  CONTINENT_SIZE_CLICK_ORDER,
   CONTINENT_STEPS,
+  CONTINENTS_SCREEN,
   CONTINENTS_WIZARD_STEP_COUNT,
+  WRONG_CONTINENT_PIN,
 } from "./continents-wizard"
-import { GRID_STEPS, GRID_WIZARD_STEP_COUNT } from "./grid-wizard"
 import {
+  EQUATOR_PRIME_MERIDIAN_GLOBE,
+  EQUATOR_PRIME_MERIDIAN_STEPS,
+  EQUATOR_PRIME_MERIDIAN_WIZARD_STEP_COUNT,
+} from "./equator-prime-meridian-wizard"
+import {
+  DIRECTION_PIN_A,
   HEMISPHERE_STEPS,
+  HEMISPHERES_GLOBE,
   HEMISPHERES_WIZARD_STEP_COUNT,
+  hemisphereClickTarget,
 } from "./hemispheres-wizard"
-import { OCEAN_STEPS, OCEANS_WIZARD_STEP_COUNT } from "./oceans-wizard"
-import { textOf } from "./types"
+import {
+  nextOceanInOrder,
+  oceanIdFromLabel,
+  OCEAN_STEPS,
+  OCEANS_GLOBE,
+  OCEANS_WIZARD_STEP_COUNT,
+  WRONG_OCEAN_PIN,
+} from "./oceans-wizard"
+import { textOf, type LessonStep } from "./types"
+
+const ALL_LESSONS: LessonStep[][] = [
+  EQUATOR_PRIME_MERIDIAN_STEPS,
+  HEMISPHERE_STEPS,
+  CONTINENT_STEPS,
+  OCEAN_STEPS,
+]
+
+function isQuizStep(step: LessonStep) {
+  return (
+    step.task.type === "click" ||
+    step.task.type === "click-all" ||
+    step.task.type === "click-order" ||
+    step.task.type === "choice" ||
+    step.task.type === "spin"
+  )
+}
 
 describe("lesson wizards", () => {
   it("keeps contiguous step ids", () => {
-    expect(GRID_STEPS).toHaveLength(GRID_WIZARD_STEP_COUNT)
+    expect(EQUATOR_PRIME_MERIDIAN_STEPS).toHaveLength(
+      EQUATOR_PRIME_MERIDIAN_WIZARD_STEP_COUNT
+    )
     expect(HEMISPHERE_STEPS).toHaveLength(HEMISPHERES_WIZARD_STEP_COUNT)
     expect(OCEAN_STEPS).toHaveLength(OCEANS_WIZARD_STEP_COUNT)
     expect(CONTINENT_STEPS).toHaveLength(CONTINENTS_WIZARD_STEP_COUNT)
-    expect(GRID_STEPS.map((step) => step.id)).toEqual([1, 2, 3, 4, 5, 6, 7, 8])
+    expect(CONTINENT_STEPS.map((step) => step.id)).toEqual([
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21,
+      22, 23, 24, 25, 26,
+    ])
+    expect(Object.keys(CONTINENTS_SCREEN).map(Number)).toEqual([
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21,
+      22, 23, 24, 25, 26,
+    ])
+    expect(OCEAN_STEPS.map((step) => step.id)).toEqual([
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
+    ])
+    expect(Object.keys(OCEANS_GLOBE).map(Number)).toEqual([
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
+    ])
+    expect(EQUATOR_PRIME_MERIDIAN_STEPS.map((step) => step.id)).toEqual([
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12,
+    ])
+    expect(HEMISPHERE_STEPS.map((step) => step.id)).toEqual([
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17,
+    ])
+    expect(Object.keys(HEMISPHERES_GLOBE).map(Number)).toEqual([
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17,
+    ])
   })
 
-  it("teaches the equator and prime meridian", () => {
-    expect(textOf(GRID_STEPS[1]!)).toContain("equator")
-    expect(textOf(GRID_STEPS[3]!)).toContain("prime meridian")
-    expect(textOf(GRID_STEPS[4]!)).toContain("latitude")
-    expect(textOf(GRID_STEPS[5]!)).toContain("longitude")
+  it("teaches the equator and prime meridian without latitude or longitude", () => {
+    const lessonText = EQUATOR_PRIME_MERIDIAN_STEPS.map(textOf).join(" ")
+    expect(lessonText).toContain("equator")
+    expect(lessonText).toContain("prime meridian")
+    expect(lessonText.toLowerCase()).not.toContain("latitude")
+    expect(lessonText.toLowerCase()).not.toContain("longitude")
+    expect(Object.keys(EQUATOR_PRIME_MERIDIAN_GLOBE).map(Number)).toEqual([
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12,
+    ])
+  })
+
+  it("keeps hemispheres and cardinal directions out of the two-lines lesson", () => {
+    const lessonText = [
+      ...EQUATOR_PRIME_MERIDIAN_STEPS.map(textOf),
+      ...EQUATOR_PRIME_MERIDIAN_STEPS.flatMap((step) => step.hints ?? []),
+      ...EQUATOR_PRIME_MERIDIAN_STEPS.flatMap((step) =>
+        step.task.type === "choice" ? step.task.options : []
+      ),
+    ]
+      .join(" ")
+      .toLowerCase()
+    expect(lessonText).toContain("top half")
+    expect(lessonText).toContain("bottom half")
+    expect(lessonText).toContain("left half")
+    expect(lessonText).toContain("right half")
+    expect(lessonText).not.toContain("americas")
+    const stepNine = EQUATOR_PRIME_MERIDIAN_STEPS[8]
+    expect(stepNine?.task.type).toBe("choice")
+    if (stepNine?.task.type === "choice") {
+      expect(stepNine.task.options[0]).not.toBe(stepNine.task.answer)
+    }
+    for (const word of [
+      "hemisphere",
+      "northern",
+      "southern",
+      "eastern",
+      "western",
+      "north",
+      "south",
+      "east",
+      "west",
+    ]) {
+      expect(lessonText).not.toContain(word)
+    }
+  })
+
+  it("teaches the four directions before any hemisphere name", () => {
+    const directionText = HEMISPHERE_STEPS.slice(0, 6)
+      .map(textOf)
+      .join(" ")
+      .toLowerCase()
+    expect(directionText).toContain("north")
+    expect(directionText).toContain("south")
+    expect(directionText).toContain("east")
+    expect(directionText).toContain("west")
+    expect(directionText).not.toContain("hemisphere")
+    expect(textOf(HEMISPHERE_STEPS[6]!).toLowerCase()).toContain(
+      "northern hemisphere"
+    )
+  })
+
+  it("keeps continent and country names out of the hemispheres lesson", () => {
+    const lessonText = [
+      ...HEMISPHERE_STEPS.map(textOf),
+      ...HEMISPHERE_STEPS.flatMap((step) => step.hints ?? []),
+      ...HEMISPHERE_STEPS.flatMap((step) =>
+        step.task.type === "choice" ? step.task.options : []
+      ),
+    ]
+      .join(" ")
+      .toLowerCase()
+    for (const name of [
+      "africa",
+      "europe",
+      "asia",
+      "australia",
+      "antarctica",
+      "north america",
+      "south america",
+      "united states",
+      "americas",
+      "greenwich",
+      "england",
+    ]) {
+      expect(lessonText).not.toContain(name)
+    }
+    for (const step of HEMISPHERE_STEPS) {
+      if (step.task.type !== "choice") continue
+      expect(step.task.options[0]).not.toBe(step.task.answer)
+    }
+  })
+
+  it("accepts hemisphere clicks with a margin and across the 180° line", () => {
+    expect(
+      hemisphereClickTarget("north-of-a", {
+        lat: DIRECTION_PIN_A.lat + 6,
+        lon: DIRECTION_PIN_A.lon,
+      })
+    ).toBe(true)
+    expect(
+      hemisphereClickTarget("north-of-a", {
+        lat: DIRECTION_PIN_A.lat + 2,
+        lon: DIRECTION_PIN_A.lon,
+      })
+    ).toBe(false)
+    expect(
+      hemisphereClickTarget("west-of-a", {
+        lat: DIRECTION_PIN_A.lat,
+        lon: DIRECTION_PIN_A.lon - 8,
+      })
+    ).toBe(true)
+    expect(
+      hemisphereClickTarget("west-of-a", {
+        lat: DIRECTION_PIN_A.lat,
+        lon: DIRECTION_PIN_A.lon - 2,
+      })
+    ).toBe(false)
+    expect(
+      hemisphereClickTarget(
+        "west-of-a",
+        { lat: 8, lon: 175 },
+        { lat: 8, lon: -170 }
+      )
+    ).toBe(true)
+    expect(
+      hemisphereClickTarget(
+        "west-of-a",
+        { lat: 8, lon: -160 },
+        { lat: 8, lon: -170 }
+      )
+    ).toBe(false)
+    expect(hemisphereClickTarget("south", { lat: -12, lon: 20 })).toBe(true)
+    expect(hemisphereClickTarget("south", { lat: 12, lon: 20 })).toBe(false)
+    expect(hemisphereClickTarget("east", { lat: 10, lon: 40 })).toBe(true)
+    expect(hemisphereClickTarget("east", { lat: 10, lon: -40 })).toBe(false)
+    expect(
+      hemisphereClickTarget("south-and-west", { lat: -15, lon: -30 })
+    ).toBe(true)
+    expect(hemisphereClickTarget("south-and-west", { lat: -15, lon: 30 })).toBe(
+      false
+    )
+    expect(hemisphereClickTarget("south-and-west", { lat: 15, lon: -30 })).toBe(
+      false
+    )
+    expect(hemisphereClickTarget("north", { lat: 12, lon: 20 })).toBe(true)
+    expect(hemisphereClickTarget("north", { lat: -12, lon: 20 })).toBe(false)
+    expect(hemisphereClickTarget("north-and-east", { lat: 15, lon: 30 })).toBe(
+      true
+    )
+    expect(hemisphereClickTarget("north-and-east", { lat: 15, lon: -30 })).toBe(
+      false
+    )
+    expect(hemisphereClickTarget("north-and-east", { lat: -15, lon: 30 })).toBe(
+      false
+    )
+  })
+
+  it("gives every quiz step a hint", () => {
+    for (const steps of ALL_LESSONS) {
+      for (const step of steps) {
+        if (!isQuizStep(step)) continue
+        expect(step.hints?.length ?? 0).toBeGreaterThan(0)
+      }
+    }
   })
 
   it("asks students to find all five oceans and seven continents", () => {
@@ -33,6 +251,144 @@ describe("lesson wizards", () => {
       type: "click-all",
       targets: ["pacific", "atlantic", "indian", "southern", "arctic"],
     })
-    expect(CONTINENT_STEPS.at(-1)?.task.type).toBe("click-all")
+    expect(textOf(OCEAN_STEPS.at(-1)!).toLowerCase()).toContain(
+      "largest to smallest"
+    )
+    expect(OCEANS_GLOBE[15]?.distinctOceanColors).toBe(true)
+    expect(
+      nextOceanInOrder(
+        ["pacific", "atlantic", "indian", "southern", "arctic"],
+        []
+      )
+    ).toBe("pacific")
+    expect(
+      nextOceanInOrder(
+        ["pacific", "atlantic", "indian", "southern", "arctic"],
+        ["pacific"]
+      )
+    ).toBe("atlantic")
+    expect(CONTINENT_STEPS.at(-1)?.task).toEqual({
+      type: "click-order",
+      targets: [
+        "asia",
+        "africa",
+        "north-america",
+        "south-america",
+        "antarctica",
+        "europe",
+        "australia",
+      ],
+    })
+    expect(CONTINENT_SIZE_CLICK_ORDER).toEqual(continentSizeOrder("seven"))
+    expect(textOf(CONTINENT_STEPS.at(-1)!).toLowerCase()).toContain(
+      "largest to smallest"
+    )
+  })
+
+  it("introduces each continent as a shape before the globe quiz", () => {
+    const taught = [
+      [2, 3, "africa"],
+      [4, 5, "europe"],
+      [6, 7, "asia"],
+      [8, 9, "north-america"],
+      [10, 11, "south-america"],
+      [12, 13, "australia"],
+      [14, 15, "antarctica"],
+    ] as const
+    for (const [teachId, quizId, continent] of taught) {
+      expect(CONTINENTS_SCREEN[teachId]).toEqual({
+        kind: "shapes",
+        continents: [continent],
+        labels: true,
+        referenceLines: true,
+      })
+      expect(CONTINENT_STEPS[quizId - 1]?.task).toEqual({
+        type: "click",
+        target: continent,
+      })
+      expect(CONTINENTS_SCREEN[quizId]).toEqual({ kind: "globe" })
+    }
+    expect(CONTINENTS_SCREEN[1]).toEqual(CONTINENTS_SCREEN[16])
+    expect(CONTINENTS_SCREEN[16]).toMatchObject({
+      kind: "shapes",
+      labels: true,
+    })
+    const named = [
+      [19, "africa", "Africa"],
+      [20, "north-america", "North America"],
+      [21, "europe", "Europe"],
+      [22, "australia", "Australia"],
+      [23, "south-america", "South America"],
+      [24, "antarctica", "Antarctica"],
+      [25, "asia", "Asia"],
+    ] as const
+    for (const [stepId, continent, name] of named) {
+      expect(CONTINENTS_SCREEN[stepId]).toEqual({
+        kind: "shapes",
+        continents: [continent],
+        labels: false,
+        referenceLines: false,
+      })
+      const step = CONTINENT_STEPS[stepId - 1]
+      expect(textOf(step!).toLowerCase()).toContain(
+        "what is the name of this continent?"
+      )
+      expect(step?.task.type).toBe("choice")
+      if (step?.task.type === "choice") {
+        expect(step.task.answer).toBe(name)
+        expect(step.task.options).toHaveLength(7)
+        expect(new Set(step.task.options).size).toBe(7)
+      }
+    }
+  })
+
+  it("pins a wrong continent on the size quiz", () => {
+    expect(WRONG_CONTINENT_PIN.toLowerCase()).toContain("wrong continent")
+  })
+
+  it("mentions Oceania on the Australia step", () => {
+    expect(textOf(CONTINENT_STEPS[11]!)).toContain(
+      "Some people call this continent Oceania, not Australia."
+    )
+  })
+
+  it("never lists a continents choice answer first", () => {
+    for (const step of CONTINENT_STEPS) {
+      if (step.task.type !== "choice") continue
+      expect(step.task.options[0]).not.toBe(step.task.answer)
+    }
+  })
+
+  it("teaches each ocean before asking students to click it", () => {
+    const taught = [
+      [3, 4, "pacific"],
+      [5, 6, "atlantic"],
+      [7, 8, "indian"],
+      [9, 10, "southern"],
+      [11, 12, "arctic"],
+    ] as const
+    for (const [teachId, quizId, ocean] of taught) {
+      expect(OCEANS_GLOBE[teachId]?.taughtOcean).toBe(ocean)
+      expect(OCEAN_STEPS[quizId - 1]?.task).toEqual({
+        type: "click",
+        target: ocean,
+      })
+    }
+    expect(textOf(OCEAN_STEPS[0]!).toLowerCase()).toContain("connected")
+    expect(textOf(OCEAN_STEPS[1]!).toLowerCase()).toContain("ocean water")
+    expect(OCEANS_GLOBE[13]?.revealOcean).toBe("pacific")
+    expect(OCEANS_GLOBE[14]?.revealOcean).toBe("arctic")
+    expect(oceanIdFromLabel("Atlantic Ocean")).toBe("atlantic")
+    expect(oceanIdFromLabel("Southern Ocean")).toBe("southern")
+    expect(WRONG_OCEAN_PIN.toLowerCase()).toContain("wrong ocean")
+  })
+
+  it("hides taught oceans on quiz steps and never lists a choice answer first", () => {
+    for (const step of OCEAN_STEPS) {
+      if (!isQuizStep(step)) continue
+      expect(OCEANS_GLOBE[step.id]?.taughtOcean).toBeNull()
+      if (step.task.type !== "choice") continue
+      expect(step.task.options[0]).not.toBe(step.task.answer)
+    }
   })
 })

@@ -7,16 +7,21 @@ import { GlobeCanvas } from "@/components/earth/globe-canvas"
 import { LessonPage } from "@/components/lesson/lesson-page"
 import { useCountries } from "@/hooks/use-countries"
 import { regionAt } from "@/lib/earth/countries"
-import { type OceanId } from "@/lib/earth/geo-math"
+import { OCEAN_CENTERS, type OceanId } from "@/lib/earth/geo-math"
 import { oceanFromLatLon } from "@/lib/earth/oceans"
 import {
+  nextOceanInOrder,
+  oceanIdFromLabel,
   OCEAN_STEPS,
+  OCEANS_GLOBE,
   OCEANS_WIZARD_STEP_COUNT,
+  WRONG_OCEAN_PIN,
 } from "@/lib/earth/lessons/oceans-wizard"
 import {
   LessonRouteError,
   redirectInvalidLessonStep,
 } from "@/lib/earth/lessons/route-helpers"
+import { lessonFinishLinks } from "@/lib/earth/lessons/sequence"
 import {
   parseLessonRouteSearch,
   type LessonRouteSearch,
@@ -34,28 +39,29 @@ export const Route = createFileRoute("/_app/lessons/oceans/")({
 })
 
 function OceansLessonRouteError(props: ErrorComponentProps) {
-  return <LessonRouteError title="Oceans" {...props} />
+  return <LessonRouteError title="The Five Oceans" {...props} />
 }
 
-function highlightOcean(stepId: number): OceanId | null {
-  if (stepId === 2) return "pacific"
-  if (stepId === 3) return "atlantic"
-  if (stepId === 4) return "indian"
-  if (stepId === 5) return "southern"
-  if (stepId === 6) return "arctic"
-  return null
+function shownOceans(taughtOcean: OceanId | null, found: string[]): OceanId[] {
+  const shown = new Set<OceanId>()
+  if (taughtOcean) shown.add(taughtOcean)
+  for (const id of found) {
+    shown.add(id as OceanId)
+  }
+  return [...shown]
 }
 
 function OceansLessonPage() {
   const search = Route.useSearch()
   const navigate = Route.useNavigate()
   const { countries, error } = useCountries()
+  const finish = lessonFinishLinks("/lessons/oceans")
 
   return (
     <LessonPage
-      title="Oceans"
+      title="The Five Oceans"
       steps={OCEAN_STEPS}
-      finishTo="/concepts/oceans"
+      finish={finish}
       search={search}
       navigateSearch={(next) => {
         void navigate({ replace: true, search: next })
@@ -65,6 +71,24 @@ function OceansLessonPage() {
         if (!countries) {
           return <p className="p-6 text-white">Loading Earth...</p>
         }
+        const view = OCEANS_GLOBE[step.id] ?? OCEANS_GLOBE[1]!
+        const revealed =
+          progress.taskDone && view.revealOcean ? view.revealOcean : null
+        const pickedOcean = progress.lastChoice
+          ? oceanIdFromLabel(progress.lastChoice)
+          : null
+        const wrongOcean =
+          view.revealOcean &&
+          !progress.taskDone &&
+          pickedOcean &&
+          step.task.type === "choice" &&
+          progress.lastChoice !== step.task.answer
+            ? pickedOcean
+            : null
+        const painted = shownOceans(
+          revealed ?? view.taughtOcean,
+          progress.found
+        )
         return (
           <GlobeCanvas
             canvasCursor={
@@ -74,8 +98,34 @@ function OceansLessonPage() {
             }
             mode="oceans"
             countries={countries}
-            highlightOcean={highlightOcean(step.id)}
-            foundOceans={progress.found as OceanId[]}
+            oceanView={view.oceanView}
+            paintedOceans={painted}
+            distinctPaintedOceans={Boolean(view.distinctOceanColors)}
+            oceanLabels={view.oceanView === "one" ? null : painted}
+            markers={
+              wrongOcean
+                ? [
+                    {
+                      id: "wrong-ocean",
+                      ...OCEAN_CENTERS[wrongOcean],
+                      label: WRONG_OCEAN_PIN,
+                      pin: true,
+                    },
+                  ]
+                : []
+            }
+            focusPoint={
+              revealed
+                ? OCEAN_CENTERS[revealed]
+                : wrongOcean
+                  ? OCEAN_CENTERS[wrongOcean]
+                  : view.focusPoint
+            }
+            focusNonce={
+              view.revealOcean
+                ? progress.wrongCount + (progress.taskDone ? 1000 : 0)
+                : step.id
+            }
             onPick={(point) => {
               if (
                 step.task.type !== "click" &&
@@ -100,7 +150,9 @@ function OceansLessonPage() {
                 progress.markWrong()
                 return
               }
-              if (step.task.targets.includes(ocean)) {
+              if (
+                ocean === nextOceanInOrder(step.task.targets, progress.found)
+              ) {
                 progress.markFound(ocean)
                 return
               }

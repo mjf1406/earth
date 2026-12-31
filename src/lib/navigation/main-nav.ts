@@ -1,3 +1,4 @@
+import { LESSON_SEQUENCE } from "@/lib/earth/lessons/sequence"
 import {
   LESSON_DEFAULT_LINK_SEARCH,
   type LessonRouteSearch,
@@ -75,28 +76,13 @@ export const CONCEPT_LINKS: MainNavChildLink[] = [
   },
 ]
 
-export const LESSON_LINKS: MainNavChildLink[] = [
-  {
-    to: "/lessons/equator-prime-meridian",
-    label: "Equator and prime meridian",
+export const LESSON_LINKS: MainNavChildLink[] = LESSON_SEQUENCE.map(
+  (lesson) => ({
+    to: lesson.to,
+    label: lesson.label,
     search: LESSON_DEFAULT_LINK_SEARCH,
-  },
-  {
-    to: "/lessons/hemispheres",
-    label: "Four hemispheres",
-    search: LESSON_DEFAULT_LINK_SEARCH,
-  },
-  {
-    to: "/lessons/oceans",
-    label: "Oceans",
-    search: LESSON_DEFAULT_LINK_SEARCH,
-  },
-  {
-    to: "/lessons/continents",
-    label: "Seven continents",
-    search: LESSON_DEFAULT_LINK_SEARCH,
-  },
-]
+  })
+)
 
 export const mainNav: MainNavEntry[] = [
   { kind: "link", to: "/", label: "Home" },

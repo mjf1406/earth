@@ -1,12 +1,7 @@
 import { redirect, type ErrorComponentProps } from "@tanstack/react-router"
 
+import type { LessonPath } from "./sequence"
 import { parseLessonRouteSearch } from "./url-search"
-
-type LessonPath =
-  | "/lessons/equator-prime-meridian"
-  | "/lessons/hemispheres"
-  | "/lessons/oceans"
-  | "/lessons/continents"
 
 export function redirectInvalidLessonStep(to: LessonPath, stepCount: number) {
   return ({ location }: { location: { searchStr: string } }) => {

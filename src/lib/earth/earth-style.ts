@@ -53,6 +53,15 @@ export const OCEAN_FILL: Record<OceanId, string> = {
   arctic: "#4dd0e1",
 }
 
+/** Classroom paint colors for found oceans. Distinct in normal vision and common color deficiencies. */
+export const OCEAN_PAINT: Record<OceanId, string> = {
+  pacific: "#E69F00",
+  atlantic: "#009E73",
+  indian: "#CC79A7",
+  southern: "#D55E00",
+  arctic: "#F0E442",
+}
+
 export const OCEAN_FILL_DIM: Record<OceanId, string> = {
   pacific: "#0d3d73",
   atlantic: "#04555c",

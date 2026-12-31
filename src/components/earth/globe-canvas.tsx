@@ -6,7 +6,9 @@ import {
   CSS2DRenderer,
 } from "three/addons/renderers/CSS2DRenderer.js"
 
+import { halfMarkSvg } from "@/components/earth/half-mark"
 import { LineSwatch } from "@/components/earth/line-swatch"
+import type { HalfShape } from "@/lib/earth/half-marks"
 import type { CountryFeature } from "@/lib/earth/countries"
 import { fetchCountries, regionAt } from "@/lib/earth/countries"
 import {
@@ -81,6 +83,7 @@ import {
   lineFromLatLon,
   lineSegmentsFromPositions,
   oceanRegionMesh,
+  paintedOceanMesh,
   setLineMaterialResolution,
   thickLineFromLatLon,
   timezoneBandsTint,
@@ -92,6 +95,12 @@ export type GlobeMarker = LatLon & {
   id: string
   label: string
   pin?: boolean
+}
+
+export type GlobeHalfMark = LatLon & {
+  id: string
+  shape: HalfShape
+  color: string
 }
 
 export type GlobeCanvasMode = "plain" | "grid" | "continents" | "oceans"
@@ -116,15 +125,22 @@ export type GlobeCanvasProps = {
   showTimezones?: boolean
   highlightHemisphere?: HemisphereId | null
   tintHemispheres?: HemisphereSplit | null
+  hemisphereTint?: Partial<Record<HemisphereId, number>> | null
+  hemisphereTintOpacity?: number
+  halfMarks?: GlobeHalfMark[]
+  showHemisphereLabels?: boolean
   splitHemispheres?: HemisphereSplit | null
   splitAmount?: number
   highlightContinent?: DisplayedContinentId | null
   highlightOcean?: OceanId | null
   oceanView?: OceanView | null
+  paintedOceans?: OceanId[]
+  distinctPaintedOceans?: boolean
+  oceanLabels?: OceanId[] | null
   continentModel?: ContinentModelId
   showContinentLabels?: boolean
   foundContinents?: ContinentId[]
-  foundOceans?: OceanId[]
+  quizContinents?: boolean
   markers?: GlobeMarker[]
   userPin?: LatLon | null
   onPick?: (point: LatLon) => void
@@ -140,6 +156,7 @@ export type GlobeCanvasProps = {
   selectedLine?: NamedLineId | null
   focusPoint?: LatLon | null
   focusNonce?: number
+  focusZoom?: number
 }
 
 const HEMISPHERE_LABEL_POINTS: Record<HemisphereId, LatLon> = {
@@ -355,15 +372,22 @@ export function GlobeCanvas({
   showTimezones = false,
   highlightHemisphere = null,
   tintHemispheres = null,
+  hemisphereTint = null,
+  hemisphereTintOpacity = 0.26,
+  halfMarks = [],
+  showHemisphereLabels = true,
   splitHemispheres = null,
   splitAmount = 0,
   highlightContinent = null,
   highlightOcean = null,
   oceanView = null,
+  paintedOceans = [],
+  distinctPaintedOceans = false,
+  oceanLabels = null,
   continentModel = DEFAULT_CONTINENT_MODEL,
   showContinentLabels = false,
   foundContinents = [],
-  foundOceans = [],
+  quizContinents = false,
   markers = [],
   userPin = null,
   onPick,
@@ -379,6 +403,7 @@ export function GlobeCanvas({
   selectedLine = null,
   focusPoint = null,
   focusNonce = 0,
+  focusZoom = 1,
 }: GlobeCanvasProps) {
   const legendVisible = showLegend ?? false
   const legendLines = NAMED_LINE_ORDER.filter((id) => {
@@ -409,15 +434,22 @@ export function GlobeCanvas({
     showTimezones,
     highlightHemisphere,
     tintHemispheres,
+    hemisphereTint,
+    hemisphereTintOpacity,
+    halfMarks,
+    showHemisphereLabels,
     splitHemispheres,
     splitAmount,
     highlightContinent,
     highlightOcean,
     oceanView,
+    paintedOceans,
+    distinctPaintedOceans,
+    oceanLabels,
     continentModel,
     showContinentLabels,
     foundContinents,
-    foundOceans,
+    quizContinents,
     markers,
     userPin,
     onPick,
@@ -432,6 +464,7 @@ export function GlobeCanvas({
     selectedLine,
     focusPoint,
     focusNonce,
+    focusZoom,
   })
   propsRef.current = {
     mode,
@@ -449,15 +482,22 @@ export function GlobeCanvas({
     showTimezones,
     highlightHemisphere,
     tintHemispheres,
+    hemisphereTint,
+    hemisphereTintOpacity,
+    halfMarks,
+    showHemisphereLabels,
     splitHemispheres,
     splitAmount,
     highlightContinent,
     highlightOcean,
     oceanView,
+    paintedOceans,
+    distinctPaintedOceans,
+    oceanLabels,
     continentModel,
     showContinentLabels,
     foundContinents,
-    foundOceans,
+    quizContinents,
     markers,
     userPin,
     onPick,
@@ -472,6 +512,7 @@ export function GlobeCanvas({
     selectedLine,
     focusPoint,
     focusNonce,
+    focusZoom,
   }
 
   useEffect(() => {
@@ -586,8 +627,21 @@ export function GlobeCanvas({
     }
 
     const pointFocusTarget = (point: LatLon) => {
-      const target = latLonToXyz(point.lat, point.lon, currentFitDistance())
+      const zoom = propsRef.current.focusZoom ?? 1
+      const safeZoom = zoom > 0 ? zoom : 1
+      const distance = Math.min(
+        GLOBE_ORBIT_MAX_DISTANCE,
+        Math.max(GLOBE_ORBIT_MIN_DISTANCE, currentFitDistance() * safeZoom)
+      )
+      const target = latLonToXyz(point.lat, point.lon, distance)
       return new THREE.Vector3(target.x, target.y, target.z)
+    }
+
+    const wholeEarthTarget = (from: THREE.Vector3) => {
+      const direction = from.clone()
+      if (direction.lengthSq() < 1e-8) direction.set(0, 0.15, 2.55)
+      direction.normalize()
+      return direction.multiplyScalar(currentFitDistance())
     }
 
     const currentFocusTarget = () => {
@@ -596,6 +650,37 @@ export function GlobeCanvas({
       const focusPoint = propsRef.current.focusPoint
       if (focusPoint) return pointFocusTarget(focusPoint)
       return null
+    }
+
+    const slerpCamera = (from: THREE.Vector3, to: THREE.Vector3, t: number) => {
+      const fromRadius = from.length() || 1
+      const toRadius = to.length() || 1
+      const fromDir = from.clone().normalize()
+      const toDir = to.clone().normalize()
+      let dot = Math.min(1, Math.max(-1, fromDir.dot(toDir)))
+      const radius = fromRadius + (toRadius - fromRadius) * t
+      if (dot > 0.9995) {
+        return fromDir.lerp(toDir, t).normalize().multiplyScalar(radius)
+      }
+      if (dot < -0.9995) {
+        const axis = new THREE.Vector3(0, 1, 0)
+        if (Math.abs(fromDir.dot(axis)) > 0.9) axis.set(1, 0, 0)
+        axis.cross(fromDir).normalize()
+        const spun = fromDir
+          .clone()
+          .applyAxisAngle(axis, Math.PI * t)
+          .normalize()
+        return spun.multiplyScalar(radius)
+      }
+      const theta = Math.acos(dot)
+      const sinTheta = Math.sin(theta)
+      const left = Math.sin((1 - t) * theta) / sinTheta
+      const right = Math.sin(t * theta) / sinTheta
+      return fromDir
+        .multiplyScalar(left)
+        .add(toDir.multiplyScalar(right))
+        .normalize()
+        .multiplyScalar(radius)
     }
 
     const resize = () => {
@@ -634,8 +719,19 @@ export function GlobeCanvas({
     const rebuildOceanView = () => {
       clearGroup(oceanGroup)
       const current = propsRef.current
-      if (!current.oceanView) return
-      oceanGroup.add(oceanRegionMesh(current.oceanView, current.highlightOcean))
+      if (current.oceanView) {
+        oceanGroup.add(
+          oceanRegionMesh(current.oceanView, current.highlightOcean)
+        )
+        return
+      }
+      if ((current.paintedOceans ?? []).length === 0) return
+      oceanGroup.add(
+        paintedOceanMesh(
+          current.paintedOceans ?? [],
+          Boolean(current.distinctPaintedOceans)
+        )
+      )
     }
 
     const rebuildOverlay = () => {
@@ -758,27 +854,17 @@ export function GlobeCanvas({
       }
       if (current.tintHemispheres) {
         for (const half of hemisphereHalves(current.tintHemispheres)) {
-          overlay.add(latLonBandTint(half, HEMISPHERE_TINT[half], 0.26))
+          overlay.add(
+            latLonBandTint(
+              half,
+              current.hemisphereTint?.[half] ?? HEMISPHERE_TINT[half],
+              current.hemisphereTintOpacity ?? 0.26
+            )
+          )
         }
       }
       if (current.highlightHemisphere) {
         overlay.add(latLonBandTint(current.highlightHemisphere, 0x38bdf8, 0.22))
-      }
-      if (current.mode === "oceans" && !current.oceanView) {
-        overlay.add(latLonBandTint("arctic", 0x38bdf8, 0.18))
-        overlay.add(latLonBandTint("southern", 0x38bdf8, 0.18))
-        if (
-          current.highlightOcean === "arctic" ||
-          current.foundOceans.includes("arctic")
-        ) {
-          overlay.add(latLonBandTint("arctic", 0x7dd3fc, 0.32))
-        }
-        if (
-          current.highlightOcean === "southern" ||
-          current.foundOceans.includes("southern")
-        ) {
-          overlay.add(latLonBandTint("southern", 0x7dd3fc, 0.32))
-        }
       }
       if (countries) {
         const drawCountryFill =
@@ -804,32 +890,42 @@ export function GlobeCanvas({
             current.highlightContinent != null &&
             !active &&
             !found
-          const fill =
-            current.mode === "oceans"
+          const quiz = Boolean(current.quizContinents)
+          const fill = quiz
+            ? "#f0e442"
+            : current.mode === "oceans"
               ? "#d9c7a1"
               : displayed
                 ? DISPLAYED_CONTINENT_FILL[displayed]
                 : continent
                   ? CONTINENT_FILL[continent]
                   : "#cbb892"
-          const opacity =
-            current.mode === "continents" ? (dimmed ? 0.18 : 0.7) : 0.28
+          const opacity = quiz
+            ? 0.72
+            : current.mode === "continents"
+              ? dimmed
+                ? 0.18
+                : 0.7
+              : 0.28
           const stroke =
             current.mode === "continents" && (active || found)
               ? HIGHLIGHT_COUNTRY_STROKE
               : DEFAULT_COUNTRY_STROKE
           const positions = outlinesByColor.get(stroke) ?? []
           for (const polygon of country.polygons) {
-            if (drawCountryFill) {
+            if (quiz) {
+              if (found) overlay.add(countryFill(polygon, fill, opacity))
+            } else if (drawCountryFill) {
               overlay.add(countryFill(polygon, fill, opacity))
             }
+            if (quiz && !found) continue
             appendPolygonOutlinePositions(
               polygon,
               COUNTRY_OUTLINE_RADIUS,
               positions
             )
           }
-          outlinesByColor.set(stroke, positions)
+          if (!quiz || found) outlinesByColor.set(stroke, positions)
         }
         for (const [color, positions] of outlinesByColor) {
           if (positions.length === 0) continue
@@ -911,7 +1007,7 @@ export function GlobeCanvas({
         addAnchoredLabel(pin, current.userPin, 1.02)
         pinObjects.push(pin)
       }
-      if (current.tintHemispheres) {
+      if (current.tintHemispheres && current.showHemisphereLabels) {
         for (const half of hemisphereHalves(current.tintHemispheres)) {
           const label = new CSS2DObject(
             makeLabel(HEMISPHERE_LABELS[half], true)
@@ -919,20 +1015,30 @@ export function GlobeCanvas({
           addAnchoredLabel(label, HEMISPHERE_LABEL_POINTS[half], 1.08)
         }
       }
+      for (const mark of current.halfMarks ?? []) {
+        const element = document.createElement("div")
+        element.style.filter = "drop-shadow(0 1px 2px rgba(0,0,0,0.55))"
+        element.append(halfMarkSvg(mark.shape, mark.color))
+        const label = new CSS2DObject(element)
+        addAnchoredLabel(label, mark, 1.08)
+        pinObjects.push(label)
+      }
       if (current.showAntimeridian) {
         const label = new CSS2DObject(makeLabel("180° line", false))
         addAnchoredLabel(label, { lat: 8, lon: 180 }, 1.07)
+        pinObjects.push(label)
       }
       if (current.mode === "oceans") {
         if (current.oceanView === "one") {
           const label = new CSS2DObject(makeLabel("World Ocean", true))
           addAnchoredLabel(label, { lat: 0, lon: -30 }, 1.06)
         } else {
-          for (const ocean of Object.keys(OCEAN_CENTERS) as OceanId[]) {
+          const shown =
+            current.oceanLabels ?? (Object.keys(OCEAN_CENTERS) as OceanId[])
+          for (const ocean of shown) {
             const point = OCEAN_CENTERS[ocean]
             const active =
-              current.highlightOcean === ocean ||
-              current.foundOceans.includes(ocean)
+              current.oceanLabels != null || current.highlightOcean === ocean
             const label = new CSS2DObject(
               makeLabel(OCEAN_LABELS[ocean], active)
             )
@@ -943,18 +1049,26 @@ export function GlobeCanvas({
         }
       }
       if (current.mode === "continents") {
-        const shown = current.showContinentLabels
-          ? continentsInModel(current.continentModel)
-          : [
+        const shown = current.quizContinents
+          ? [
               ...new Set(
-                [
-                  ...current.foundContinents.map((id) =>
-                    continentForModel(id, current.continentModel)
-                  ),
-                  current.highlightContinent,
-                ].filter((id): id is DisplayedContinentId => id != null)
+                current.foundContinents
+                  .map((id) => continentForModel(id, current.continentModel))
+                  .filter((id): id is DisplayedContinentId => id != null)
               ),
             ]
+          : current.showContinentLabels
+            ? continentsInModel(current.continentModel)
+            : [
+                ...new Set(
+                  [
+                    ...current.foundContinents.map((id) =>
+                      continentForModel(id, current.continentModel)
+                    ),
+                    current.highlightContinent,
+                  ].filter((id): id is DisplayedContinentId => id != null)
+                ),
+              ]
         for (const continent of shown) {
           const point = DISPLAYED_CONTINENT_CENTERS[continent]
           const active =
@@ -1124,6 +1238,10 @@ export function GlobeCanvas({
         setHover(null)
         return
       }
+      if (current.quizContinents) {
+        setHover(null)
+        return
+      }
       if (current.mode === "continents" && current.countries) {
         const region = regionAt(current.countries, point)
         if (region.kind !== "continent") {
@@ -1190,6 +1308,7 @@ export function GlobeCanvas({
     let orientedKey = `${startLon ?? ""}|${startLat ?? ""}`
     let userDragged = false
     let lastFocusKey = ""
+    let hadFocusTarget = false
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)")
     const animate = () => {
       frame = requestAnimationFrame(animate)
@@ -1209,11 +1328,12 @@ export function GlobeCanvas({
         current.focusPoint
           ? `${current.focusPoint.lat},${current.focusPoint.lon}`
           : ""
-      }|${current.focusNonce ?? 0}`
+      }|${current.focusNonce ?? 0}|${current.focusZoom ?? 1}`
       if (nextFocusKey !== lastFocusKey) {
         lastFocusKey = nextFocusKey
         const target = currentFocusTarget()
         if (target) {
+          hadFocusTarget = true
           userSpunSinceFocus = false
           if (reducedMotion.matches) {
             camera.position.copy(target)
@@ -1224,14 +1344,28 @@ export function GlobeCanvas({
             focusTo = target
             focusStarted = performance.now()
           }
+        } else if (hadFocusTarget && !userSpunSinceFocus) {
+          hadFocusTarget = false
+          const reset = wholeEarthTarget(camera.position)
+          userSpunSinceFocus = false
+          if (reducedMotion.matches) {
+            camera.position.copy(reset)
+            focusFrom = null
+            focusTo = null
+          } else {
+            focusFrom = camera.position.clone()
+            focusTo = reset
+            focusStarted = performance.now()
+          }
         } else {
+          hadFocusTarget = false
           userSpunSinceFocus = true
         }
       }
       if (focusFrom && focusTo) {
         const t = Math.min(1, (performance.now() - focusStarted) / 700)
         const eased = 1 - (1 - t) ** 3
-        camera.position.lerpVectors(focusFrom, focusTo, eased)
+        camera.position.copy(slerpCamera(focusFrom, focusTo, eased))
         if (t >= 1) {
           focusFrom = null
           focusTo = null
@@ -1251,6 +1385,10 @@ export function GlobeCanvas({
         current.showDateLine,
         current.showAntimeridian,
         current.tintHemispheres,
+        current.hemisphereTint
+          ? `${current.hemisphereTint.north ?? ""},${current.hemisphereTint.south ?? ""},${current.hemisphereTint.east ?? ""},${current.hemisphereTint.west ?? ""}`
+          : "",
+        current.hemisphereTintOpacity,
         current.showGrid,
         current.showLatitudeLines,
         current.showLongitudeLines,
@@ -1260,20 +1398,23 @@ export function GlobeCanvas({
         current.highlightContinent,
         current.highlightOcean,
         current.oceanView,
+        (current.paintedOceans ?? []).join(","),
+        current.distinctPaintedOceans ? 1 : 0,
         current.continentModel,
         current.showContinentLabels,
         current.foundContinents.join(","),
-        current.foundOceans.join(","),
+        current.quizContinents ? 1 : 0,
       ].join("|")
       const markerKey = [
         current.mode,
         current.highlightContinent,
         current.highlightOcean,
         current.oceanView,
+        current.oceanLabels == null ? "all" : current.oceanLabels.join(","),
         current.continentModel,
         current.showContinentLabels,
         current.foundContinents.join(","),
-        current.foundOceans.join(","),
+        current.quizContinents ? 1 : 0,
         current.markers
           .map(
             (marker) =>
@@ -1282,6 +1423,13 @@ export function GlobeCanvas({
           .join("|"),
         current.userPin ? `${current.userPin.lat}:${current.userPin.lon}` : "",
         current.tintHemispheres,
+        current.showHemisphereLabels,
+        (current.halfMarks ?? [])
+          .map(
+            (mark) =>
+              `${mark.id}:${mark.lat}:${mark.lon}:${mark.shape}:${mark.color}`
+          )
+          .join("|"),
         current.showAntimeridian,
       ].join("||")
       if (overlayKey !== lastOverlayKey) {

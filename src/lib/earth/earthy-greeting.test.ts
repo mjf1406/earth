@@ -2,6 +2,7 @@ import { describe, expect, it } from "vite-plus/test"
 
 import { earthyCountries } from "./earthy-data"
 import {
+  earthyCountryNameInSentence,
   earthyGlobeFocus,
   earthyGreeting,
   earthyPlacementNote,
@@ -14,10 +15,75 @@ const unitedStates = {
   country: earthyCountries.US,
 }
 
+const france = {
+  kind: "country" as const,
+  code: "FR",
+  country: earthyCountries.FR,
+}
+
+const netherlands = {
+  kind: "country" as const,
+  code: "NL",
+  country: earthyCountries.NL,
+}
+
+const britain = {
+  kind: "country" as const,
+  code: "GB",
+  country: earthyCountries.GB,
+}
+
+describe("earthy country name in a sentence", () => {
+  it("adds the for names that take the article", () => {
+    expect(earthyCountryNameInSentence("US", earthyCountries.US.name)).toBe(
+      "the United States"
+    )
+    expect(earthyCountryNameInSentence("NL", earthyCountries.NL.name)).toBe(
+      "the Netherlands"
+    )
+    expect(earthyCountryNameInSentence("PH", earthyCountries.PH.name)).toBe(
+      "the Philippines"
+    )
+  })
+
+  it("leaves names that do not take the article unchanged", () => {
+    expect(earthyCountryNameInSentence("FR", earthyCountries.FR.name)).toBe(
+      "France"
+    )
+    expect(earthyCountryNameInSentence("CA", earthyCountries.CA.name)).toBe(
+      "Canada"
+    )
+  })
+
+  it("uses the UK for Britain in a sentence", () => {
+    expect(earthyCountryNameInSentence("GB", earthyCountries.GB.name)).toBe(
+      "the UK"
+    )
+  })
+})
+
 describe("earthy greeting", () => {
   it("names the guessed or picked country", () => {
     expect(earthyGreeting({ ...unitedStates, source: "timezone" })).toBe(
-      "Hi! I found you in United States."
+      "Hi! I found you in the United States."
+    )
+  })
+
+  it("keeps names that do not take the article unchanged", () => {
+    expect(earthyGreeting({ ...france, source: "timezone" })).toBe(
+      "Hi! I found you in France."
+    )
+  })
+
+  it("adds the for another country that takes the article", () => {
+    expect(earthyGreeting({ ...netherlands, source: "saved" })).toBe(
+      "Hi! I found you in the Netherlands."
+    )
+  })
+
+  it("names Britain as the UK", () => {
+    expect(earthyGreeting({ ...britain, source: "timezone" })).toBe(
+      "Hi! I found you in the UK."
     )
   })
 
@@ -37,7 +103,7 @@ describe("earthy placement note", () => {
 
   it("explains a manual country pick", () => {
     expect(earthyPlacementNote({ ...unitedStates, source: "saved" })).toBe(
-      "You're seeing United States because you picked it. We first guess from this device's timezone, not your IP."
+      "You're seeing the United States because you picked it. We first guess from this device's timezone, not your IP."
     )
   })
 

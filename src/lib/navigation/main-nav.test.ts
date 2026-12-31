@@ -52,18 +52,18 @@ describe("mainNav", () => {
 
   it("lists a Lessons group with default search on each lesson", () => {
     expect(groupByLabel("Lessons")?.items.map((item) => item.label)).toEqual([
-      "Equator and prime meridian",
-      "Four hemispheres",
-      "Oceans",
-      "Seven continents",
+      "The Equator and the Prime Meridian",
+      "The Four Hemispheres",
+      "The Seven Continents",
+      "The Five Oceans",
     ])
     expect(
       groupByLabel("Lessons")?.items.find(
-        (item) => item.label === "Equator and prime meridian"
+        (item) => item.label === "The Equator and the Prime Meridian"
       )
     ).toEqual({
       to: "/lessons/equator-prime-meridian",
-      label: "Equator and prime meridian",
+      label: "The Equator and the Prime Meridian",
       search: LESSON_DEFAULT_LINK_SEARCH,
     })
   })

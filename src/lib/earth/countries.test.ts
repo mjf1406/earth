@@ -7,6 +7,7 @@ import {
   type CountryFeature,
 } from "./countries"
 import { pointInRing } from "./geo-math"
+import countriesGeoText from "../../../public/data/countries.geojson?raw"
 
 const BERM_POINTS: Array<[number, number]> = [
   [-12.500963, 24.770116],
@@ -198,6 +199,41 @@ describe("Morocco and Western Sahara borders", () => {
     expect(regionAt(countries, { lon: -13.5, lat: 24.0 })).toEqual({
       kind: "continent",
       id: "africa",
+    })
+  })
+})
+
+describe("classroom continent borders", () => {
+  const countries = parseCountries(
+    JSON.parse(countriesGeoText) as Parameters<typeof parseCountries>[0]
+  )
+
+  it("puts Moscow and Paris in Europe", () => {
+    expect(regionAt(countries, { lat: 55.75, lon: 37.62 })).toEqual({
+      kind: "continent",
+      id: "europe",
+    })
+    expect(regionAt(countries, { lat: 48.86, lon: 2.35 })).toEqual({
+      kind: "continent",
+      id: "europe",
+    })
+  })
+
+  it("puts Novosibirsk and eastern Siberia in Asia", () => {
+    expect(regionAt(countries, { lat: 55.03, lon: 82.92 })).toEqual({
+      kind: "continent",
+      id: "asia",
+    })
+    expect(regionAt(countries, { lat: 62.03, lon: 129.73 })).toEqual({
+      kind: "continent",
+      id: "asia",
+    })
+  })
+
+  it("puts Cayenne in South America", () => {
+    expect(regionAt(countries, { lat: 4.92, lon: -52.31 })).toEqual({
+      kind: "continent",
+      id: "south-america",
     })
   })
 })
