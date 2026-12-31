@@ -6,20 +6,30 @@ import {
   CSS2DRenderer,
 } from "three/addons/renderers/CSS2DRenderer.js"
 
+import { LineSwatch } from "@/components/earth/line-swatch"
 import type { CountryFeature } from "@/lib/earth/countries"
 import { fetchCountries, regionAt } from "@/lib/earth/countries"
 import {
+  ANTARCTIC_CIRCLE_LAT,
+  ARCTIC_CIRCLE_LAT,
   CONTINENT_FILL,
   EARTH_ICE,
   EARTH_LAND,
   EARTH_OCEAN,
-  EQUATOR_LINE,
-  PRIME_MERIDIAN_LINE,
+  TIMEZONE_BAND_A,
+  TIMEZONE_BAND_B,
   TROPIC_CANCER_LAT,
-  TROPIC_CANCER_LINE,
   TROPIC_CAPRICORN_LAT,
-  TROPIC_CAPRICORN_LINE,
 } from "@/lib/earth/earth-style"
+import {
+  NAMED_LINE_FOCUS,
+  NAMED_LINE_ORDER,
+  NAMED_LINE_STYLES,
+} from "@/lib/earth/named-lines"
+import {
+  INTERNATIONAL_DATE_LINE_PATH,
+  nearestNamedLineOnGlobe,
+} from "@/lib/earth/date-line"
 import {
   CONTINENT_LABELS,
   latLonToXyz,
@@ -27,6 +37,7 @@ import {
   type ContinentId,
   type HemisphereId,
   type LatLon,
+  type NamedLineId,
   type OceanId,
   OCEAN_LABELS,
 } from "@/lib/earth/geo-math"
@@ -43,6 +54,7 @@ import {
   lineSegmentsFromPositions,
   setLineMaterialResolution,
   thickLineFromLatLon,
+  timezoneBandsTint,
 } from "@/lib/earth/globe-geometry"
 import { fetchLakes, fetchLand, polygonIsIce } from "@/lib/earth/land"
 
@@ -53,13 +65,21 @@ export type GlobeMarker = LatLon & {
 
 export type GlobeCanvasMode = "plain" | "grid" | "continents" | "oceans"
 
+export type GlobeCanvasCursor = "auto" | "pointer" | "grab"
+
 export type GlobeCanvasProps = {
   mode?: GlobeCanvasMode
   countries?: CountryFeature[] | null
   showEquator?: boolean
   showPrimeMeridian?: boolean
   showTropics?: boolean
+  showArcticCircle?: boolean
+  showAntarcticCircle?: boolean
+  showDateLine?: boolean
   showGrid?: boolean
+  showLatitudeLines?: boolean
+  showLongitudeLines?: boolean
+  showTimezones?: boolean
   highlightHemisphere?: HemisphereId | null
   highlightContinent?: ContinentId | null
   highlightOcean?: OceanId | null
@@ -74,6 +94,11 @@ export type GlobeCanvasProps = {
   transparentBackground?: boolean
   initialLon?: number
   initialLat?: number
+  canvasCursor?: GlobeCanvasCursor
+  hoverPick?: boolean
+  showLegend?: boolean
+  selectedLine?: NamedLineId | null
+  focusNonce?: number
 }
 
 const OCEAN_LABEL_POINTS: Record<OceanId, LatLon> = {
@@ -102,6 +127,16 @@ function parallelPoints(lat: number): LatLon[] {
 
 const ZERO_LINE_WIDTH = 5
 const TROPIC_LINE_WIDTH = 3
+const NAMED_LINE_WIDTH = 3
+const NAMED_LINE_TOLERANCE = 4
+const LATITUDE_STEPS = [
+  -80, -70, -60, -50, -40, -30, -20, -10, 0, 10, 20, 30, 40, 50, 60, 70, 80,
+]
+const LONGITUDE_STEPS = [
+  -180, -170, -160, -150, -140, -130, -120, -110, -100, -90, -80, -70, -60, -50,
+  -40, -30, -20, -10, 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130,
+  140, 150, 160, 170,
+]
 const COUNTRY_OUTLINE_RADIUS = 1.01
 const DEFAULT_COUNTRY_STROKE = 0x1f3b2c
 const HIGHLIGHT_COUNTRY_STROKE = 0xfff7d6
@@ -156,7 +191,13 @@ export function GlobeCanvas({
   showEquator = false,
   showPrimeMeridian = false,
   showTropics = false,
+  showArcticCircle = false,
+  showAntarcticCircle = false,
+  showDateLine = false,
   showGrid = false,
+  showLatitudeLines = false,
+  showLongitudeLines = false,
+  showTimezones = false,
   highlightHemisphere = null,
   highlightContinent = null,
   highlightOcean = null,
@@ -171,7 +212,23 @@ export function GlobeCanvas({
   transparentBackground = false,
   initialLon,
   initialLat,
+  canvasCursor = "auto",
+  hoverPick = false,
+  showLegend,
+  selectedLine = null,
+  focusNonce = 0,
 }: GlobeCanvasProps) {
+  const legendVisible = showLegend ?? false
+  const legendLines = NAMED_LINE_ORDER.filter((id) => {
+    if (id === "equator") return showEquator
+    if (id === "prime-meridian") return showPrimeMeridian
+    if (id === "tropic-of-cancer" || id === "tropic-of-capricorn") {
+      return showTropics
+    }
+    if (id === "arctic-circle") return showArcticCircle
+    if (id === "antarctic-circle") return showAntarcticCircle
+    return showDateLine
+  })
   const mountRef = useRef<HTMLDivElement>(null)
   const [hover, setHover] = useState<string | null>(null)
   const propsRef = useRef({
@@ -180,7 +237,13 @@ export function GlobeCanvas({
     showEquator,
     showPrimeMeridian,
     showTropics,
+    showArcticCircle,
+    showAntarcticCircle,
+    showDateLine,
     showGrid,
+    showLatitudeLines,
+    showLongitudeLines,
+    showTimezones,
     highlightHemisphere,
     highlightContinent,
     highlightOcean,
@@ -195,6 +258,10 @@ export function GlobeCanvas({
     transparentBackground,
     initialLon,
     initialLat,
+    canvasCursor,
+    hoverPick,
+    selectedLine,
+    focusNonce,
   })
   propsRef.current = {
     mode,
@@ -202,7 +269,13 @@ export function GlobeCanvas({
     showEquator,
     showPrimeMeridian,
     showTropics,
+    showArcticCircle,
+    showAntarcticCircle,
+    showDateLine,
     showGrid,
+    showLatitudeLines,
+    showLongitudeLines,
+    showTimezones,
     highlightHemisphere,
     highlightContinent,
     highlightOcean,
@@ -217,6 +290,10 @@ export function GlobeCanvas({
     transparentBackground,
     initialLon,
     initialLat,
+    canvasCursor,
+    hoverPick,
+    selectedLine,
+    focusNonce,
   }
 
   useEffect(() => {
@@ -324,6 +401,9 @@ export function GlobeCanvas({
       const current = propsRef.current
       const countries = current.countries ?? loadedCountries
       const drawGrid = current.showGrid || current.mode === "grid"
+      if (current.showTimezones) {
+        overlay.add(timezoneBandsTint(TIMEZONE_BAND_A, TIMEZONE_BAND_B, 0.34))
+      }
       if (drawGrid) {
         for (const lat of [-60, -30, 30, 60]) {
           overlay.add(lineFromLatLon(parallelPoints(lat), 0xcbd5e1))
@@ -332,48 +412,92 @@ export function GlobeCanvas({
           overlay.add(lineFromLatLon(meridianPoints(lon), 0xcbd5e1))
         }
       }
+      if (current.showLatitudeLines) {
+        for (const lat of LATITUDE_STEPS) {
+          overlay.add(lineFromLatLon(parallelPoints(lat), 0xcbd5e1))
+        }
+      }
+      if (current.showLongitudeLines) {
+        for (const lon of LONGITUDE_STEPS) {
+          overlay.add(lineFromLatLon(meridianPoints(lon), 0xcbd5e1))
+        }
+      }
       const resolution = {
         width: mount.clientWidth || 1,
         height: mount.clientHeight || 1,
       }
+      const addNamedLine = (
+        id: NamedLineId,
+        points: LatLon[],
+        linewidth: number
+      ) => {
+        const style = NAMED_LINE_STYLES[id]
+        const selected = current.selectedLine === id
+        const line = thickLineFromLatLon(points, {
+          color: style.color,
+          linewidth,
+          dashed: style.dashed,
+          dashSize: style.dashSize,
+          gapSize: style.gapSize,
+          resolution,
+        })
+        line.userData.namedLine = id
+        line.userData.baseWidth = linewidth
+        if (selected) line.userData.namedLinePulse = id
+        overlay.add(line)
+        if (!selected) return
+        const glow = thickLineFromLatLon(points, {
+          color: "#ffffff",
+          linewidth: linewidth + 8,
+          dashed: style.dashed,
+          dashSize: style.dashSize,
+          gapSize: style.gapSize,
+          resolution,
+        })
+        glow.material.transparent = true
+        glow.material.opacity = 0.55
+        glow.material.depthWrite = false
+        glow.userData.namedLinePulse = id
+        glow.userData.baseWidth = linewidth + 8
+        overlay.add(glow)
+      }
       if (current.showTropics) {
-        overlay.add(
-          thickLineFromLatLon(parallelPoints(TROPIC_CANCER_LAT), {
-            color: TROPIC_CANCER_LINE,
-            linewidth: TROPIC_LINE_WIDTH,
-            dashed: true,
-            dashSize: 0.05,
-            gapSize: 0.04,
-            resolution,
-          })
+        addNamedLine(
+          "tropic-of-cancer",
+          parallelPoints(TROPIC_CANCER_LAT),
+          TROPIC_LINE_WIDTH
         )
-        overlay.add(
-          thickLineFromLatLon(parallelPoints(TROPIC_CAPRICORN_LAT), {
-            color: TROPIC_CAPRICORN_LINE,
-            linewidth: TROPIC_LINE_WIDTH,
-            dashed: true,
-            dashSize: 0.24,
-            gapSize: 0.1,
-            resolution,
-          })
+        addNamedLine(
+          "tropic-of-capricorn",
+          parallelPoints(TROPIC_CAPRICORN_LAT),
+          TROPIC_LINE_WIDTH
         )
       }
       if (current.showEquator || drawGrid) {
-        overlay.add(
-          thickLineFromLatLon(parallelPoints(0), {
-            color: EQUATOR_LINE,
-            linewidth: ZERO_LINE_WIDTH,
-            resolution,
-          })
-        )
+        addNamedLine("equator", parallelPoints(0), ZERO_LINE_WIDTH)
       }
       if (current.showPrimeMeridian || drawGrid) {
-        overlay.add(
-          thickLineFromLatLon(meridianPoints(0), {
-            color: PRIME_MERIDIAN_LINE,
-            linewidth: ZERO_LINE_WIDTH,
-            resolution,
-          })
+        addNamedLine("prime-meridian", meridianPoints(0), ZERO_LINE_WIDTH)
+      }
+      if (current.showArcticCircle) {
+        addNamedLine(
+          "arctic-circle",
+          parallelPoints(ARCTIC_CIRCLE_LAT),
+          NAMED_LINE_WIDTH
+        )
+      }
+      if (current.showAntarcticCircle) {
+        addNamedLine(
+          "antarctic-circle",
+          parallelPoints(ANTARCTIC_CIRCLE_LAT),
+          NAMED_LINE_WIDTH
+        )
+      }
+      if (current.showDateLine) {
+        addNamedLine(
+          "international-date-line",
+          INTERNATIONAL_DATE_LINE_PATH,
+          NAMED_LINE_WIDTH
         )
       }
       if (current.highlightHemisphere) {
@@ -550,9 +674,24 @@ export function GlobeCanvas({
       return xyzToLatLon(hit.point.x, hit.point.y, hit.point.z)
     }
 
+    let hoveringPick = false
+    const applyCursor = () => {
+      if (dragged) {
+        renderer.domElement.style.cursor = "grabbing"
+        return
+      }
+      const current = propsRef.current
+      if (current.hoverPick && hoveringPick) {
+        renderer.domElement.style.cursor = "pointer"
+        return
+      }
+      renderer.domElement.style.cursor = current.canvasCursor
+    }
     const handlePointerDown = (event: PointerEvent) => {
       dragged = false
       pointerDown = { x: event.clientX, y: event.clientY }
+      focusFrom = null
+      focusTo = null
     }
     const handlePointerMove = (event: PointerEvent) => {
       if (
@@ -564,11 +703,18 @@ export function GlobeCanvas({
         dragged = true
       }
       const current = propsRef.current
+      const point = pickPoint(event)
+      hoveringPick = Boolean(
+        current.hoverPick &&
+        point &&
+        (nearestNamedLineOnGlobe(point, NAMED_LINE_TOLERANCE) ||
+          current.showTimezones)
+      )
+      applyCursor()
       if (current.mode !== "continents" || !current.countries) {
         setHover(null)
         return
       }
-      const point = pickPoint(event)
       if (!point) {
         setHover(null)
         return
@@ -579,9 +725,13 @@ export function GlobeCanvas({
     const handlePointerUp = (event: PointerEvent) => {
       if (dragged) {
         userDragged = true
+        dragged = false
         propsRef.current.onSpin?.()
+        applyCursor()
         return
       }
+      dragged = false
+      applyCursor()
       if (!propsRef.current.onPick) return
       const point = pickPoint(event)
       if (!point) return
@@ -597,6 +747,10 @@ export function GlobeCanvas({
     let lastMarkerKey = ""
     let orientedKey = `${startLon ?? ""}|${startLat ?? ""}`
     let userDragged = false
+    let lastFocusKey = ""
+    let focusFrom: THREE.Vector3 | null = null
+    let focusTo: THREE.Vector3 | null = null
+    let focusStarted = 0
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)")
     const animate = () => {
       frame = requestAnimationFrame(animate)
@@ -612,6 +766,32 @@ export function GlobeCanvas({
         const next = latLonToXyz(current.initialLat, current.initialLon, 2.55)
         camera.position.set(next.x, next.y, next.z)
       }
+      const nextFocusKey = `${current.selectedLine ?? ""}|${current.focusNonce ?? 0}`
+      if (nextFocusKey !== lastFocusKey) {
+        lastFocusKey = nextFocusKey
+        if (current.selectedLine) {
+          const focus = NAMED_LINE_FOCUS[current.selectedLine]
+          const target = latLonToXyz(focus.lat, focus.lon, 2.55)
+          if (reducedMotion.matches) {
+            camera.position.set(target.x, target.y, target.z)
+            focusFrom = null
+            focusTo = null
+          } else {
+            focusFrom = camera.position.clone()
+            focusTo = new THREE.Vector3(target.x, target.y, target.z)
+            focusStarted = performance.now()
+          }
+        }
+      }
+      if (focusFrom && focusTo) {
+        const t = Math.min(1, (performance.now() - focusStarted) / 700)
+        const eased = 1 - (1 - t) ** 3
+        camera.position.lerpVectors(focusFrom, focusTo, eased)
+        if (t >= 1) {
+          focusFrom = null
+          focusTo = null
+        }
+      }
       controls.autoRotate =
         Boolean(current.autoRotate) && !reducedMotion.matches
       controls.enableZoom = Boolean(current.enableZoom)
@@ -621,7 +801,14 @@ export function GlobeCanvas({
         current.showEquator,
         current.showPrimeMeridian,
         current.showTropics,
+        current.showArcticCircle,
+        current.showAntarcticCircle,
+        current.showDateLine,
         current.showGrid,
+        current.showLatitudeLines,
+        current.showLongitudeLines,
+        current.showTimezones,
+        current.selectedLine,
         current.highlightHemisphere,
         current.highlightContinent,
         current.highlightOcean,
@@ -648,6 +835,21 @@ export function GlobeCanvas({
         rebuildLabels()
       }
       controls.update()
+      const wave = 0.5 + 0.5 * Math.sin(performance.now() / 220)
+      const pulseScale = reducedMotion.matches ? 1.8 : 1 + 1.5 * wave
+      overlay.traverse((child) => {
+        if (!child.userData.namedLinePulse) return
+        const material = (
+          child as THREE.Mesh & {
+            material: THREE.Material & { opacity: number; linewidth?: number }
+          }
+        ).material
+        const baseWidth = Number(child.userData.baseWidth) || 3
+        if (material.linewidth != null) {
+          material.linewidth = baseWidth * pulseScale
+        }
+      })
+      applyCursor()
       renderer.render(scene, camera)
       labelRenderer.render(scene, camera)
       for (const pin of pinObjects) {
@@ -682,44 +884,17 @@ export function GlobeCanvas({
   return (
     <div className="relative h-full w-full">
       <div ref={mountRef} className="h-full w-full" />
-      {showTropics ? (
-        <ul className="pointer-events-none absolute top-3 left-3 z-10 space-y-1 rounded-lg bg-black/55 px-2 py-1.5 text-xs text-white">
-          {showEquator ? (
-            <li className="flex items-center gap-2">
-              <span
-                className="h-1 w-6 rounded-full"
-                style={{ background: EQUATOR_LINE }}
-              />
-              Equator
-            </li>
-          ) : null}
-          {showPrimeMeridian ? (
-            <li className="flex items-center gap-2">
-              <span
-                className="h-1 w-6 rounded-full"
-                style={{ background: PRIME_MERIDIAN_LINE }}
-              />
-              Prime meridian
-            </li>
-          ) : null}
-          <li className="flex items-center gap-2">
-            <span
-              className="h-0.5 w-6"
-              style={{
-                background: `repeating-linear-gradient(90deg, ${TROPIC_CANCER_LINE} 0 3px, transparent 3px 6px)`,
-              }}
-            />
-            Tropic of Cancer
-          </li>
-          <li className="flex items-center gap-2">
-            <span
-              className="h-0.5 w-6"
-              style={{
-                background: `repeating-linear-gradient(90deg, ${TROPIC_CAPRICORN_LINE} 0 10px, transparent 10px 14px)`,
-              }}
-            />
-            Tropic of Capricorn
-          </li>
+      {legendVisible && legendLines.length > 0 ? (
+        <ul className="pointer-events-none absolute top-3 right-3 z-10 space-y-1 rounded-lg bg-black/55 px-2 py-1.5 text-xs text-white">
+          {legendLines.map((id) => {
+            const style = NAMED_LINE_STYLES[id]
+            return (
+              <li key={id} className="flex items-center gap-2">
+                <LineSwatch style={style} />
+                {style.label}
+              </li>
+            )
+          })}
         </ul>
       ) : null}
       {hover ? (

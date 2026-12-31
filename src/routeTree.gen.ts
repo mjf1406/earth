@@ -16,9 +16,11 @@ import { Route as WebAboutIndexRouteImport } from './routes/_web/about/index'
 import { Route as AppConceptsContinentsIndexRouteImport } from './routes/_app/concepts/continents/index'
 import { Route as AppConceptsGridIndexRouteImport } from './routes/_app/concepts/grid/index'
 import { Route as AppConceptsHemispheresIndexRouteImport } from './routes/_app/concepts/hemispheres/index'
+import { Route as AppConceptsImaginaryLinesIndexRouteImport } from './routes/_app/concepts/imaginary-lines/index'
 import { Route as AppConceptsOceansIndexRouteImport } from './routes/_app/concepts/oceans/index'
 import { Route as AppConceptsProjectionsIndexRouteImport } from './routes/_app/concepts/projections/index'
 import { Route as AppLessonsContinentsIndexRouteImport } from './routes/_app/lessons/continents/index'
+import { Route as AppLessonsEquatorPrimeMeridianIndexRouteImport } from './routes/_app/lessons/equator-prime-meridian/index'
 import { Route as AppLessonsGridIndexRouteImport } from './routes/_app/lessons/grid/index'
 import { Route as AppLessonsHemispheresIndexRouteImport } from './routes/_app/lessons/hemispheres/index'
 import { Route as AppLessonsOceansIndexRouteImport } from './routes/_app/lessons/oceans/index'
@@ -58,6 +60,12 @@ const AppConceptsHemispheresIndexRoute =
     path: '/concepts/hemispheres/',
     getParentRoute: () => AppRouteRoute,
   } as any)
+const AppConceptsImaginaryLinesIndexRoute =
+  AppConceptsImaginaryLinesIndexRouteImport.update({
+    id: '/concepts/imaginary-lines/',
+    path: '/concepts/imaginary-lines/',
+    getParentRoute: () => AppRouteRoute,
+  } as any)
 const AppConceptsOceansIndexRoute = AppConceptsOceansIndexRouteImport.update({
   id: '/concepts/oceans/',
   path: '/concepts/oceans/',
@@ -73,6 +81,12 @@ const AppLessonsContinentsIndexRoute =
   AppLessonsContinentsIndexRouteImport.update({
     id: '/lessons/continents/',
     path: '/lessons/continents/',
+    getParentRoute: () => AppRouteRoute,
+  } as any)
+const AppLessonsEquatorPrimeMeridianIndexRoute =
+  AppLessonsEquatorPrimeMeridianIndexRouteImport.update({
+    id: '/lessons/equator-prime-meridian/',
+    path: '/lessons/equator-prime-meridian/',
     getParentRoute: () => AppRouteRoute,
   } as any)
 const AppLessonsGridIndexRoute = AppLessonsGridIndexRouteImport.update({
@@ -98,9 +112,11 @@ export interface FileRoutesByFullPath {
   '/concepts/continents/': typeof AppConceptsContinentsIndexRoute
   '/concepts/grid/': typeof AppConceptsGridIndexRoute
   '/concepts/hemispheres/': typeof AppConceptsHemispheresIndexRoute
+  '/concepts/imaginary-lines/': typeof AppConceptsImaginaryLinesIndexRoute
   '/concepts/oceans/': typeof AppConceptsOceansIndexRoute
   '/concepts/projections/': typeof AppConceptsProjectionsIndexRoute
   '/lessons/continents/': typeof AppLessonsContinentsIndexRoute
+  '/lessons/equator-prime-meridian/': typeof AppLessonsEquatorPrimeMeridianIndexRoute
   '/lessons/grid/': typeof AppLessonsGridIndexRoute
   '/lessons/hemispheres/': typeof AppLessonsHemispheresIndexRoute
   '/lessons/oceans/': typeof AppLessonsOceansIndexRoute
@@ -111,9 +127,11 @@ export interface FileRoutesByTo {
   '/concepts/continents': typeof AppConceptsContinentsIndexRoute
   '/concepts/grid': typeof AppConceptsGridIndexRoute
   '/concepts/hemispheres': typeof AppConceptsHemispheresIndexRoute
+  '/concepts/imaginary-lines': typeof AppConceptsImaginaryLinesIndexRoute
   '/concepts/oceans': typeof AppConceptsOceansIndexRoute
   '/concepts/projections': typeof AppConceptsProjectionsIndexRoute
   '/lessons/continents': typeof AppLessonsContinentsIndexRoute
+  '/lessons/equator-prime-meridian': typeof AppLessonsEquatorPrimeMeridianIndexRoute
   '/lessons/grid': typeof AppLessonsGridIndexRoute
   '/lessons/hemispheres': typeof AppLessonsHemispheresIndexRoute
   '/lessons/oceans': typeof AppLessonsOceansIndexRoute
@@ -127,9 +145,11 @@ export interface FileRoutesById {
   '/_app/concepts/continents/': typeof AppConceptsContinentsIndexRoute
   '/_app/concepts/grid/': typeof AppConceptsGridIndexRoute
   '/_app/concepts/hemispheres/': typeof AppConceptsHemispheresIndexRoute
+  '/_app/concepts/imaginary-lines/': typeof AppConceptsImaginaryLinesIndexRoute
   '/_app/concepts/oceans/': typeof AppConceptsOceansIndexRoute
   '/_app/concepts/projections/': typeof AppConceptsProjectionsIndexRoute
   '/_app/lessons/continents/': typeof AppLessonsContinentsIndexRoute
+  '/_app/lessons/equator-prime-meridian/': typeof AppLessonsEquatorPrimeMeridianIndexRoute
   '/_app/lessons/grid/': typeof AppLessonsGridIndexRoute
   '/_app/lessons/hemispheres/': typeof AppLessonsHemispheresIndexRoute
   '/_app/lessons/oceans/': typeof AppLessonsOceansIndexRoute
@@ -142,9 +162,11 @@ export interface FileRouteTypes {
     | '/concepts/continents/'
     | '/concepts/grid/'
     | '/concepts/hemispheres/'
+    | '/concepts/imaginary-lines/'
     | '/concepts/oceans/'
     | '/concepts/projections/'
     | '/lessons/continents/'
+    | '/lessons/equator-prime-meridian/'
     | '/lessons/grid/'
     | '/lessons/hemispheres/'
     | '/lessons/oceans/'
@@ -155,9 +177,11 @@ export interface FileRouteTypes {
     | '/concepts/continents'
     | '/concepts/grid'
     | '/concepts/hemispheres'
+    | '/concepts/imaginary-lines'
     | '/concepts/oceans'
     | '/concepts/projections'
     | '/lessons/continents'
+    | '/lessons/equator-prime-meridian'
     | '/lessons/grid'
     | '/lessons/hemispheres'
     | '/lessons/oceans'
@@ -170,9 +194,11 @@ export interface FileRouteTypes {
     | '/_app/concepts/continents/'
     | '/_app/concepts/grid/'
     | '/_app/concepts/hemispheres/'
+    | '/_app/concepts/imaginary-lines/'
     | '/_app/concepts/oceans/'
     | '/_app/concepts/projections/'
     | '/_app/lessons/continents/'
+    | '/_app/lessons/equator-prime-meridian/'
     | '/_app/lessons/grid/'
     | '/_app/lessons/hemispheres/'
     | '/_app/lessons/oceans/'
@@ -234,6 +260,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppConceptsHemispheresIndexRouteImport
       parentRoute: typeof AppRouteRoute
     }
+    '/_app/concepts/imaginary-lines/': {
+      id: '/_app/concepts/imaginary-lines/'
+      path: '/concepts/imaginary-lines'
+      fullPath: '/concepts/imaginary-lines/'
+      preLoaderRoute: typeof AppConceptsImaginaryLinesIndexRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
     '/_app/concepts/oceans/': {
       id: '/_app/concepts/oceans/'
       path: '/concepts/oceans'
@@ -253,6 +286,13 @@ declare module '@tanstack/react-router' {
       path: '/lessons/continents'
       fullPath: '/lessons/continents/'
       preLoaderRoute: typeof AppLessonsContinentsIndexRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
+    '/_app/lessons/equator-prime-meridian/': {
+      id: '/_app/lessons/equator-prime-meridian/'
+      path: '/lessons/equator-prime-meridian'
+      fullPath: '/lessons/equator-prime-meridian/'
+      preLoaderRoute: typeof AppLessonsEquatorPrimeMeridianIndexRouteImport
       parentRoute: typeof AppRouteRoute
     }
     '/_app/lessons/grid/': {
@@ -283,9 +323,11 @@ interface AppRouteRouteChildren {
   AppConceptsContinentsIndexRoute: typeof AppConceptsContinentsIndexRoute
   AppConceptsGridIndexRoute: typeof AppConceptsGridIndexRoute
   AppConceptsHemispheresIndexRoute: typeof AppConceptsHemispheresIndexRoute
+  AppConceptsImaginaryLinesIndexRoute: typeof AppConceptsImaginaryLinesIndexRoute
   AppConceptsOceansIndexRoute: typeof AppConceptsOceansIndexRoute
   AppConceptsProjectionsIndexRoute: typeof AppConceptsProjectionsIndexRoute
   AppLessonsContinentsIndexRoute: typeof AppLessonsContinentsIndexRoute
+  AppLessonsEquatorPrimeMeridianIndexRoute: typeof AppLessonsEquatorPrimeMeridianIndexRoute
   AppLessonsGridIndexRoute: typeof AppLessonsGridIndexRoute
   AppLessonsHemispheresIndexRoute: typeof AppLessonsHemispheresIndexRoute
   AppLessonsOceansIndexRoute: typeof AppLessonsOceansIndexRoute
@@ -295,9 +337,12 @@ const AppRouteRouteChildren: AppRouteRouteChildren = {
   AppConceptsContinentsIndexRoute: AppConceptsContinentsIndexRoute,
   AppConceptsGridIndexRoute: AppConceptsGridIndexRoute,
   AppConceptsHemispheresIndexRoute: AppConceptsHemispheresIndexRoute,
+  AppConceptsImaginaryLinesIndexRoute: AppConceptsImaginaryLinesIndexRoute,
   AppConceptsOceansIndexRoute: AppConceptsOceansIndexRoute,
   AppConceptsProjectionsIndexRoute: AppConceptsProjectionsIndexRoute,
   AppLessonsContinentsIndexRoute: AppLessonsContinentsIndexRoute,
+  AppLessonsEquatorPrimeMeridianIndexRoute:
+    AppLessonsEquatorPrimeMeridianIndexRoute,
   AppLessonsGridIndexRoute: AppLessonsGridIndexRoute,
   AppLessonsHemispheresIndexRoute: AppLessonsHemispheresIndexRoute,
   AppLessonsOceansIndexRoute: AppLessonsOceansIndexRoute,

@@ -3,7 +3,7 @@ import { redirect, type ErrorComponentProps } from "@tanstack/react-router"
 import { parseLessonRouteSearch } from "./url-search"
 
 type LessonPath =
-  | "/lessons/grid"
+  | "/lessons/equator-prime-meridian"
   | "/lessons/hemispheres"
   | "/lessons/oceans"
   | "/lessons/continents"

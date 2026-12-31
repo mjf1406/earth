@@ -11,7 +11,7 @@ import type {
 } from "@/lib/earth/lessons/types"
 
 export type ConceptPath =
-  | "/concepts/grid"
+  | "/concepts/imaginary-lines"
   | "/concepts/hemispheres"
   | "/concepts/oceans"
   | "/concepts/continents"
@@ -192,7 +192,9 @@ export function LessonWizardCard({
           </Button>
         ) : (
           <Button asChild className="flex-1">
-            <Link to={finishTo}>Finish</Link>
+            <Link to={finishTo} className="cursor-pointer">
+              Finish
+            </Link>
           </Button>
         )}
       </div>

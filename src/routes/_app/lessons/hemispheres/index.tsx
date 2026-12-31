@@ -57,6 +57,7 @@ function HemispheresLessonPage() {
       }}
       visual={({ step, progress }) => (
         <GlobeCanvas
+          canvasCursor={step.task.type === "click" ? "pointer" : "auto"}
           showEquator
           showPrimeMeridian
           highlightHemisphere={highlightForStep(step.id)}

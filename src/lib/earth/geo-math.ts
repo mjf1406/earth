@@ -182,6 +182,75 @@ export function nearLatLon(
   )
 }
 
+export function longitudeDelta(lon: number, target: number): number {
+  const delta = Math.abs(wrapLongitude(lon) - wrapLongitude(target))
+  return Math.min(delta, 360 - delta)
+}
+
+/** Classroom hour bands: 15° wide, centered on 0°, 15°, 30°, and so on. */
+export function timezoneOffsetFromLongitude(lon: number): number {
+  const wrapped = wrapLongitude(lon)
+  const offset = Math.round(wrapped / 15)
+  if (offset > 12) return 12
+  if (offset < -12) return -12
+  return offset
+}
+
+export function formatUtcOffset(offsetHours: number): string {
+  if (offsetHours === 0) return "UTC"
+  const sign = offsetHours > 0 ? "+" : "−"
+  return `UTC${sign}${Math.abs(offsetHours)}`
+}
+
+export type NamedLineId =
+  | "equator"
+  | "prime-meridian"
+  | "tropic-of-cancer"
+  | "tropic-of-capricorn"
+  | "arctic-circle"
+  | "antarctic-circle"
+  | "international-date-line"
+
+const NAMED_PARALLELS: Array<{ id: NamedLineId; lat: number }> = [
+  { id: "equator", lat: 0 },
+  { id: "tropic-of-cancer", lat: 23.44 },
+  { id: "tropic-of-capricorn", lat: -23.44 },
+  { id: "arctic-circle", lat: 66.56 },
+  { id: "antarctic-circle", lat: -66.56 },
+]
+
+const NAMED_MERIDIANS: Array<{ id: NamedLineId; lon: number }> = [
+  { id: "prime-meridian", lon: 0 },
+]
+
+export function nearestNamedLine(
+  point: LatLon,
+  toleranceDeg: number,
+  dateLineDistance?: number
+): NamedLineId | null {
+  let bestId: NamedLineId | null = null
+  let bestDistance = toleranceDeg
+  for (const line of NAMED_PARALLELS) {
+    const distance = Math.abs(point.lat - line.lat)
+    if (distance <= bestDistance) {
+      bestDistance = distance
+      bestId = line.id
+    }
+  }
+  for (const line of NAMED_MERIDIANS) {
+    const distance = longitudeDelta(point.lon, line.lon)
+    if (distance <= bestDistance) {
+      bestDistance = distance
+      bestId = line.id
+    }
+  }
+  if (dateLineDistance != null && dateLineDistance <= bestDistance) {
+    bestDistance = dateLineDistance
+    bestId = "international-date-line"
+  }
+  return bestId
+}
+
 /**
  * Classroom ocean regions for water clicks.
  * Land clicks are handled separately from country shapes.

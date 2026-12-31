@@ -7,6 +7,18 @@ export const GLOSSARY = {
     "How far north or south a place is from the equator, measured in degrees.",
   longitude:
     "How far east or west a place is from the prime meridian, measured in degrees.",
+  "tropic of cancer":
+    "The imaginary line at about 23.5° north of the equator. It is the northern edge of the tropics.",
+  "tropic of capricorn":
+    "The imaginary line at about 23.5° south of the equator. It is the southern edge of the tropics.",
+  "arctic circle":
+    "The imaginary line at about 66.5° north. North of it, the sun can stay up or stay down all day.",
+  "antarctic circle":
+    "The imaginary line at about 66.5° south. South of it, the sun can stay up or stay down all day.",
+  "international date line":
+    "The imaginary line near 180° longitude. Crossing it changes the calendar date.",
+  "time zone":
+    "A region that keeps the same clock time. Classroom time zones are 15° of longitude wide, one hour apart.",
   hemisphere:
     "Half of Earth. The equator makes north and south halves. The prime meridian and the 180° line make east and west halves.",
   continent:

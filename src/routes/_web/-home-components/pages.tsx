@@ -17,7 +17,7 @@ const conceptList = [
     title: "Imaginary Lines",
     description:
       "Find the equator, prime meridian, and the grid that names every place.",
-    to: "/concepts/grid" as const,
+    to: "/concepts/imaginary-lines" as const,
     preview: "grid" as const,
   },
   {
@@ -54,7 +54,7 @@ const lessonList = [
     title: "Equator and prime meridian",
     description:
       "Find the middle lines of Earth, then use latitude and longitude to name a place.",
-    to: "/lessons/grid" as const,
+    to: "/lessons/equator-prime-meridian" as const,
     preview: "grid" as const,
   },
   {

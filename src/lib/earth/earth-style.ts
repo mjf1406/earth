@@ -20,6 +20,13 @@ export const EQUATOR_LINE = "#e10600"
 export const PRIME_MERIDIAN_LINE = "#f0e442"
 export const TROPIC_CANCER_LINE = "#c98400"
 export const TROPIC_CAPRICORN_LINE = "#c98400"
+export const ARCTIC_CIRCLE_LINE = "#7dd3fc"
+export const ANTARCTIC_CIRCLE_LINE = "#7dd3fc"
+export const DATE_LINE = "#c084fc"
+export const TIMEZONE_BAND_A = 0x38bdf8
+export const TIMEZONE_BAND_B = 0x818cf8
 
 export const TROPIC_CANCER_LAT = 23.44
 export const TROPIC_CAPRICORN_LAT = -23.44
+export const ARCTIC_CIRCLE_LAT = 66.56
+export const ANTARCTIC_CIRCLE_LAT = -66.56

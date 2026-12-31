@@ -68,6 +68,11 @@ function ContinentsLessonPage() {
         }
         return (
           <GlobeCanvas
+            canvasCursor={
+              step.task.type === "click" || step.task.type === "click-all"
+                ? "pointer"
+                : "auto"
+            }
             mode="continents"
             countries={countries}
             highlightContinent={highlightContinent(step.id)}

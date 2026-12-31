@@ -635,6 +635,77 @@ export function latLonBandTint(
   )
 }
 
+function lonInTimezoneBand(lon: number, offsetHours: number) {
+  const wrapped = wrapLongitude(lon)
+  if (offsetHours === 12) return wrapped >= 172.5
+  if (offsetHours === -12) return wrapped < -172.5
+  const center = offsetHours * 15
+  return wrapped >= center - 7.5 && wrapped < center + 7.5
+}
+
+export function timezoneBandsTint(
+  colorA: number,
+  colorB: number,
+  opacity: number
+) {
+  const group = new THREE.Group()
+  const latStep = 6
+  const lonStep = 3
+  const radius = BAND_TINT_RADIUS
+
+  for (let offset = -12; offset <= 12; offset += 1) {
+    const positions: number[] = []
+    const indices: number[] = []
+    let vertex = 0
+    for (let lat = -90; lat < 90; lat += latStep) {
+      for (let lon = -180; lon < 180; lon += lonStep) {
+        const centerLon = wrapLongitude(lon + lonStep / 2)
+        if (!lonInTimezoneBand(centerLon, offset)) continue
+        const corners: LatLon[] = [
+          { lat, lon },
+          { lat, lon: lon + lonStep },
+          { lat: lat + latStep, lon: lon + lonStep },
+          { lat: lat + latStep, lon },
+        ]
+        for (const corner of corners) {
+          const xyz = latLonToXyz(corner.lat, wrapLongitude(corner.lon), radius)
+          positions.push(xyz.x, xyz.y, xyz.z)
+        }
+        indices.push(
+          vertex,
+          vertex + 1,
+          vertex + 2,
+          vertex,
+          vertex + 2,
+          vertex + 3
+        )
+        vertex += 4
+      }
+    }
+    if (positions.length === 0) continue
+    const geometry = new THREE.BufferGeometry()
+    geometry.setAttribute(
+      "position",
+      new THREE.Float32BufferAttribute(positions, 3)
+    )
+    geometry.setIndex(indices)
+    geometry.computeVertexNormals()
+    group.add(
+      new THREE.Mesh(
+        geometry,
+        new THREE.MeshBasicMaterial({
+          color: offset % 2 === 0 ? colorA : colorB,
+          transparent: true,
+          opacity,
+          side: THREE.DoubleSide,
+          depthWrite: false,
+        })
+      )
+    )
+  }
+  return group
+}
+
 export function disposeObject(object: THREE.Object3D) {
   object.traverse((child) => {
     if (child instanceof THREE.Mesh || child instanceof THREE.Line) {

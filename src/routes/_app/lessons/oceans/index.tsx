@@ -66,6 +66,11 @@ function OceansLessonPage() {
         }
         return (
           <GlobeCanvas
+            canvasCursor={
+              step.task.type === "click" || step.task.type === "click-all"
+                ? "pointer"
+                : "auto"
+            }
             mode="oceans"
             countries={countries}
             highlightOcean={highlightOcean(step.id)}

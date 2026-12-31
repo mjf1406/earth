@@ -1,18 +1,7 @@
-import { createFileRoute } from "@tanstack/react-router"
-
-import { GlobeCanvas } from "@/components/earth/globe-canvas"
-import { ConceptPlaceholder } from "@/components/lesson/concept-placeholder"
+import { createFileRoute, redirect } from "@tanstack/react-router"
 
 export const Route = createFileRoute("/_app/concepts/grid/")({
-  component: GridConceptPage,
+  beforeLoad: () => {
+    throw redirect({ to: "/concepts/imaginary-lines" })
+  },
 })
-
-function GridConceptPage() {
-  return (
-    <ConceptPlaceholder
-      title="Imaginary Lines"
-      lessonTo="/lessons/grid"
-      visual={<GlobeCanvas />}
-    />
-  )
-}

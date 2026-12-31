@@ -35,7 +35,7 @@ describe("mainNav", () => {
         (item) => item.label === "Imaginary Lines"
       )
     ).toEqual({
-      to: "/concepts/grid",
+      to: "/concepts/imaginary-lines",
       label: "Imaginary Lines",
     })
     expect(
@@ -60,7 +60,7 @@ describe("mainNav", () => {
         (item) => item.label === "Equator and prime meridian"
       )
     ).toEqual({
-      to: "/lessons/grid",
+      to: "/lessons/equator-prime-meridian",
       label: "Equator and prime meridian",
       search: LESSON_DEFAULT_LINK_SEARCH,
     })

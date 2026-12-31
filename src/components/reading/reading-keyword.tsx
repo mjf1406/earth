@@ -15,7 +15,7 @@ const keywordMark =
   "underline decoration-dashed underline-offset-4 decoration-1"
 
 const variants = {
-  tip: `font-bold italic ${keywordMark}`,
+  tip: `cursor-pointer font-bold italic ${keywordMark}`,
   inline: `cursor-pointer font-extrabold italic hover:text-primary/90 ${keywordMark}`,
 } as const
 

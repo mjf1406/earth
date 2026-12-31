@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button"
 import { LESSON_DEFAULT_LINK_SEARCH } from "@/lib/earth/lessons/url-search"
 
 type LessonPath =
-  | "/lessons/grid"
+  | "/lessons/equator-prime-meridian"
   | "/lessons/hemispheres"
   | "/lessons/oceans"
   | "/lessons/continents"
@@ -32,7 +32,7 @@ export function ConceptPlaceholder({
             This explorer is coming soon. You can still spin the globe.
           </p>
           {lessonTo ? (
-            <Button asChild className="self-start">
+            <Button asChild className="cursor-pointer self-start">
               <Link to={lessonTo} search={LESSON_DEFAULT_LINK_SEARCH}>
                 Open the lesson
               </Link>

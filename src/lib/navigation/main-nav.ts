@@ -6,24 +6,24 @@ import {
 export type MainNavPath =
   | "/"
   | "/about"
-  | "/concepts/grid"
+  | "/concepts/imaginary-lines"
   | "/concepts/hemispheres"
   | "/concepts/oceans"
   | "/concepts/continents"
   | "/concepts/projections"
-  | "/lessons/grid"
+  | "/lessons/equator-prime-meridian"
   | "/lessons/hemispheres"
   | "/lessons/oceans"
   | "/lessons/continents"
 
 export type MainNavChildLink = {
   to:
-    | "/concepts/grid"
+    | "/concepts/imaginary-lines"
     | "/concepts/hemispheres"
     | "/concepts/oceans"
     | "/concepts/continents"
     | "/concepts/projections"
-    | "/lessons/grid"
+    | "/lessons/equator-prime-meridian"
     | "/lessons/hemispheres"
     | "/lessons/oceans"
     | "/lessons/continents"
@@ -48,7 +48,7 @@ export type MainNavEntry = MainNavLink | MainNavGroup
 
 export const CONCEPT_LINKS: MainNavChildLink[] = [
   {
-    to: "/concepts/grid",
+    to: "/concepts/imaginary-lines",
     label: "Imaginary Lines",
   },
   {
@@ -71,7 +71,7 @@ export const CONCEPT_LINKS: MainNavChildLink[] = [
 
 export const LESSON_LINKS: MainNavChildLink[] = [
   {
-    to: "/lessons/grid",
+    to: "/lessons/equator-prime-meridian",
     label: "Equator and prime meridian",
     search: LESSON_DEFAULT_LINK_SEARCH,
   },

@@ -3,11 +3,14 @@ import { describe, expect, it } from "vite-plus/test"
 import {
   continentFromNaturalEarth,
   formatLatLon,
+  formatUtcOffset,
   hemispheresFor,
   latLonToXyz,
+  nearestNamedLine,
   nearLatLon,
   oceanFromLatLon,
   projectLatLon,
+  timezoneOffsetFromLongitude,
   wrapLongitude,
   xyzToLatLon,
 } from "./geo-math"
@@ -57,5 +60,27 @@ describe("geo math", () => {
   it("accepts a nearby click as a match", () => {
     expect(nearLatLon({ lat: 1, lon: 2 }, { lat: 0, lon: 0 }, 8)).toBe(true)
     expect(nearLatLon({ lat: 20, lon: 20 }, { lat: 0, lon: 0 }, 8)).toBe(false)
+  })
+
+  it("maps longitude onto classroom timezone hours", () => {
+    expect(timezoneOffsetFromLongitude(0)).toBe(0)
+    expect(timezoneOffsetFromLongitude(7.4)).toBe(0)
+    expect(timezoneOffsetFromLongitude(7.6)).toBe(1)
+    expect(timezoneOffsetFromLongitude(15)).toBe(1)
+    expect(timezoneOffsetFromLongitude(-15)).toBe(-1)
+    expect(timezoneOffsetFromLongitude(180)).toBe(12)
+    expect(timezoneOffsetFromLongitude(-180)).toBe(-12)
+    expect(formatUtcOffset(0)).toBe("UTC")
+    expect(formatUtcOffset(3)).toBe("UTC+3")
+    expect(formatUtcOffset(-5)).toBe("UTC−5")
+  })
+
+  it("picks the nearest named imaginary line", () => {
+    expect(nearestNamedLine({ lat: 1, lon: 40 }, 4)).toBe("equator")
+    expect(nearestNamedLine({ lat: 40, lon: 1 }, 4)).toBe("prime-meridian")
+    expect(nearestNamedLine({ lat: 23, lon: 80 }, 4)).toBe("tropic-of-cancer")
+    expect(nearestNamedLine({ lat: -66, lon: 20 }, 4)).toBe("antarctic-circle")
+    expect(nearestNamedLine({ lat: 10, lon: 179 }, 4)).toBeNull()
+    expect(nearestNamedLine({ lat: 40, lon: 40 }, 4)).toBeNull()
   })
 })
