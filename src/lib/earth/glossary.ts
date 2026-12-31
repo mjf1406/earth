@@ -22,7 +22,7 @@ export const GLOSSARY = {
   hemisphere:
     "Half of Earth. The equator makes north and south halves. The prime meridian and the 180° line make east and west halves.",
   continent:
-    "A very large area of land. Classroom lessons usually name seven continents.",
+    "A very large area of land. People group continents in different ways. This app starts with seven: Africa, Antarctica, Asia, Australia, Europe, North America, and South America.",
   ocean: "A huge body of salt water. Earth has five named oceans.",
   "imaginary line":
     "A line people agreed to draw on maps and globes. You cannot see it on real Earth.",

@@ -1,3 +1,4 @@
+import type { DisplayedContinentId } from "./continents"
 import type { ContinentId, OceanId } from "./geo-math"
 
 export const EARTH_OCEAN = "#1a7dd8"
@@ -7,13 +8,22 @@ export const EARTH_COAST = "#147a14"
 export const EARTH_ICE_COAST = "#9ec9d6"
 
 export const CONTINENT_FILL: Record<ContinentId, string> = {
-  africa: "#e0b15a",
-  antarctica: "#e8eef5",
-  asia: "#d9784a",
-  australia: "#c9a227",
-  europe: "#6aa84f",
-  "north-america": "#4f8fba",
-  "south-america": "#7b6bb0",
+  africa: "#D55E00",
+  antarctica: "#E8F4FC",
+  asia: "#E69F00",
+  australia: "#009E73",
+  europe: "#0072B2",
+  "north-america": "#CC79A7",
+  "south-america": "#56B4E9",
+}
+
+export const DISPLAYED_CONTINENT_FILL: Record<DisplayedContinentId, string> = {
+  ...CONTINENT_FILL,
+  eurasia: "#F0E442",
+  americas: "#882255",
+  america: "#332288",
+  oceania: "#44AA99",
+  "afro-eurasia": "#117733",
 }
 
 export const EQUATOR_LINE = "#e10600"

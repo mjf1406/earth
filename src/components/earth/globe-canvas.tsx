@@ -10,9 +10,19 @@ import { LineSwatch } from "@/components/earth/line-swatch"
 import type { CountryFeature } from "@/lib/earth/countries"
 import { fetchCountries, regionAt } from "@/lib/earth/countries"
 import {
+  continentForModel,
+  continentsInModel,
+  DEFAULT_CONTINENT_MODEL,
+  DISPLAYED_CONTINENT_CENTERS,
+  DISPLAYED_CONTINENT_LABELS,
+  type ContinentModelId,
+  type DisplayedContinentId,
+} from "@/lib/earth/continents"
+import {
   ANTARCTIC_CIRCLE_LAT,
   ARCTIC_CIRCLE_LAT,
   CONTINENT_FILL,
+  DISPLAYED_CONTINENT_FILL,
   EARTH_ICE,
   EARTH_LAND,
   EARTH_OCEAN,
@@ -108,9 +118,11 @@ export type GlobeCanvasProps = {
   tintHemispheres?: HemisphereSplit | null
   splitHemispheres?: HemisphereSplit | null
   splitAmount?: number
-  highlightContinent?: ContinentId | null
+  highlightContinent?: DisplayedContinentId | null
   highlightOcean?: OceanId | null
   oceanView?: OceanView | null
+  continentModel?: ContinentModelId
+  showContinentLabels?: boolean
   foundContinents?: ContinentId[]
   foundOceans?: OceanId[]
   markers?: GlobeMarker[]
@@ -348,6 +360,8 @@ export function GlobeCanvas({
   highlightContinent = null,
   highlightOcean = null,
   oceanView = null,
+  continentModel = DEFAULT_CONTINENT_MODEL,
+  showContinentLabels = false,
   foundContinents = [],
   foundOceans = [],
   markers = [],
@@ -400,6 +414,8 @@ export function GlobeCanvas({
     highlightContinent,
     highlightOcean,
     oceanView,
+    continentModel,
+    showContinentLabels,
     foundContinents,
     foundOceans,
     markers,
@@ -438,6 +454,8 @@ export function GlobeCanvas({
     highlightContinent,
     highlightOcean,
     oceanView,
+    continentModel,
+    showContinentLabels,
     foundContinents,
     foundOceans,
     markers,
@@ -769,10 +787,18 @@ export function GlobeCanvas({
         const outlinesByColor = new Map<number, number[]>()
         for (const country of countries) {
           const continent = country.continent
+          const displayed =
+            continent != null
+              ? continentForModel(continent, current.continentModel)
+              : null
           const found =
-            continent != null && current.foundContinents.includes(continent)
+            displayed != null &&
+            current.foundContinents.some(
+              (id) =>
+                continentForModel(id, current.continentModel) === displayed
+            )
           const active =
-            continent != null && continent === current.highlightContinent
+            displayed != null && displayed === current.highlightContinent
           const dimmed =
             current.mode === "continents" &&
             current.highlightContinent != null &&
@@ -781,11 +807,13 @@ export function GlobeCanvas({
           const fill =
             current.mode === "oceans"
               ? "#d9c7a1"
-              : continent
-                ? CONTINENT_FILL[continent]
-                : "#cbb892"
+              : displayed
+                ? DISPLAYED_CONTINENT_FILL[displayed]
+                : continent
+                  ? CONTINENT_FILL[continent]
+                  : "#cbb892"
           const opacity =
-            current.mode === "continents" ? (dimmed ? 0.18 : 0.42) : 0.28
+            current.mode === "continents" ? (dimmed ? 0.18 : 0.7) : 0.28
           const stroke =
             current.mode === "continents" && (active || found)
               ? HIGHLIGHT_COUNTRY_STROKE
@@ -915,23 +943,28 @@ export function GlobeCanvas({
         }
       }
       if (current.mode === "continents") {
-        const shown = new Set<ContinentId>([
-          ...current.foundContinents,
-          ...(current.highlightContinent ? [current.highlightContinent] : []),
-        ])
-        const centers: Record<ContinentId, LatLon> = {
-          africa: { lat: 2, lon: 20 },
-          antarctica: { lat: -80, lon: 0 },
-          asia: { lat: 45, lon: 90 },
-          australia: { lat: -25, lon: 134 },
-          europe: { lat: 54, lon: 15 },
-          "north-america": { lat: 45, lon: -100 },
-          "south-america": { lat: -15, lon: -60 },
-        }
+        const shown = current.showContinentLabels
+          ? continentsInModel(current.continentModel)
+          : [
+              ...new Set(
+                [
+                  ...current.foundContinents.map((id) =>
+                    continentForModel(id, current.continentModel)
+                  ),
+                  current.highlightContinent,
+                ].filter((id): id is DisplayedContinentId => id != null)
+              ),
+            ]
         for (const continent of shown) {
-          const point = centers[continent]
+          const point = DISPLAYED_CONTINENT_CENTERS[continent]
+          const active =
+            current.highlightContinent === continent ||
+            current.foundContinents.some(
+              (id) =>
+                continentForModel(id, current.continentModel) === continent
+            )
           const label = new CSS2DObject(
-            makeLabel(CONTINENT_LABELS[continent], true)
+            makeLabel(DISPLAYED_CONTINENT_LABELS[continent], active)
           )
           addAnchoredLabel(label, point, 1.06)
         }
@@ -1093,8 +1126,15 @@ export function GlobeCanvas({
       }
       if (current.mode === "continents" && current.countries) {
         const region = regionAt(current.countries, point)
+        if (region.kind !== "continent") {
+          setHover(null)
+          return
+        }
+        const displayed = continentForModel(region.id, current.continentModel)
         setHover(
-          region.kind === "continent" ? CONTINENT_LABELS[region.id] : null
+          displayed
+            ? DISPLAYED_CONTINENT_LABELS[displayed]
+            : CONTINENT_LABELS[region.id]
         )
         return
       }
@@ -1220,6 +1260,8 @@ export function GlobeCanvas({
         current.highlightContinent,
         current.highlightOcean,
         current.oceanView,
+        current.continentModel,
+        current.showContinentLabels,
         current.foundContinents.join(","),
         current.foundOceans.join(","),
       ].join("|")
@@ -1228,6 +1270,8 @@ export function GlobeCanvas({
         current.highlightContinent,
         current.highlightOcean,
         current.oceanView,
+        current.continentModel,
+        current.showContinentLabels,
         current.foundContinents.join(","),
         current.foundOceans.join(","),
         current.markers
@@ -1334,7 +1378,7 @@ export function GlobeCanvas({
           ? "visible"
           : "hidden"
       }
-      if (current.mode === "oceans") {
+      if (current.mode === "oceans" || current.mode === "continents") {
         for (const child of labelGroup.children) {
           if (!(child instanceof CSS2DObject)) continue
           if (pinObjects.includes(child)) continue
@@ -1345,7 +1389,9 @@ export function GlobeCanvas({
             ? "visible"
             : "hidden"
         }
-        separateOceanLabelsFromPins(oceanLabelObjects, placePinObjects)
+        if (current.mode === "oceans") {
+          separateOceanLabelsFromPins(oceanLabelObjects, placePinObjects)
+        }
       }
     }
     animate()

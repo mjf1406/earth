@@ -4,6 +4,7 @@ import {
   type LatLon,
   type OceanId,
 } from "./geo-math"
+import { numberToWords } from "./number-words"
 
 export type OceanFacts = {
   id: OceanId
@@ -220,69 +221,6 @@ export function formatOceanDepth(depthM: number): string {
 
 export function formatOceanTemp(tempC: number): string {
   return `about ${tempC}°C`
-}
-
-const ONES = [
-  "zero",
-  "one",
-  "two",
-  "three",
-  "four",
-  "five",
-  "six",
-  "seven",
-  "eight",
-  "nine",
-]
-const TEENS = [
-  "ten",
-  "eleven",
-  "twelve",
-  "thirteen",
-  "fourteen",
-  "fifteen",
-  "sixteen",
-  "seventeen",
-  "eighteen",
-  "nineteen",
-]
-const TENS = [
-  "",
-  "",
-  "twenty",
-  "thirty",
-  "forty",
-  "fifty",
-  "sixty",
-  "seventy",
-  "eighty",
-  "ninety",
-]
-
-function integerToWords(value: number): string {
-  if (value < 10) return ONES[value]!
-  if (value < 20) return TEENS[value - 10]!
-  if (value < 100) {
-    const ten = TENS[Math.floor(value / 10)]!
-    const one = value % 10
-    return one === 0 ? ten : `${ten}-${ONES[one]!}`
-  }
-  const hundred = Math.floor(value / 100)
-  const rest = value % 100
-  return rest === 0
-    ? `${ONES[hundred]!} hundred`
-    : `${ONES[hundred]!} hundred ${integerToWords(rest)}`
-}
-
-function numberToWords(value: number, forceTenth = false): string {
-  const sign = value < 0 ? "minus " : ""
-  const abs = Math.abs(value)
-  const whole = Math.trunc(abs)
-  const tenth = Math.round((abs - whole) * 10)
-  if (!forceTenth && tenth === 0 && Number.isInteger(value)) {
-    return `${sign}${integerToWords(whole)}`
-  }
-  return `${sign}${integerToWords(whole)} point ${ONES[tenth]!}`
 }
 
 export function readOceanArea(areaMillionKm2: number): string {
