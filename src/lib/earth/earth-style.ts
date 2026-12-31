@@ -26,6 +26,15 @@ export const DATE_LINE = "#c084fc"
 export const TIMEZONE_BAND_A = 0x38bdf8
 export const TIMEZONE_BAND_B = 0x818cf8
 
+export const HEMISPHERE_TINT = {
+  north: 0xfbbf24,
+  south: 0x38bdf8,
+  east: 0x4ade80,
+  west: 0xc084fc,
+} as const
+
+export const HEMISPHERE_CUT_FACE = 0x3aa0e8
+
 export const TROPIC_CANCER_LAT = 23.44
 export const TROPIC_CAPRICORN_LAT = -23.44
 export const ARCTIC_CIRCLE_LAT = 66.56

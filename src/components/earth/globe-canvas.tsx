@@ -16,6 +16,7 @@ import {
   EARTH_ICE,
   EARTH_LAND,
   EARTH_OCEAN,
+  HEMISPHERE_TINT,
   TIMEZONE_BAND_A,
   TIMEZONE_BAND_B,
   TROPIC_CANCER_LAT,
@@ -32,6 +33,7 @@ import {
 } from "@/lib/earth/date-line"
 import {
   CONTINENT_LABELS,
+  HEMISPHERE_LABELS,
   latLonToXyz,
   xyzToLatLon,
   type ContinentId,
@@ -43,8 +45,19 @@ import {
 } from "@/lib/earth/geo-math"
 import {
   appendPolygonOutlinePositions,
+  applyHemisphereSplitOffset,
+  cloneWithClipping,
   countryFill,
+  disposeClonedMaterials,
   disposeObject,
+  hemisphereClipPlane,
+  hemisphereCutFace,
+  hemisphereForSplitPoint,
+  hemisphereHalves,
+  hemisphereSplitOffset,
+  localPointInHemisphere,
+  setHemisphereClipPlaneOffset,
+  HEMISPHERE_SPLIT_EPSILON,
   lakeFill,
   lakeOutline,
   landFill,
@@ -55,6 +68,7 @@ import {
   setLineMaterialResolution,
   thickLineFromLatLon,
   timezoneBandsTint,
+  type HemisphereSplit,
 } from "@/lib/earth/globe-geometry"
 import { fetchLakes, fetchLand, polygonIsIce } from "@/lib/earth/land"
 
@@ -76,11 +90,15 @@ export type GlobeCanvasProps = {
   showArcticCircle?: boolean
   showAntarcticCircle?: boolean
   showDateLine?: boolean
+  showAntimeridian?: boolean
   showGrid?: boolean
   showLatitudeLines?: boolean
   showLongitudeLines?: boolean
   showTimezones?: boolean
   highlightHemisphere?: HemisphereId | null
+  tintHemispheres?: HemisphereSplit | null
+  splitHemispheres?: HemisphereSplit | null
+  splitAmount?: number
   highlightContinent?: ContinentId | null
   highlightOcean?: OceanId | null
   foundContinents?: ContinentId[]
@@ -99,6 +117,13 @@ export type GlobeCanvasProps = {
   showLegend?: boolean
   selectedLine?: NamedLineId | null
   focusNonce?: number
+}
+
+const HEMISPHERE_LABEL_POINTS: Record<HemisphereId, LatLon> = {
+  north: { lat: 12, lon: 20 },
+  south: { lat: -12, lon: 20 },
+  east: { lat: 8, lon: 22 },
+  west: { lat: 8, lon: -22 },
 }
 
 const OCEAN_LABEL_POINTS: Record<OceanId, LatLon> = {
@@ -194,11 +219,15 @@ export function GlobeCanvas({
   showArcticCircle = false,
   showAntarcticCircle = false,
   showDateLine = false,
+  showAntimeridian = false,
   showGrid = false,
   showLatitudeLines = false,
   showLongitudeLines = false,
   showTimezones = false,
   highlightHemisphere = null,
+  tintHemispheres = null,
+  splitHemispheres = null,
+  splitAmount = 0,
   highlightContinent = null,
   highlightOcean = null,
   foundContinents = [],
@@ -240,11 +269,15 @@ export function GlobeCanvas({
     showArcticCircle,
     showAntarcticCircle,
     showDateLine,
+    showAntimeridian,
     showGrid,
     showLatitudeLines,
     showLongitudeLines,
     showTimezones,
     highlightHemisphere,
+    tintHemispheres,
+    splitHemispheres,
+    splitAmount,
     highlightContinent,
     highlightOcean,
     foundContinents,
@@ -272,11 +305,15 @@ export function GlobeCanvas({
     showArcticCircle,
     showAntarcticCircle,
     showDateLine,
+    showAntimeridian,
     showGrid,
     showLatitudeLines,
     showLongitudeLines,
     showTimezones,
     highlightHemisphere,
+    tintHemispheres,
+    splitHemispheres,
+    splitAmount,
     highlightContinent,
     highlightOcean,
     foundContinents,
@@ -326,6 +363,7 @@ export function GlobeCanvas({
       renderer.setClearColor(0x000000, 0)
     }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
+    renderer.localClippingEnabled = true
     renderer.domElement.style.display = "block"
     renderer.domElement.style.width = "100%"
     renderer.domElement.style.height = "100%"
@@ -367,6 +405,24 @@ export function GlobeCanvas({
     const labelGroup = new THREE.Group()
     scene.add(labelGroup)
 
+    const splitRoot = new THREE.Group()
+    splitRoot.visible = false
+    scene.add(splitRoot)
+    const splitHalves: Record<HemisphereId, THREE.Group> = {
+      north: new THREE.Group(),
+      south: new THREE.Group(),
+      east: new THREE.Group(),
+      west: new THREE.Group(),
+    }
+    for (const half of Object.values(splitHalves)) {
+      splitRoot.add(half)
+    }
+    let splitDirty = true
+    let splitBuiltFor: HemisphereSplit | null = null
+    let splitCurrent = 0
+    let splitCameraActive = false
+    let cameraDistanceBeforeSplit = camera.position.length()
+
     const raycaster = new THREE.Raycaster()
     const pointer = new THREE.Vector2()
     let dragged = false
@@ -380,6 +436,7 @@ export function GlobeCanvas({
       renderer.setSize(width, height)
       labelRenderer.setSize(width, height)
       setLineMaterialResolution(overlay, width, height)
+      setLineMaterialResolution(splitRoot, width, height)
     }
     resize()
     const observer = new ResizeObserver(resize)
@@ -398,6 +455,7 @@ export function GlobeCanvas({
 
     const rebuildOverlay = () => {
       clearGroup(overlay)
+      splitDirty = true
       const current = propsRef.current
       const countries = current.countries ?? loadedCountries
       const drawGrid = current.showGrid || current.mode === "grid"
@@ -500,6 +558,23 @@ export function GlobeCanvas({
           NAMED_LINE_WIDTH
         )
       }
+      if (current.showAntimeridian) {
+        overlay.add(
+          thickLineFromLatLon(meridianPoints(180), {
+            color: "#e2e8f0",
+            linewidth: ZERO_LINE_WIDTH,
+            dashed: true,
+            dashSize: 0.08,
+            gapSize: 0.05,
+            resolution,
+          })
+        )
+      }
+      if (current.tintHemispheres) {
+        for (const half of hemisphereHalves(current.tintHemispheres)) {
+          overlay.add(latLonBandTint(half, HEMISPHERE_TINT[half], 0.26))
+        }
+      }
       if (current.highlightHemisphere) {
         overlay.add(latLonBandTint(current.highlightHemisphere, 0x38bdf8, 0.22))
       }
@@ -568,23 +643,75 @@ export function GlobeCanvas({
 
     const pinObjects: CSS2DObject[] = []
 
+    const addAnchoredLabel = (
+      object: CSS2DObject,
+      point: LatLon,
+      radius: number
+    ) => {
+      object.userData.lat = point.lat
+      object.userData.lon = point.lon
+      object.userData.radius = radius
+      labelGroup.add(object)
+    }
+
+    const placeLabels = () => {
+      const current = propsRef.current
+      const split = current.splitHemispheres
+      const showingSplit =
+        Boolean(split) &&
+        (splitCurrent > HEMISPHERE_SPLIT_EPSILON ||
+          (current.splitAmount ?? 0) > HEMISPHERE_SPLIT_EPSILON)
+      for (const child of labelGroup.children) {
+        const lat = child.userData.lat
+        const lon = child.userData.lon
+        const radius = child.userData.radius
+        if (
+          typeof lat !== "number" ||
+          typeof lon !== "number" ||
+          typeof radius !== "number"
+        ) {
+          continue
+        }
+        const xyz = latLonToXyz(lat, lon, radius)
+        if (showingSplit && split) {
+          const half = hemisphereForSplitPoint(split, lat, lon)
+          const offset = hemisphereSplitOffset(half, splitCurrent)
+          child.position.set(
+            xyz.x + offset.x,
+            xyz.y + offset.y,
+            xyz.z + offset.z
+          )
+        } else {
+          child.position.set(xyz.x, xyz.y, xyz.z)
+        }
+      }
+    }
+
     const rebuildLabels = () => {
       clearGroup(labelGroup)
       pinObjects.length = 0
       const current = propsRef.current
       for (const marker of current.markers) {
         const label = new CSS2DObject(makeLabel(marker.label, true))
-        const xyz = latLonToXyz(marker.lat, marker.lon, 1.05)
-        label.position.set(xyz.x, xyz.y, xyz.z)
-        labelGroup.add(label)
+        addAnchoredLabel(label, marker, 1.05)
       }
       if (current.userPin) {
         const pin = new CSS2DObject(makeUserPin())
         pin.center.set(0.5, 1)
-        const xyz = latLonToXyz(current.userPin.lat, current.userPin.lon, 1.02)
-        pin.position.set(xyz.x, xyz.y, xyz.z)
-        labelGroup.add(pin)
+        addAnchoredLabel(pin, current.userPin, 1.02)
         pinObjects.push(pin)
+      }
+      if (current.tintHemispheres) {
+        for (const half of hemisphereHalves(current.tintHemispheres)) {
+          const label = new CSS2DObject(
+            makeLabel(HEMISPHERE_LABELS[half], true)
+          )
+          addAnchoredLabel(label, HEMISPHERE_LABEL_POINTS[half], 1.08)
+        }
+      }
+      if (current.showAntimeridian) {
+        const label = new CSS2DObject(makeLabel("180° line", false))
+        addAnchoredLabel(label, { lat: 8, lon: 180 }, 1.07)
       }
       if (current.mode === "oceans") {
         for (const ocean of Object.keys(OCEAN_LABEL_POINTS) as OceanId[]) {
@@ -593,9 +720,7 @@ export function GlobeCanvas({
             current.highlightOcean === ocean ||
             current.foundOceans.includes(ocean)
           const label = new CSS2DObject(makeLabel(OCEAN_LABELS[ocean], active))
-          const xyz = latLonToXyz(point.lat, point.lon, 1.06)
-          label.position.set(xyz.x, xyz.y, xyz.z)
-          labelGroup.add(label)
+          addAnchoredLabel(label, point, 1.06)
         }
       }
       if (current.mode === "continents") {
@@ -617,11 +742,59 @@ export function GlobeCanvas({
           const label = new CSS2DObject(
             makeLabel(CONTINENT_LABELS[continent], true)
           )
-          const xyz = latLonToXyz(point.lat, point.lon, 1.06)
-          label.position.set(xyz.x, xyz.y, xyz.z)
-          labelGroup.add(label)
+          addAnchoredLabel(label, point, 1.06)
         }
       }
+      placeLabels()
+    }
+
+    const clearSplitHalves = () => {
+      for (const half of Object.values(splitHalves)) {
+        while (half.children.length > 0) {
+          const child = half.children[0]!
+          half.remove(child)
+          if (child.userData.hemisphereCutFace) {
+            disposeObject(child)
+          } else {
+            disposeClonedMaterials(child)
+          }
+        }
+        half.position.set(0, 0, 0)
+      }
+      splitBuiltFor = null
+    }
+
+    const rebuildSplitHalves = (split: HemisphereSplit) => {
+      clearSplitHalves()
+      for (const half of hemisphereHalves(split)) {
+        const group = splitHalves[half]
+        const offset = hemisphereSplitOffset(half, splitCurrent)
+        const planes = [hemisphereClipPlane(half, offset)]
+        group.userData.clipPlanes = planes
+        const earthClone = cloneWithClipping(earth, planes)
+        earthClone.userData.pickEarth = true
+        earthClone.userData.hemisphereHalf = half
+        group.add(earthClone)
+        group.add(cloneWithClipping(landGroup, planes))
+        group.add(cloneWithClipping(overlay, planes))
+        group.add(hemisphereCutFace(half))
+        applyHemisphereSplitOffset(group, half, splitCurrent)
+      }
+      splitBuiltFor = split
+      splitDirty = false
+      setLineMaterialResolution(
+        splitRoot,
+        mount.clientWidth || 1,
+        mount.clientHeight || 1
+      )
+    }
+
+    const splitPickMeshes = () => {
+      const meshes: THREE.Object3D[] = []
+      splitRoot.traverse((child) => {
+        if (child.userData.pickEarth) meshes.push(child)
+      })
+      return meshes
     }
 
     rebuildOverlay()
@@ -636,6 +809,7 @@ export function GlobeCanvas({
           landGroup.add(landFill(polygon, color))
           landGroup.add(landOutline(polygon))
         }
+        splitDirty = true
       })
       .catch(() => {
         // Keep the ocean sphere if land shapes fail to load.
@@ -648,6 +822,7 @@ export function GlobeCanvas({
           landGroup.add(lakeFill(polygon, EARTH_OCEAN))
           landGroup.add(lakeOutline(polygon))
         }
+        splitDirty = true
       })
       .catch(() => {
         // Keep land and ocean if lake shapes fail to load.
@@ -669,6 +844,16 @@ export function GlobeCanvas({
       pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1
       pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1
       raycaster.setFromCamera(pointer, camera)
+      if (splitRoot.visible) {
+        const hits = raycaster.intersectObjects(splitPickMeshes(), false)
+        for (const hit of hits) {
+          const half = hit.object.userData.hemisphereHalf as HemisphereId
+          const local = hit.point.clone().sub(splitHalves[half].position)
+          if (!localPointInHemisphere(half, local)) continue
+          return xyzToLatLon(local.x, local.y, local.z)
+        }
+        return null
+      }
       const hit = raycaster.intersectObject(earth)[0]
       if (!hit) return null
       return xyzToLatLon(hit.point.x, hit.point.y, hit.point.z)
@@ -804,6 +989,8 @@ export function GlobeCanvas({
         current.showArcticCircle,
         current.showAntarcticCircle,
         current.showDateLine,
+        current.showAntimeridian,
+        current.tintHemispheres,
         current.showGrid,
         current.showLatitudeLines,
         current.showLongitudeLines,
@@ -825,6 +1012,8 @@ export function GlobeCanvas({
           .map((marker) => `${marker.id}:${marker.lat}:${marker.lon}`)
           .join("|"),
         current.userPin ? `${current.userPin.lat}:${current.userPin.lon}` : "",
+        current.tintHemispheres,
+        current.showAntimeridian,
       ].join("||")
       if (overlayKey !== lastOverlayKey) {
         lastOverlayKey = overlayKey
@@ -834,21 +1023,81 @@ export function GlobeCanvas({
         lastMarkerKey = markerKey
         rebuildLabels()
       }
+      const split = current.splitHemispheres
+      const splitTarget =
+        split != null ? Math.min(1, Math.max(0, current.splitAmount ?? 0)) : 0
+      if (reducedMotion.matches) {
+        splitCurrent = splitTarget
+      } else {
+        splitCurrent += (splitTarget - splitCurrent) * 0.16
+        if (Math.abs(splitTarget - splitCurrent) < HEMISPHERE_SPLIT_EPSILON) {
+          splitCurrent = splitTarget
+        }
+      }
+      const showingSplit =
+        split != null &&
+        (splitCurrent > HEMISPHERE_SPLIT_EPSILON ||
+          splitTarget > HEMISPHERE_SPLIT_EPSILON)
+      if (showingSplit && split) {
+        if (splitDirty || splitBuiltFor !== split) {
+          rebuildSplitHalves(split)
+        }
+        earth.visible = false
+        landGroup.visible = false
+        overlay.visible = false
+        splitRoot.visible = true
+        for (const half of hemisphereHalves(split)) {
+          const group = splitHalves[half]
+          applyHemisphereSplitOffset(group, half, splitCurrent)
+          const planes = group.userData.clipPlanes as THREE.Plane[] | undefined
+          if (planes?.[0]) {
+            setHemisphereClipPlaneOffset(planes[0], half, group.position)
+          }
+        }
+        controls.minDistance = 2.8
+        controls.maxDistance = 7.2
+        if (!splitCameraActive) {
+          splitCameraActive = true
+          const distance = camera.position.length()
+          cameraDistanceBeforeSplit = distance
+          if (distance < 5.6) {
+            camera.position.multiplyScalar(5.6 / distance)
+          }
+        }
+      } else {
+        earth.visible = true
+        landGroup.visible = true
+        overlay.visible = true
+        splitRoot.visible = false
+        if (splitBuiltFor) clearSplitHalves()
+        controls.minDistance = 1.6
+        controls.maxDistance = 5
+        if (splitCameraActive) {
+          const distance = camera.position.length() || 1
+          camera.position.multiplyScalar(cameraDistanceBeforeSplit / distance)
+        }
+        splitCameraActive = false
+      }
+      placeLabels()
       controls.update()
       const wave = 0.5 + 0.5 * Math.sin(performance.now() / 220)
       const pulseScale = reducedMotion.matches ? 1.8 : 1 + 1.5 * wave
-      overlay.traverse((child) => {
-        if (!child.userData.namedLinePulse) return
-        const material = (
-          child as THREE.Mesh & {
-            material: THREE.Material & { opacity: number; linewidth?: number }
+      const pulseNamedLines = (root: THREE.Object3D) => {
+        root.traverse((child) => {
+          if (!child.userData.namedLinePulse) return
+          const material = (
+            child as THREE.Mesh & {
+              material: THREE.Material & { opacity: number; linewidth?: number }
+            }
+          ).material
+          const baseWidth = Number(child.userData.baseWidth) || 3
+          if (material.linewidth != null) {
+            material.linewidth = baseWidth * pulseScale
           }
-        ).material
-        const baseWidth = Number(child.userData.baseWidth) || 3
-        if (material.linewidth != null) {
-          material.linewidth = baseWidth * pulseScale
-        }
-      })
+        })
+      }
+      pulseNamedLines(overlay)
+      pulseNamedLines(splitRoot)
       applyCursor()
       renderer.render(scene, camera)
       labelRenderer.render(scene, camera)
@@ -870,6 +1119,7 @@ export function GlobeCanvas({
       renderer.domElement.removeEventListener("pointerdown", handlePointerDown)
       renderer.domElement.removeEventListener("pointermove", handlePointerMove)
       renderer.domElement.removeEventListener("pointerup", handlePointerUp)
+      clearSplitHalves()
       clearGroup(landGroup)
       clearGroup(overlay)
       clearGroup(labelGroup)

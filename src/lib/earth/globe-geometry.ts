@@ -3,7 +3,11 @@ import { Line2 } from "three/addons/lines/Line2.js"
 import { LineGeometry } from "three/addons/lines/LineGeometry.js"
 import { LineMaterial } from "three/addons/lines/LineMaterial.js"
 
-import { EARTH_COAST, EARTH_ICE_COAST } from "./earth-style"
+import {
+  EARTH_COAST,
+  EARTH_ICE_COAST,
+  HEMISPHERE_CUT_FACE,
+} from "./earth-style"
 import {
   latLonToXyz,
   wrapLongitude,
@@ -718,4 +722,160 @@ export function disposeObject(object: THREE.Object3D) {
       }
     }
   })
+}
+
+export type HemisphereSplit = "north-south" | "east-west"
+
+export const HEMISPHERE_SPLIT_DISTANCE = 0.92
+export const HEMISPHERE_SPLIT_EPSILON = 0.001
+
+export function hemisphereHalves(
+  split: HemisphereSplit
+): [HemisphereId, HemisphereId] {
+  return split === "north-south" ? ["north", "south"] : ["east", "west"]
+}
+
+export function hemisphereClipPlane(
+  half: HemisphereId,
+  offset: { x: number; y: number; z: number } = { x: 0, y: 0, z: 0 }
+) {
+  if (half === "north") {
+    return new THREE.Plane(new THREE.Vector3(0, 1, 0), -offset.y)
+  }
+  if (half === "south") {
+    return new THREE.Plane(new THREE.Vector3(0, -1, 0), offset.y)
+  }
+  if (half === "east") {
+    return new THREE.Plane(new THREE.Vector3(0, 0, -1), offset.z)
+  }
+  return new THREE.Plane(new THREE.Vector3(0, 0, 1), -offset.z)
+}
+
+export function setHemisphereClipPlaneOffset(
+  plane: THREE.Plane,
+  half: HemisphereId,
+  offset: { x: number; y: number; z: number }
+) {
+  plane.copy(hemisphereClipPlane(half, offset))
+}
+
+export function hemisphereSplitOffset(
+  half: HemisphereId,
+  amount: number,
+  distance = HEMISPHERE_SPLIT_DISTANCE
+) {
+  const travel = amount * distance
+  if (half === "north") return { x: 0, y: travel, z: 0 }
+  if (half === "south") return { x: 0, y: -travel, z: 0 }
+  if (half === "east") return { x: 0, y: 0, z: -travel }
+  return { x: 0, y: 0, z: travel }
+}
+
+export function hemisphereForSplitPoint(
+  split: HemisphereSplit,
+  lat: number,
+  lon: number
+): HemisphereId {
+  if (split === "north-south") return lat >= 0 ? "north" : "south"
+  return wrapLongitude(lon) >= 0 ? "east" : "west"
+}
+
+export function localPointInHemisphere(
+  half: HemisphereId,
+  point: { x: number; y: number; z: number },
+  epsilon = 0.03
+) {
+  if (half === "north") return point.y >= -epsilon
+  if (half === "south") return point.y <= epsilon
+  if (half === "east") return point.z <= epsilon
+  return point.z >= -epsilon
+}
+
+function cloneMaterialWithClipping(
+  material: THREE.Material,
+  planes: THREE.Plane[]
+) {
+  const cloned = material.clone()
+  cloned.clippingPlanes = planes
+  cloned.clipShadows = true
+  cloned.needsUpdate = true
+  return cloned
+}
+
+export function cloneWithClipping(
+  source: THREE.Object3D,
+  planes: THREE.Plane[]
+) {
+  const cloned = source.clone(true)
+  cloned.traverse((child) => {
+    if (
+      !(child instanceof THREE.Mesh) &&
+      !(child instanceof THREE.Line) &&
+      !(child instanceof THREE.LineSegments)
+    ) {
+      return
+    }
+    if (Array.isArray(child.material)) {
+      child.material = child.material.map((material) =>
+        cloneMaterialWithClipping(material, planes)
+      )
+      return
+    }
+    child.material = cloneMaterialWithClipping(child.material, planes)
+  })
+  return cloned
+}
+
+export function disposeClonedMaterials(object: THREE.Object3D) {
+  object.traverse((child) => {
+    if (
+      !(child instanceof THREE.Mesh) &&
+      !(child instanceof THREE.Line) &&
+      !(child instanceof THREE.LineSegments)
+    ) {
+      return
+    }
+    const material = child.material
+    if (Array.isArray(material)) {
+      for (const entry of material) entry.dispose()
+    } else {
+      material.dispose()
+    }
+  })
+}
+
+export function hemisphereCutFace(
+  half: HemisphereId,
+  color = HEMISPHERE_CUT_FACE
+) {
+  const geometry = new THREE.CircleGeometry(EARTH_RADIUS, 64)
+  const material = new THREE.MeshBasicMaterial({
+    color,
+    side: THREE.DoubleSide,
+  })
+  const mesh = new THREE.Mesh(geometry, material)
+  if (half === "north") {
+    mesh.rotation.x = -Math.PI / 2
+    mesh.position.y = 0.004
+  }
+  if (half === "south") {
+    mesh.rotation.x = Math.PI / 2
+    mesh.position.y = -0.004
+  }
+  if (half === "east") {
+    mesh.rotation.y = Math.PI
+    mesh.position.z = -0.004
+  }
+  if (half === "west") mesh.position.z = 0.004
+  mesh.userData.hemisphereCutFace = half
+  return mesh
+}
+
+export function applyHemisphereSplitOffset(
+  object: THREE.Object3D,
+  half: HemisphereId,
+  amount: number
+) {
+  const offset = hemisphereSplitOffset(half, amount)
+  object.position.set(offset.x, offset.y, offset.z)
 }

@@ -2,8 +2,15 @@ import * as THREE from "three"
 import { describe, expect, it } from "vite-plus/test"
 
 import {
+  cloneWithClipping,
   countryFill,
   countryOutline,
+  hemisphereClipPlane,
+  hemisphereCutFace,
+  hemisphereForSplitPoint,
+  hemisphereHalves,
+  hemisphereSplitOffset,
+  localPointInHemisphere,
   landFill,
   landOutline,
   thickLineFromLatLon,
@@ -284,6 +291,133 @@ describe("globe outline geometry", () => {
     )
     expect(segments.length).toBeGreaterThan(0)
     expect(seam).toHaveLength(0)
+  })
+})
+
+describe("hemisphere split geometry", () => {
+  it("pairs north with south and east with west", () => {
+    expect(hemisphereHalves("north-south")).toEqual(["north", "south"])
+    expect(hemisphereHalves("east-west")).toEqual(["east", "west"])
+  })
+
+  it("keeps northern points and clips southern points on the north plane", () => {
+    const plane = hemisphereClipPlane("north")
+    const north = latLonToXyz(40, 10, 1)
+    const south = latLonToXyz(-40, 10, 1)
+    expect(
+      plane.distanceToPoint(new THREE.Vector3(north.x, north.y, north.z))
+    ).toBeGreaterThan(0)
+    expect(
+      plane.distanceToPoint(new THREE.Vector3(south.x, south.y, south.z))
+    ).toBeLessThan(0)
+  })
+
+  it("keeps eastern points and clips western points on the east plane", () => {
+    const plane = hemisphereClipPlane("east")
+    const east = latLonToXyz(10, 90, 1)
+    const west = latLonToXyz(10, -90, 1)
+    expect(
+      plane.distanceToPoint(new THREE.Vector3(east.x, east.y, east.z))
+    ).toBeGreaterThan(0)
+    expect(
+      plane.distanceToPoint(new THREE.Vector3(west.x, west.y, west.z))
+    ).toBeLessThan(0)
+  })
+
+  it("moves clip planes with the split halves", () => {
+    const north = hemisphereClipPlane("north", { x: 0, y: 0.9, z: 0 })
+    const northPoint = latLonToXyz(20, 0, 1)
+    const southOfMovedEquator = { x: 0, y: 0.4, z: 0 }
+    expect(
+      north.distanceToPoint(
+        new THREE.Vector3(northPoint.x, northPoint.y + 0.9, northPoint.z)
+      )
+    ).toBeGreaterThan(0)
+    expect(
+      north.distanceToPoint(
+        new THREE.Vector3(
+          southOfMovedEquator.x,
+          southOfMovedEquator.y,
+          southOfMovedEquator.z
+        )
+      )
+    ).toBeLessThan(0)
+  })
+
+  it("offsets split halves away from the cut", () => {
+    expect(hemisphereSplitOffset("north", 1, 1)).toEqual({ x: 0, y: 1, z: 0 })
+    expect(hemisphereSplitOffset("south", 1, 1)).toEqual({ x: 0, y: -1, z: 0 })
+    expect(hemisphereSplitOffset("east", 1, 1)).toEqual({ x: 0, y: 0, z: -1 })
+    expect(hemisphereSplitOffset("west", 1, 1)).toEqual({ x: 0, y: 0, z: 1 })
+    expect(hemisphereSplitOffset("north", 0, 1)).toEqual({ x: 0, y: 0, z: 0 })
+  })
+
+  it("keeps split hits on the matching side of the cut", () => {
+    expect(localPointInHemisphere("north", { x: 0, y: 0.2, z: 0 })).toBe(true)
+    expect(localPointInHemisphere("north", { x: 0, y: -0.2, z: 0 })).toBe(false)
+    expect(localPointInHemisphere("south", { x: 0, y: -0.2, z: 0 })).toBe(true)
+    expect(localPointInHemisphere("east", { x: 0, y: 0, z: -0.2 })).toBe(true)
+    expect(localPointInHemisphere("west", { x: 0, y: 0, z: -0.2 })).toBe(false)
+  })
+
+  it("maps a picked place onto the matching split half", () => {
+    expect(hemisphereForSplitPoint("north-south", 12, -40)).toBe("north")
+    expect(hemisphereForSplitPoint("north-south", -12, -40)).toBe("south")
+    expect(hemisphereForSplitPoint("east-west", 12, 40)).toBe("east")
+    expect(hemisphereForSplitPoint("east-west", 12, -40)).toBe("west")
+  })
+
+  it("clones materials so clipping does not affect the source mesh", () => {
+    const source = landFill(
+      {
+        outer: [
+          [0, 0],
+          [8, 0],
+          [8, 8],
+          [0, 8],
+          [0, 0],
+        ],
+        holes: [],
+      },
+      "#2fbf2a"
+    )
+    const cloned = cloneWithClipping(source, [hemisphereClipPlane("north")])
+    const sourceMesh = source.children[0] as THREE.Mesh
+    const clonedMesh = cloned.children[0] as THREE.Mesh
+    expect(clonedMesh.material).not.toBe(sourceMesh.material)
+    expect(
+      (clonedMesh.material as THREE.MeshBasicMaterial).clippingPlanes
+    ).toHaveLength(1)
+    expect(
+      (sourceMesh.material as THREE.MeshBasicMaterial).clippingPlanes
+    ).toBeNull()
+  })
+
+  it("orients cut faces toward each hemisphere", () => {
+    const north = hemisphereCutFace("north")
+    const south = hemisphereCutFace("south")
+    const east = hemisphereCutFace("east")
+    const west = hemisphereCutFace("west")
+    const northNormal = new THREE.Vector3(0, 0, 1).applyQuaternion(
+      north.quaternion
+    )
+    const southNormal = new THREE.Vector3(0, 0, 1).applyQuaternion(
+      south.quaternion
+    )
+    const eastNormal = new THREE.Vector3(0, 0, 1).applyQuaternion(
+      east.quaternion
+    )
+    const westNormal = new THREE.Vector3(0, 0, 1).applyQuaternion(
+      west.quaternion
+    )
+    expect(northNormal.y).toBeGreaterThan(0.9)
+    expect(southNormal.y).toBeLessThan(-0.9)
+    expect(eastNormal.z).toBeLessThan(-0.9)
+    expect(westNormal.z).toBeGreaterThan(0.9)
+    expect(north.position.y).toBeGreaterThan(0)
+    expect(south.position.y).toBeLessThan(0)
+    expect(east.position.z).toBeLessThan(0)
+    expect(west.position.z).toBeGreaterThan(0)
   })
 })
 
