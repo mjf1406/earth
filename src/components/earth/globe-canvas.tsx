@@ -109,6 +109,16 @@ export type GlobeCanvasCursor = "auto" | "pointer" | "grab"
 
 export type OceanView = "one" | "five"
 
+export type GlobeDegreeLabel = LatLon & {
+  id: string
+  text: string
+}
+
+export type GlobeAccentLines = {
+  latitudes?: number[]
+  longitudes?: number[]
+}
+
 export type GlobeCanvasProps = {
   mode?: GlobeCanvasMode
   countries?: CountryFeature[] | null
@@ -122,6 +132,8 @@ export type GlobeCanvasProps = {
   showGrid?: boolean
   showLatitudeLines?: boolean
   showLongitudeLines?: boolean
+  degreeLabels?: GlobeDegreeLabel[]
+  accentLines?: GlobeAccentLines | null
   showTimezones?: boolean
   highlightHemisphere?: HemisphereId | null
   tintHemispheres?: HemisphereSplit | null
@@ -369,6 +381,8 @@ export function GlobeCanvas({
   showGrid = false,
   showLatitudeLines = false,
   showLongitudeLines = false,
+  degreeLabels = [],
+  accentLines = null,
   showTimezones = false,
   highlightHemisphere = null,
   tintHemispheres = null,
@@ -431,6 +445,8 @@ export function GlobeCanvas({
     showGrid,
     showLatitudeLines,
     showLongitudeLines,
+    degreeLabels,
+    accentLines,
     showTimezones,
     highlightHemisphere,
     tintHemispheres,
@@ -479,6 +495,8 @@ export function GlobeCanvas({
     showGrid,
     showLatitudeLines,
     showLongitudeLines,
+    degreeLabels,
+    accentLines,
     showTimezones,
     highlightHemisphere,
     tintHemispheres,
@@ -762,6 +780,28 @@ export function GlobeCanvas({
           overlay.add(lineFromLatLon(meridianPoints(lon), 0xcbd5e1))
         }
       }
+      const accentResolution = {
+        width: mount.clientWidth || 1,
+        height: mount.clientHeight || 1,
+      }
+      for (const lat of current.accentLines?.latitudes ?? []) {
+        overlay.add(
+          thickLineFromLatLon(parallelPoints(lat), {
+            color: "#f8fafc",
+            linewidth: 5,
+            resolution: accentResolution,
+          })
+        )
+      }
+      for (const lon of current.accentLines?.longitudes ?? []) {
+        overlay.add(
+          thickLineFromLatLon(meridianPoints(lon), {
+            color: "#f8fafc",
+            linewidth: 5,
+            resolution: accentResolution,
+          })
+        )
+      }
       const resolution = {
         width: mount.clientWidth || 1,
         height: mount.clientHeight || 1,
@@ -1006,6 +1046,11 @@ export function GlobeCanvas({
         pin.center.set(0.5, 1)
         addAnchoredLabel(pin, current.userPin, 1.02)
         pinObjects.push(pin)
+      }
+      for (const degree of current.degreeLabels ?? []) {
+        const label = new CSS2DObject(makeLabel(degree.text, false))
+        addAnchoredLabel(label, degree, 1.05)
+        pinObjects.push(label)
       }
       if (current.tintHemispheres && current.showHemisphereLabels) {
         for (const half of hemisphereHalves(current.tintHemispheres)) {
@@ -1392,6 +1437,8 @@ export function GlobeCanvas({
         current.showGrid,
         current.showLatitudeLines,
         current.showLongitudeLines,
+        (current.accentLines?.latitudes ?? []).join(","),
+        (current.accentLines?.longitudes ?? []).join(","),
         current.showTimezones,
         current.selectedLine,
         current.highlightHemisphere,
@@ -1422,6 +1469,9 @@ export function GlobeCanvas({
           )
           .join("|"),
         current.userPin ? `${current.userPin.lat}:${current.userPin.lon}` : "",
+        (current.degreeLabels ?? [])
+          .map((label) => `${label.id}:${label.lat}:${label.lon}:${label.text}`)
+          .join("|"),
         current.tintHemispheres,
         current.showHemisphereLabels,
         (current.halfMarks ?? [])

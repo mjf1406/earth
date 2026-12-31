@@ -56,6 +56,7 @@ describe("mainNav", () => {
       "The Four Hemispheres",
       "The Seven Continents",
       "The Five Oceans",
+      "Latitude and Longitude",
     ])
     expect(
       groupByLabel("Lessons")?.items.find(

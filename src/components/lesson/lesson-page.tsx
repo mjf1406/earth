@@ -11,6 +11,7 @@ import { deepEqual } from "@tanstack/react-router"
 import { LessonWizardCard } from "@/components/lesson/lesson-wizard-card"
 import { burstConfetti } from "@/lib/confetti"
 import type { LessonFinishLinks } from "@/lib/earth/lessons/sequence"
+import { matchesTypedCoordinates } from "@/lib/earth/lessons/latitude-longitude-wizard"
 import { shuffleChoiceOptions } from "@/lib/earth/lessons/shuffle-choices"
 import {
   lessonStepFromSearch,
@@ -216,6 +217,20 @@ export function LessonPage({
             if (step.task.type !== "choice") return
             setLastChoice(choice)
             if (choice === step.task.answer) {
+              burstConfetti(origin)
+              progress.markDone()
+              return
+            }
+            progress.markWrong()
+          }}
+          onTypeCoordinates={(latText, lonText, origin) => {
+            if (step.task.type !== "type-coordinates") return
+            if (
+              matchesTypedCoordinates(latText, lonText, {
+                lat: step.task.lat,
+                lon: step.task.lon,
+              })
+            ) {
               burstConfetti(origin)
               progress.markDone()
               return

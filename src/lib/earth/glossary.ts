@@ -7,6 +7,10 @@ export const GLOSSARY = {
     "How far north or south a place is from the equator, measured in degrees.",
   longitude:
     "How far east or west a place is from the prime meridian, measured in degrees.",
+  degree:
+    "A unit for measuring angles and distance around Earth. The ° sign means degrees.",
+  coordinates:
+    "A pair of numbers that names a place. Latitude comes first, then longitude.",
   "tropic of cancer":
     "The imaginary line at about 23.5° north of the equator. It is the northern edge of the tropics.",
   "tropic of capricorn":

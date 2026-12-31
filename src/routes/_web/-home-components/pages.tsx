@@ -76,6 +76,12 @@ const lessonCards = {
     description: "Meet the five oceans and click each one on the globe.",
     preview: "oceans" as const,
   },
+  "/lessons/latitude-longitude": {
+    title: "Latitude and Longitude",
+    description:
+      "Read the globe grid and name a place with latitude and longitude.",
+    preview: "grid" as const,
+  },
 }
 
 const lessonList = LESSON_SEQUENCE.map((lesson) => ({

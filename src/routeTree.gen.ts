@@ -23,6 +23,7 @@ import { Route as AppLessonsContinentsIndexRouteImport } from './routes/_app/les
 import { Route as AppLessonsEquatorPrimeMeridianIndexRouteImport } from './routes/_app/lessons/equator-prime-meridian/index'
 import { Route as AppLessonsGridIndexRouteImport } from './routes/_app/lessons/grid/index'
 import { Route as AppLessonsHemispheresIndexRouteImport } from './routes/_app/lessons/hemispheres/index'
+import { Route as AppLessonsLatitudeLongitudeIndexRouteImport } from './routes/_app/lessons/latitude-longitude/index'
 import { Route as AppLessonsOceansIndexRouteImport } from './routes/_app/lessons/oceans/index'
 
 const AppRouteRoute = AppRouteRouteImport.update({
@@ -100,6 +101,12 @@ const AppLessonsHemispheresIndexRoute =
     path: '/lessons/hemispheres/',
     getParentRoute: () => AppRouteRoute,
   } as any)
+const AppLessonsLatitudeLongitudeIndexRoute =
+  AppLessonsLatitudeLongitudeIndexRouteImport.update({
+    id: '/lessons/latitude-longitude/',
+    path: '/lessons/latitude-longitude/',
+    getParentRoute: () => AppRouteRoute,
+  } as any)
 const AppLessonsOceansIndexRoute = AppLessonsOceansIndexRouteImport.update({
   id: '/lessons/oceans/',
   path: '/lessons/oceans/',
@@ -119,6 +126,7 @@ export interface FileRoutesByFullPath {
   '/lessons/equator-prime-meridian/': typeof AppLessonsEquatorPrimeMeridianIndexRoute
   '/lessons/grid/': typeof AppLessonsGridIndexRoute
   '/lessons/hemispheres/': typeof AppLessonsHemispheresIndexRoute
+  '/lessons/latitude-longitude/': typeof AppLessonsLatitudeLongitudeIndexRoute
   '/lessons/oceans/': typeof AppLessonsOceansIndexRoute
 }
 export interface FileRoutesByTo {
@@ -134,6 +142,7 @@ export interface FileRoutesByTo {
   '/lessons/equator-prime-meridian': typeof AppLessonsEquatorPrimeMeridianIndexRoute
   '/lessons/grid': typeof AppLessonsGridIndexRoute
   '/lessons/hemispheres': typeof AppLessonsHemispheresIndexRoute
+  '/lessons/latitude-longitude': typeof AppLessonsLatitudeLongitudeIndexRoute
   '/lessons/oceans': typeof AppLessonsOceansIndexRoute
 }
 export interface FileRoutesById {
@@ -152,6 +161,7 @@ export interface FileRoutesById {
   '/_app/lessons/equator-prime-meridian/': typeof AppLessonsEquatorPrimeMeridianIndexRoute
   '/_app/lessons/grid/': typeof AppLessonsGridIndexRoute
   '/_app/lessons/hemispheres/': typeof AppLessonsHemispheresIndexRoute
+  '/_app/lessons/latitude-longitude/': typeof AppLessonsLatitudeLongitudeIndexRoute
   '/_app/lessons/oceans/': typeof AppLessonsOceansIndexRoute
 }
 export interface FileRouteTypes {
@@ -169,6 +179,7 @@ export interface FileRouteTypes {
     | '/lessons/equator-prime-meridian/'
     | '/lessons/grid/'
     | '/lessons/hemispheres/'
+    | '/lessons/latitude-longitude/'
     | '/lessons/oceans/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -184,6 +195,7 @@ export interface FileRouteTypes {
     | '/lessons/equator-prime-meridian'
     | '/lessons/grid'
     | '/lessons/hemispheres'
+    | '/lessons/latitude-longitude'
     | '/lessons/oceans'
   id:
     | '__root__'
@@ -201,6 +213,7 @@ export interface FileRouteTypes {
     | '/_app/lessons/equator-prime-meridian/'
     | '/_app/lessons/grid/'
     | '/_app/lessons/hemispheres/'
+    | '/_app/lessons/latitude-longitude/'
     | '/_app/lessons/oceans/'
   fileRoutesById: FileRoutesById
 }
@@ -309,6 +322,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppLessonsHemispheresIndexRouteImport
       parentRoute: typeof AppRouteRoute
     }
+    '/_app/lessons/latitude-longitude/': {
+      id: '/_app/lessons/latitude-longitude/'
+      path: '/lessons/latitude-longitude'
+      fullPath: '/lessons/latitude-longitude/'
+      preLoaderRoute: typeof AppLessonsLatitudeLongitudeIndexRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
     '/_app/lessons/oceans/': {
       id: '/_app/lessons/oceans/'
       path: '/lessons/oceans'
@@ -330,6 +350,7 @@ interface AppRouteRouteChildren {
   AppLessonsEquatorPrimeMeridianIndexRoute: typeof AppLessonsEquatorPrimeMeridianIndexRoute
   AppLessonsGridIndexRoute: typeof AppLessonsGridIndexRoute
   AppLessonsHemispheresIndexRoute: typeof AppLessonsHemispheresIndexRoute
+  AppLessonsLatitudeLongitudeIndexRoute: typeof AppLessonsLatitudeLongitudeIndexRoute
   AppLessonsOceansIndexRoute: typeof AppLessonsOceansIndexRoute
 }
 
@@ -345,6 +366,7 @@ const AppRouteRouteChildren: AppRouteRouteChildren = {
     AppLessonsEquatorPrimeMeridianIndexRoute,
   AppLessonsGridIndexRoute: AppLessonsGridIndexRoute,
   AppLessonsHemispheresIndexRoute: AppLessonsHemispheresIndexRoute,
+  AppLessonsLatitudeLongitudeIndexRoute: AppLessonsLatitudeLongitudeIndexRoute,
   AppLessonsOceansIndexRoute: AppLessonsOceansIndexRoute,
 }
 

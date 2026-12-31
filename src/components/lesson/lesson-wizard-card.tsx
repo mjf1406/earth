@@ -4,6 +4,7 @@ import { Link } from "@tanstack/react-router"
 import { HalfMark } from "@/components/earth/half-mark"
 import { ReadingKeyword } from "@/components/reading/reading-keyword"
 import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
 import { GLOSSARY } from "@/lib/earth/glossary"
 import { HEMISPHERE_LABELS } from "@/lib/earth/geo-math"
 import { HALF_MARKS, HEMISPHERE_HALF } from "@/lib/earth/half-marks"
@@ -88,6 +89,7 @@ export function LessonWizardCard({
   onStep,
   onRevealAnswer,
   onChoice,
+  onTypeCoordinates,
 }: {
   step: LessonStep
   stepCount: number
@@ -99,10 +101,17 @@ export function LessonWizardCard({
   onStep: (step: number) => void
   onRevealAnswer?: () => void
   onChoice?: (choice: string, origin: { x: number; y: number }) => void
+  onTypeCoordinates?: (
+    latText: string,
+    lonText: string,
+    origin: { x: number; y: number }
+  ) => void
 }) {
   const [hintsShown, setHintsShown] = useState(0)
   const [answerRevealed, setAnswerRevealed] = useState(false)
   const [hintPulse, setHintPulse] = useState(false)
+  const [latText, setLatText] = useState("")
+  const [lonText, setLonText] = useState("")
   const hints = step.hints ?? []
   const asksForAnswer = step.task.type === "reveal"
   const nextLocked =
@@ -125,6 +134,8 @@ export function LessonWizardCard({
     setHintsShown(0)
     setAnswerRevealed(false)
     setHintPulse(false)
+    setLatText("")
+    setLonText("")
   }, [step.id])
 
   useEffect(() => {
@@ -183,6 +194,49 @@ export function LessonWizardCard({
               </Button>
             ))}
           </div>
+        ) : null}
+        {step.task.type === "type-coordinates" && !taskDone ? (
+          <form
+            key={step.id}
+            className="flex flex-col gap-2"
+            onSubmit={(event) => {
+              event.preventDefault()
+              const submitter = event.currentTarget.querySelector(
+                "button[type='submit']"
+              )
+              const rect = submitter?.getBoundingClientRect()
+              onTypeCoordinates?.(latText, lonText, {
+                x: rect ? rect.left + rect.width / 2 : 0,
+                y: rect ? rect.top + rect.height / 2 : 0,
+              })
+            }}
+          >
+            <div className="flex flex-wrap gap-2">
+              <label className="flex min-w-[8.5rem] flex-1 flex-col gap-1 text-sm text-white/80">
+                Latitude
+                <Input
+                  value={latText}
+                  onChange={(event) => setLatText(event.target.value)}
+                  autoComplete="off"
+                  spellCheck={false}
+                  className="border-white/20 bg-white/10 text-white placeholder:text-white/40"
+                />
+              </label>
+              <label className="flex min-w-[8.5rem] flex-1 flex-col gap-1 text-sm text-white/80">
+                Longitude
+                <Input
+                  value={lonText}
+                  onChange={(event) => setLonText(event.target.value)}
+                  autoComplete="off"
+                  spellCheck={false}
+                  className="border-white/20 bg-white/10 text-white placeholder:text-white/40"
+                />
+              </label>
+            </div>
+            <Button type="submit" size="sm" className="self-start">
+              Check
+            </Button>
+          </form>
         ) : null}
         {hintsShown > 0
           ? hints.slice(0, hintsShown).map((hint) => (

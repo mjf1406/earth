@@ -21,6 +21,20 @@ import {
   hemisphereClickTarget,
 } from "./hemispheres-wizard"
 import {
+  foundAccentLines,
+  gridPointClick,
+  latitudeLineClick,
+  LATITUDE_LONGITUDE_GLOBE,
+  LATITUDE_LONGITUDE_STEPS,
+  LATITUDE_LONGITUDE_WIZARD_STEP_COUNT,
+  longitudeLineClick,
+  matchesGridClick,
+  matchesTypedCoordinates,
+  snapToGrid,
+  TREASURE_TARGETS,
+  wrongClickPinLabel,
+} from "./latitude-longitude-wizard"
+import {
   nextOceanInOrder,
   oceanIdFromLabel,
   OCEAN_STEPS,
@@ -35,6 +49,7 @@ const ALL_LESSONS: LessonStep[][] = [
   HEMISPHERE_STEPS,
   CONTINENT_STEPS,
   OCEAN_STEPS,
+  LATITUDE_LONGITUDE_STEPS,
 ]
 
 function isQuizStep(step: LessonStep) {
@@ -43,6 +58,7 @@ function isQuizStep(step: LessonStep) {
     step.task.type === "click-all" ||
     step.task.type === "click-order" ||
     step.task.type === "choice" ||
+    step.task.type === "type-coordinates" ||
     step.task.type === "spin"
   )
 }
@@ -55,6 +71,9 @@ describe("lesson wizards", () => {
     expect(HEMISPHERE_STEPS).toHaveLength(HEMISPHERES_WIZARD_STEP_COUNT)
     expect(OCEAN_STEPS).toHaveLength(OCEANS_WIZARD_STEP_COUNT)
     expect(CONTINENT_STEPS).toHaveLength(CONTINENTS_WIZARD_STEP_COUNT)
+    expect(LATITUDE_LONGITUDE_STEPS).toHaveLength(
+      LATITUDE_LONGITUDE_WIZARD_STEP_COUNT
+    )
     expect(CONTINENT_STEPS.map((step) => step.id)).toEqual([
       1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21,
       22, 23, 24, 25, 26,
@@ -77,6 +96,14 @@ describe("lesson wizards", () => {
     ])
     expect(Object.keys(HEMISPHERES_GLOBE).map(Number)).toEqual([
       1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17,
+    ])
+    expect(LATITUDE_LONGITUDE_STEPS.map((step) => step.id)).toEqual([
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21,
+      22, 23, 24,
+    ])
+    expect(Object.keys(LATITUDE_LONGITUDE_GLOBE).map(Number)).toEqual([
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21,
+      22, 23, 24,
     ])
   })
 
@@ -381,6 +408,96 @@ describe("lesson wizards", () => {
     expect(oceanIdFromLabel("Atlantic Ocean")).toBe("atlantic")
     expect(oceanIdFromLabel("Southern Ocean")).toBe("southern")
     expect(WRONG_OCEAN_PIN.toLowerCase()).toContain("wrong ocean")
+  })
+
+  it("teaches latitude and longitude on a 10° grid", () => {
+    const lessonText = LATITUDE_LONGITUDE_STEPS.map(textOf).join(" ")
+    expect(lessonText.toLowerCase()).toContain("latitude")
+    expect(lessonText.toLowerCase()).toContain("longitude")
+    expect(lessonText).toContain("10°")
+    expect(LATITUDE_LONGITUDE_STEPS[3]?.task).toEqual({
+      type: "click",
+      target: "lat-30n",
+    })
+    expect(LATITUDE_LONGITUDE_STEPS[8]?.task).toEqual({
+      type: "click",
+      target: "lon-60e",
+    })
+    expect(LATITUDE_LONGITUDE_STEPS[20]?.task).toEqual({
+      type: "click-order",
+      targets: [...TREASURE_TARGETS],
+    })
+    expect(textOf(LATITUDE_LONGITUDE_STEPS[1]!)).toContain("flatitude")
+    expect(textOf(LATITUDE_LONGITUDE_STEPS[1]!)).toContain("ladder")
+    expect(textOf(LATITUDE_LONGITUDE_STEPS[6]!)).toContain("ladder")
+    expect(LATITUDE_LONGITUDE_STEPS[21]?.task).toEqual({
+      type: "type-coordinates",
+      lat: -30,
+      lon: 10,
+    })
+    expect(LATITUDE_LONGITUDE_STEPS[22]?.task).toEqual({
+      type: "type-coordinates",
+      lat: 40,
+      lon: -70,
+    })
+    expect(LATITUDE_LONGITUDE_STEPS[23]?.task).toEqual({
+      type: "type-coordinates",
+      lat: 10,
+      lon: 100,
+    })
+    for (const step of LATITUDE_LONGITUDE_STEPS) {
+      if (step.task.type !== "choice") continue
+      expect(step.task.options[0]).not.toBe(step.task.answer)
+    }
+  })
+
+  it("accepts typed latitude and longitude with a number and a letter", () => {
+    const target = { lat: -30, lon: 10 }
+    expect(matchesTypedCoordinates("30 S", "10 E", target)).toBe(true)
+    expect(matchesTypedCoordinates("30s", "10e", target)).toBe(true)
+    expect(matchesTypedCoordinates("30° S", "10° E", target)).toBe(true)
+    expect(matchesTypedCoordinates("30", "10 E", target)).toBe(false)
+    expect(matchesTypedCoordinates("30 S", "10", target)).toBe(false)
+    expect(matchesTypedCoordinates("30 N", "10 E", target)).toBe(false)
+    expect(matchesTypedCoordinates("20 S", "10 E", target)).toBe(false)
+    expect(matchesTypedCoordinates("10 E", "30 S", target)).toBe(false)
+    expect(matchesTypedCoordinates("40 N", "70 W", { lat: 40, lon: -70 })).toBe(
+      true
+    )
+  })
+
+  it("matches latitude and longitude clicks within the lesson tolerances", () => {
+    expect(latitudeLineClick(30, 30)).toBe(true)
+    expect(latitudeLineClick(25, 30)).toBe(true)
+    expect(latitudeLineClick(24.9, 30)).toBe(false)
+    expect(latitudeLineClick(-20, -20)).toBe(true)
+    expect(longitudeLineClick(60, 60)).toBe(true)
+    expect(longitudeLineClick(55, 60)).toBe(true)
+    expect(longitudeLineClick(54.9, 60)).toBe(false)
+    expect(longitudeLineClick(-100, -100)).toBe(true)
+    expect(longitudeLineClick(175, 180)).toBe(true)
+    expect(longitudeLineClick(-175, 180)).toBe(true)
+    expect(longitudeLineClick(170, 180)).toBe(false)
+    expect(matchesGridClick("lat-30n", { lat: 32, lon: 8 })).toBe(true)
+    expect(matchesGridClick("lat-30n", { lat: 20, lon: 8 })).toBe(false)
+    expect(matchesGridClick("lon-100w", { lat: 12, lon: -97 })).toBe(true)
+    expect(matchesGridClick("origin", { lat: 4, lon: -3 })).toBe(true)
+    expect(matchesGridClick("origin", { lat: 6, lon: 0 })).toBe(false)
+    expect(gridPointClick({ lat: 48, lon: 12 }, { lat: 50, lon: 10 })).toBe(
+      true
+    )
+    expect(gridPointClick({ lat: 44, lon: 10 }, { lat: 50, lon: 10 })).toBe(
+      false
+    )
+    expect(snapToGrid({ lat: 27, lon: 176 })).toEqual({ lat: 30, lon: 180 })
+    expect(snapToGrid({ lat: -14, lon: -176 })).toEqual({
+      lat: -10,
+      lon: -180,
+    })
+    expect(wrongClickPinLabel({ lat: -27, lon: 62 })).toBe("You: 30° S, 60° E")
+    expect(
+      foundAccentLines(["lat-30n"], { latitudes: [], longitudes: [] })
+    ).toEqual({ latitudes: [30], longitudes: [] })
   })
 
   it("hides taught oceans on quiz steps and never lists a choice answer first", () => {

@@ -3,6 +3,7 @@ export type LessonPath =
   | "/lessons/hemispheres"
   | "/lessons/continents"
   | "/lessons/oceans"
+  | "/lessons/latitude-longitude"
 
 export type ConceptPath =
   | "/concepts/imaginary-lines"
@@ -10,7 +11,12 @@ export type ConceptPath =
   | "/concepts/oceans"
   | "/concepts/continents"
 
-export type LessonTopic = "lines" | "hemispheres" | "continents" | "oceans"
+export type LessonTopic =
+  | "lines"
+  | "hemispheres"
+  | "continents"
+  | "oceans"
+  | "latitude and longitude"
 
 export type LessonCatalogEntry = {
   to: LessonPath
@@ -43,6 +49,12 @@ export const LESSON_SEQUENCE: LessonCatalogEntry[] = [
     label: "The Five Oceans",
     sandboxTo: "/concepts/oceans",
     topic: "oceans",
+  },
+  {
+    to: "/lessons/latitude-longitude",
+    label: "Latitude and Longitude",
+    sandboxTo: "/concepts/imaginary-lines",
+    topic: "latitude and longitude",
   },
 ]
 

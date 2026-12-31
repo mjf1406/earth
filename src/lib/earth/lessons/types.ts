@@ -21,6 +21,7 @@ export type LessonTask =
   | { type: "click-all"; targets: string[] }
   | { type: "click-order"; targets: string[] }
   | { type: "choice"; answer: string; options: string[] }
+  | { type: "type-coordinates"; lat: number; lon: number }
 
 export type LessonStep = {
   id: number
