@@ -4,7 +4,13 @@ import {
   type LatLon,
   type OceanId,
 } from "./geo-math"
-import { numberToWords } from "./number-words"
+import {
+  celsiusToFahrenheit,
+  km2ToSqMi,
+  metersToFeet,
+  type UnitSystem,
+} from "../units"
+import { integerToWords, numberToWords } from "./number-words"
 
 export type OceanFacts = {
   id: OceanId
@@ -211,23 +217,53 @@ export function oceanFromLatLon(lat: number, lon: number): OceanId {
   return "atlantic"
 }
 
-export function formatOceanArea(areaMillionKm2: number): string {
+export function formatOceanArea(
+  areaMillionKm2: number,
+  units: UnitSystem
+): string {
+  if (units === "imperial") {
+    return `${km2ToSqMi(areaMillionKm2).toFixed(1)} million sq mi`
+  }
   return `${areaMillionKm2.toFixed(1)} million km²`
 }
 
-export function formatOceanDepth(depthM: number): string {
+export function formatOceanDepth(depthM: number, units: UnitSystem): string {
+  if (units === "imperial") {
+    const feet = Math.round(metersToFeet(depthM) / 100) * 100
+    return `about ${feet.toLocaleString("en-US")} ft`
+  }
   return `about ${depthM.toLocaleString("en-US")} m`
 }
 
-export function formatOceanTemp(tempC: number): string {
+export function formatOceanTemp(tempC: number, units: UnitSystem): string {
+  if (units === "imperial") {
+    return `about ${Math.round(celsiusToFahrenheit(tempC))}°F`
+  }
   return `about ${tempC}°C`
 }
 
-export function readOceanArea(areaMillionKm2: number): string {
+export function readOceanArea(
+  areaMillionKm2: number,
+  units: UnitSystem
+): string {
+  if (units === "imperial") {
+    return `${numberToWords(Number(km2ToSqMi(areaMillionKm2).toFixed(1)), true)} million square miles`
+  }
   return `${numberToWords(Number(areaMillionKm2.toFixed(1)), true)} million kilometers squared`
 }
 
-export function readOceanTemp(tempC: number): string {
+export function readOceanDepth(depthM: number, units: UnitSystem): string {
+  if (units === "imperial") {
+    const feet = Math.round(metersToFeet(depthM) / 100) * 100
+    return `about ${integerToWords(feet)} feet`
+  }
+  return `about ${integerToWords(Math.round(depthM))} meters`
+}
+
+export function readOceanTemp(tempC: number, units: UnitSystem): string {
+  if (units === "imperial") {
+    return `about ${numberToWords(Math.round(celsiusToFahrenheit(tempC)))} degrees Fahrenheit`
+  }
   return `about ${numberToWords(tempC)} degrees Celsius`
 }
 

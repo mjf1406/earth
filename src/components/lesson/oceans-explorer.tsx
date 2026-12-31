@@ -8,6 +8,8 @@ import {
 } from "@/components/lesson/concept-explorer-layout"
 import { SegmentedToggle } from "@/components/lesson/segmented-toggle"
 import { ReadingKeyword } from "@/components/reading/reading-keyword"
+import { MeasurementReading } from "@/components/units/measurement-reading"
+import { useUnits } from "@/components/units/units-provider"
 import { Button } from "@/components/ui/button"
 import { useCountries } from "@/hooks/use-countries"
 import { regionAt } from "@/lib/earth/countries"
@@ -26,30 +28,16 @@ import {
   oceanPressureAtm,
   oceanPressureElephantsOnPlate,
   readOceanArea,
+  readOceanDepth,
   readOceanTemp,
 } from "@/lib/earth/oceans"
+import type { UnitSystem } from "@/lib/units"
 
 const BODY_TEXT =
   "text-base leading-relaxed text-sidebar-foreground/85 lg:text-lg"
 
 const FACT_POPOVER_CLASS =
   "border border-sidebar-border bg-sidebar/95 text-sidebar-foreground backdrop-blur-sm"
-
-function FactReading({ reading, detail }: { reading: string; detail: string }) {
-  return (
-    <ReadingKeyword
-      variant="inline"
-      popoverContent={<p className="max-w-xs text-sm leading-snug">{detail}</p>}
-      popoverContentProps={{
-        side: "bottom",
-        align: "start",
-        className: FACT_POPOVER_CLASS,
-      }}
-    >
-      {reading}
-    </ReadingKeyword>
-  )
-}
 
 const OCEANS_SIDEBAR_STORAGE_KEY = "earthy.sidebar.left.oceans"
 
@@ -58,10 +46,12 @@ const LARGEST_OCEAN_AREA = OCEAN_FACTS.pacific.areaMillionKm2
 function OceanSizeRow({
   ocean,
   selected,
+  units,
   onSelect,
 }: {
   ocean: OceanId
   selected: boolean
+  units: UnitSystem
   onSelect: (ocean: OceanId) => void
 }) {
   const facts = OCEAN_FACTS[ocean]
@@ -87,8 +77,8 @@ function OceanSizeRow({
           />
           {OCEAN_LABELS[ocean]}
         </span>
-        <span className="text-sidebar-foreground/80">
-          {formatOceanArea(facts.areaMillionKm2)}
+        <span className="shrink-0 whitespace-nowrap text-sidebar-foreground/80">
+          {formatOceanArea(facts.areaMillionKm2, units)}
         </span>
       </span>
       <span className="h-2 overflow-hidden rounded-full bg-sidebar-border/70">
@@ -103,6 +93,7 @@ function OceanSizeRow({
 
 export function OceansExplorer() {
   const { countries, error } = useCountries()
+  const { units } = useUnits()
   const [lakes, setLakes] = useState<LandPolygon[]>([])
   const [oceanView, setOceanView] = useState<OceanView>("five")
   const [selected, setSelected] = useState<OceanId | null>(null)
@@ -234,6 +225,7 @@ export function OceansExplorer() {
                 key={ocean}
                 ocean={ocean}
                 selected={oceanView === "five" && selected === ocean}
+                units={units}
                 onSelect={selectOcean}
               />
             ))}
@@ -248,24 +240,27 @@ export function OceansExplorer() {
               </p>
               <p className={BODY_TEXT}>
                 Area:{" "}
-                <FactReading
-                  reading={formatOceanArea(facts.areaMillionKm2)}
-                  detail={readOceanArea(facts.areaMillionKm2)}
+                <MeasurementReading
+                  reading={formatOceanArea(facts.areaMillionKm2, units)}
+                  detail={readOceanArea(facts.areaMillionKm2, units)}
                 />
                 . Deepest place: {facts.deepestName},{" "}
-                {formatOceanDepth(facts.deepestDepthM)}, in a{" "}
-                <ConceptKeyword word="trench" />.
+                <MeasurementReading
+                  reading={formatOceanDepth(facts.deepestDepthM, units)}
+                  detail={readOceanDepth(facts.deepestDepthM, units)}
+                />
+                , in a <ConceptKeyword word="trench" />.
               </p>
               <p className={BODY_TEXT}>
                 Coldest water:{" "}
-                <FactReading
-                  reading={formatOceanTemp(facts.coldestTempC)}
-                  detail={readOceanTemp(facts.coldestTempC)}
+                <MeasurementReading
+                  reading={formatOceanTemp(facts.coldestTempC, units)}
+                  detail={readOceanTemp(facts.coldestTempC, units)}
                 />
                 . Warmest water:{" "}
-                <FactReading
-                  reading={formatOceanTemp(facts.warmestTempC)}
-                  detail={readOceanTemp(facts.warmestTempC)}
+                <MeasurementReading
+                  reading={formatOceanTemp(facts.warmestTempC, units)}
+                  detail={readOceanTemp(facts.warmestTempC, units)}
                 />
                 .
               </p>

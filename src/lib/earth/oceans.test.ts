@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vite-plus/test"
 
 import {
+  formatOceanArea,
+  formatOceanDepth,
   formatOceanPressure,
   formatOceanTemp,
   OCEAN_FACTS,
@@ -9,6 +11,7 @@ import {
   oceanPressureAtm,
   oceanPressureElephantsOnPlate,
   readOceanArea,
+  readOceanDepth,
   readOceanTemp,
 } from "./oceans"
 
@@ -66,19 +69,43 @@ describe("classroom oceans", () => {
   })
 
   it("formats classroom ocean temperatures in Celsius", () => {
-    expect(formatOceanTemp(-2)).toBe("about -2°C")
-    expect(formatOceanTemp(32)).toBe("about 32°C")
+    expect(formatOceanTemp(-2, "metric")).toBe("about -2°C")
+    expect(formatOceanTemp(32, "metric")).toBe("about 32°C")
   })
 
   it("reads area and temperature numbers aloud", () => {
-    expect(readOceanArea(168.7)).toBe(
+    expect(formatOceanArea(168.7, "metric")).toBe("168.7 million km²")
+    expect(readOceanArea(168.7, "metric")).toBe(
       "one hundred sixty-eight point seven million kilometers squared"
     )
-    expect(readOceanArea(22)).toBe(
+    expect(readOceanArea(22, "metric")).toBe(
       "twenty-two point zero million kilometers squared"
     )
-    expect(readOceanTemp(-2)).toBe("about minus two degrees Celsius")
-    expect(readOceanTemp(32)).toBe("about thirty-two degrees Celsius")
+    expect(formatOceanDepth(10900, "metric")).toBe("about 10,900 m")
+    expect(readOceanDepth(10900, "metric")).toBe(
+      "about ten thousand nine hundred meters"
+    )
+    expect(readOceanTemp(-2, "metric")).toBe("about minus two degrees Celsius")
+    expect(readOceanTemp(32, "metric")).toBe("about thirty-two degrees Celsius")
+  })
+
+  it("formats classroom ocean facts in imperial units", () => {
+    expect(formatOceanArea(168.7, "imperial")).toBe("65.1 million sq mi")
+    expect(readOceanArea(168.7, "imperial")).toBe(
+      "sixty-five point one million square miles"
+    )
+    expect(formatOceanDepth(10900, "imperial")).toBe("about 35,800 ft")
+    expect(readOceanDepth(10900, "imperial")).toBe(
+      "about thirty-five thousand eight hundred feet"
+    )
+    expect(formatOceanTemp(-2, "imperial")).toBe("about 28°F")
+    expect(formatOceanTemp(32, "imperial")).toBe("about 90°F")
+    expect(readOceanTemp(-2, "imperial")).toBe(
+      "about twenty-eight degrees Fahrenheit"
+    )
+    expect(readOceanTemp(32, "imperial")).toBe(
+      "about ninety degrees Fahrenheit"
+    )
   })
 
   it("gives deeper water higher pressure", () => {

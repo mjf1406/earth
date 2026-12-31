@@ -7,6 +7,8 @@ import {
   ConceptKeyword,
 } from "@/components/lesson/concept-explorer-layout"
 import { ReadingKeyword } from "@/components/reading/reading-keyword"
+import { MeasurementReading } from "@/components/units/measurement-reading"
+import { useUnits } from "@/components/units/units-provider"
 import { Button } from "@/components/ui/button"
 import { useCountries } from "@/hooks/use-countries"
 import {
@@ -32,6 +34,7 @@ import { regionAt } from "@/lib/earth/countries"
 import { DISPLAYED_CONTINENT_FILL } from "@/lib/earth/earth-style"
 import type { LatLon } from "@/lib/earth/geo-math"
 import { LESSON_DEFAULT_LINK_SEARCH } from "@/lib/earth/lessons/url-search"
+import type { UnitSystem } from "@/lib/units"
 
 const BODY_TEXT =
   "text-base leading-relaxed text-sidebar-foreground/85 lg:text-lg"
@@ -61,11 +64,13 @@ function ContinentSizeRow({
   continent,
   model,
   selected,
+  units,
   onSelect,
 }: {
   continent: DisplayedContinentId
   model: ContinentModelId
   selected: boolean
+  units: UnitSystem
   onSelect: (continent: DisplayedContinentId) => void
 }) {
   const facts = continentFacts(model, continent)
@@ -93,8 +98,8 @@ function ContinentSizeRow({
           />
           {DISPLAYED_CONTINENT_LABELS[continent]}
         </span>
-        <span className="text-sidebar-foreground/80">
-          {formatContinentArea(facts.areaMillionKm2)}
+        <span className="shrink-0 whitespace-nowrap text-sidebar-foreground/80">
+          {formatContinentArea(facts.areaMillionKm2, units)}
         </span>
       </span>
       <span className="h-2 overflow-hidden rounded-full bg-sidebar-border/70">
@@ -109,6 +114,7 @@ function ContinentSizeRow({
 
 export function ContinentsExplorer() {
   const { countries, error } = useCountries()
+  const { units } = useUnits()
   const [model, setModel] = useState<ContinentModelId>(DEFAULT_CONTINENT_MODEL)
   const [selected, setSelected] = useState<DisplayedContinentId | null>(null)
   const [antarcticaNote, setAntarcticaNote] = useState(false)
@@ -254,6 +260,7 @@ export function ContinentsExplorer() {
                 continent={continent}
                 model={model}
                 selected={selected === continent}
+                units={units}
                 onSelect={selectContinent}
               />
             ))}
@@ -268,19 +275,28 @@ export function ContinentsExplorer() {
               </p>
               <p className={BODY_TEXT}>
                 Area:{" "}
-                <FactReading
-                  reading={formatContinentArea(facts.areaMillionKm2)}
-                  detail={readContinentArea(facts.areaMillionKm2)}
+                <MeasurementReading
+                  reading={formatContinentArea(facts.areaMillionKm2, units)}
+                  detail={readContinentArea(facts.areaMillionKm2, units)}
                 />
                 . Highest point: {facts.highestName},{" "}
-                <FactReading
-                  reading={formatContinentElevation(facts.highestElevationM)}
-                  detail={readContinentElevation(facts.highestElevationM)}
+                <MeasurementReading
+                  reading={formatContinentElevation(
+                    facts.highestElevationM,
+                    units
+                  )}
+                  detail={readContinentElevation(
+                    facts.highestElevationM,
+                    units
+                  )}
                 />
                 . Lowest point: {facts.lowestName},{" "}
-                <FactReading
-                  reading={formatContinentElevation(facts.lowestElevationM)}
-                  detail={readContinentElevation(facts.lowestElevationM)}
+                <MeasurementReading
+                  reading={formatContinentElevation(
+                    facts.lowestElevationM,
+                    units
+                  )}
+                  detail={readContinentElevation(facts.lowestElevationM, units)}
                 />
                 .
               </p>
@@ -308,14 +324,26 @@ export function ContinentsExplorer() {
                     )}
                   />
                   . Largest country: {facts.largestCountry.name},{" "}
-                  <FactReading
-                    reading={formatCountryArea(facts.largestCountry.areaKm2)}
-                    detail={readCountryArea(facts.largestCountry.areaKm2)}
+                  <MeasurementReading
+                    reading={formatCountryArea(
+                      facts.largestCountry.areaKm2,
+                      units
+                    )}
+                    detail={readCountryArea(
+                      facts.largestCountry.areaKm2,
+                      units
+                    )}
                   />
                   . Smallest country: {facts.smallestCountry.name},{" "}
-                  <FactReading
-                    reading={formatCountryArea(facts.smallestCountry.areaKm2)}
-                    detail={readCountryArea(facts.smallestCountry.areaKm2)}
+                  <MeasurementReading
+                    reading={formatCountryArea(
+                      facts.smallestCountry.areaKm2,
+                      units
+                    )}
+                    detail={readCountryArea(
+                      facts.smallestCountry.areaKm2,
+                      units
+                    )}
                   />
                   .
                 </p>

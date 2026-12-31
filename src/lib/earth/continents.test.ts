@@ -178,16 +178,18 @@ describe("classroom continent models", () => {
   })
 
   it("reads continent fact numbers aloud", () => {
-    expect(formatContinentArea(44.6)).toBe("44.6 million km²")
-    expect(readContinentArea(44.6)).toBe(
+    expect(formatContinentArea(44.6, "metric")).toBe("44.6 million km²")
+    expect(readContinentArea(44.6, "metric")).toBe(
       "forty-four point six million kilometers squared"
     )
-    expect(formatContinentElevation(8849)).toBe("8,849 m")
-    expect(readContinentElevation(8849)).toBe(
+    expect(formatContinentElevation(8849, "metric")).toBe("8,849 m")
+    expect(readContinentElevation(8849, "metric")).toBe(
       "eight thousand eight hundred forty-nine meters"
     )
-    expect(formatContinentElevation(-430)).toBe("430 m below sea level")
-    expect(readContinentElevation(-430)).toBe(
+    expect(formatContinentElevation(-430, "metric")).toBe(
+      "430 m below sea level"
+    )
+    expect(readContinentElevation(-430, "metric")).toBe(
       "four hundred thirty meters below sea level"
     )
     expect(formatContinentPopulation(1_430_000_000)).toBe("about 1.4 billion")
@@ -200,17 +202,46 @@ describe("classroom continent models", () => {
     )
     expect(formatContinentPopulation(100_000)).toBe("about 100,000")
     expect(readContinentPopulation(100_000)).toBe("about one hundred thousand")
-    expect(formatCountryArea(17_098_242)).toBe("17.1 million km²")
-    expect(readCountryArea(17_098_242)).toBe(
+    expect(formatCountryArea(17_098_242, "metric")).toBe("17.1 million km²")
+    expect(readCountryArea(17_098_242, "metric")).toBe(
       "seventeen point one million kilometers squared"
     )
-    expect(formatCountryArea(163_820)).toBe("163,820 km²")
-    expect(readCountryArea(163_820)).toBe(
+    expect(formatCountryArea(163_820, "metric")).toBe("163,820 km²")
+    expect(readCountryArea(163_820, "metric")).toBe(
       "one hundred sixty-three thousand eight hundred twenty kilometers squared"
     )
-    expect(formatCountryArea(0.49)).toBe("0.49 km²")
-    expect(readCountryArea(0.49)).toBe(
+    expect(formatCountryArea(0.49, "metric")).toBe("0.49 km²")
+    expect(readCountryArea(0.49, "metric")).toBe(
       "zero point four nine kilometers squared"
+    )
+  })
+
+  it("reads continent fact numbers aloud in imperial units", () => {
+    expect(formatContinentArea(44.6, "imperial")).toBe("17.2 million sq mi")
+    expect(readContinentArea(44.6, "imperial")).toBe(
+      "seventeen point two million square miles"
+    )
+    expect(formatContinentElevation(8849, "imperial")).toBe("29,032 ft")
+    expect(readContinentElevation(8849, "imperial")).toBe(
+      "twenty-nine thousand thirty-two feet"
+    )
+    expect(formatContinentElevation(-430, "imperial")).toBe(
+      "1,411 ft below sea level"
+    )
+    expect(readContinentElevation(-430, "imperial")).toBe(
+      "one thousand four hundred eleven feet below sea level"
+    )
+    expect(formatCountryArea(17_098_242, "imperial")).toBe("6.6 million sq mi")
+    expect(readCountryArea(17_098_242, "imperial")).toBe(
+      "six point six million square miles"
+    )
+    expect(formatCountryArea(163_820, "imperial")).toBe("63,251 sq mi")
+    expect(readCountryArea(163_820, "imperial")).toBe(
+      "sixty-three thousand two hundred fifty-one square miles"
+    )
+    expect(formatCountryArea(0.49, "imperial")).toBe("0.19 sq mi")
+    expect(readCountryArea(0.49, "imperial")).toBe(
+      "zero point one nine square miles"
     )
   })
 })

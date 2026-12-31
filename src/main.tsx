@@ -5,6 +5,7 @@ import "./index.css"
 
 import { routeTree } from "./routeTree.gen"
 import { ThemeProvider } from "./components/theme/theme-provider"
+import { UnitsProvider } from "./components/units/units-provider"
 import LoadingScreen from "./components/navigation/loading-screen"
 
 const router = createRouter({
@@ -26,7 +27,9 @@ if (!rootElement.innerHTML) {
   root.render(
     <StrictMode>
       <ThemeProvider>
-        <RouterProvider router={router} />
+        <UnitsProvider>
+          <RouterProvider router={router} />
+        </UnitsProvider>
       </ThemeProvider>
     </StrictMode>
   )

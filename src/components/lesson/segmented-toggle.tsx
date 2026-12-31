@@ -3,12 +3,16 @@ export function SegmentedToggle<T extends string>({
   onChange,
   label,
   options,
+  size = "default",
 }: {
   value: T
   onChange: (value: T) => void
   label: string
-  options: Array<{ value: T; label: string }>
+  options: Array<{ value: T; label: string; ariaLabel?: string }>
+  size?: "default" | "sm"
 }) {
+  const compact = size === "sm"
+
   return (
     <div
       role="group"
@@ -21,11 +25,14 @@ export function SegmentedToggle<T extends string>({
           <button
             key={option.value}
             type="button"
-            className={`rounded-full px-3 py-1 text-sm font-medium transition-colors ${
+            className={`rounded-full font-medium transition-colors ${
+              compact ? "px-2 py-0.5 text-xs" : "px-3 py-1 text-sm"
+            } ${
               selected
                 ? "bg-primary text-primary-foreground"
                 : "text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-foreground"
             }`}
+            aria-label={option.ariaLabel}
             aria-pressed={selected}
             onClick={() => onChange(option.value)}
           >

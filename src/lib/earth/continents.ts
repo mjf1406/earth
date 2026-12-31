@@ -4,6 +4,7 @@ import {
   type ContinentId,
   type LatLon,
 } from "./geo-math"
+import { km2ToSqMi, metersToFeet, type UnitSystem } from "../units"
 import { decimalToWords, integerToWords, numberToWords } from "./number-words"
 
 export type ContinentModelId =
@@ -483,11 +484,62 @@ export function continentSizeOrder(
   })
 }
 
-export function formatContinentArea(areaMillionKm2: number): string {
+function formatMillionArea(areaMillionKm2: number, units: UnitSystem): string {
+  if (units === "imperial") {
+    return `${km2ToSqMi(areaMillionKm2).toFixed(1)} million sq mi`
+  }
   return `${areaMillionKm2.toFixed(1)} million km²`
 }
 
-export function formatContinentElevation(elevationM: number): string {
+function readMillionArea(areaMillionKm2: number, units: UnitSystem): string {
+  if (units === "imperial") {
+    return `${numberToWords(Number(km2ToSqMi(areaMillionKm2).toFixed(1)), true)} million square miles`
+  }
+  return `${numberToWords(Number(areaMillionKm2.toFixed(1)), true)} million kilometers squared`
+}
+
+function formatCountryAreaImperial(areaKm2: number): string {
+  const areaSqMi = km2ToSqMi(areaKm2)
+  if (areaSqMi >= 1_000_000) {
+    return `${(areaSqMi / 1_000_000).toFixed(1)} million sq mi`
+  }
+  if (areaSqMi >= 10) {
+    return `${Math.round(areaSqMi).toLocaleString("en-US")} sq mi`
+  }
+  return `${areaSqMi.toLocaleString("en-US", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })} sq mi`
+}
+
+function readCountryAreaImperial(areaKm2: number): string {
+  const areaSqMi = km2ToSqMi(areaKm2)
+  if (areaSqMi >= 1_000_000) {
+    return `${numberToWords(Number((areaSqMi / 1_000_000).toFixed(1)), true)} million square miles`
+  }
+  if (areaSqMi >= 10) {
+    return `${integerToWords(Math.round(areaSqMi))} square miles`
+  }
+  return `${decimalToWords(Number(areaSqMi.toFixed(2)), 2)} square miles`
+}
+
+export function formatContinentArea(
+  areaMillionKm2: number,
+  units: UnitSystem
+): string {
+  return formatMillionArea(areaMillionKm2, units)
+}
+
+export function formatContinentElevation(
+  elevationM: number,
+  units: UnitSystem
+): string {
+  if (units === "imperial") {
+    const feet = Math.round(metersToFeet(elevationM))
+    const abs = Math.abs(feet).toLocaleString("en-US")
+    if (elevationM < 0) return `${abs} ft below sea level`
+    return `${abs} ft`
+  }
   const abs = Math.abs(elevationM).toLocaleString("en-US")
   if (elevationM < 0) return `${abs} m below sea level`
   return `${abs} m`
@@ -503,7 +555,8 @@ export function formatContinentPopulation(population: number): string {
   return `about ${population.toLocaleString("en-US")}`
 }
 
-export function formatCountryArea(areaKm2: number): string {
+export function formatCountryArea(areaKm2: number, units: UnitSystem): string {
+  if (units === "imperial") return formatCountryAreaImperial(areaKm2)
   if (areaKm2 >= 1_000_000) {
     return `${(areaKm2 / 1_000_000).toFixed(1)} million km²`
   }
@@ -513,11 +566,23 @@ export function formatCountryArea(areaKm2: number): string {
   return `${areaKm2.toLocaleString("en-US")} km²`
 }
 
-export function readContinentArea(areaMillionKm2: number): string {
-  return `${numberToWords(Number(areaMillionKm2.toFixed(1)), true)} million kilometers squared`
+export function readContinentArea(
+  areaMillionKm2: number,
+  units: UnitSystem
+): string {
+  return readMillionArea(areaMillionKm2, units)
 }
 
-export function readContinentElevation(elevationM: number): string {
+export function readContinentElevation(
+  elevationM: number,
+  units: UnitSystem
+): string {
+  if (units === "imperial") {
+    const abs = Math.abs(Math.round(metersToFeet(elevationM)))
+    const feet = `${integerToWords(abs)} ${abs === 1 ? "foot" : "feet"}`
+    if (elevationM < 0) return `${feet} below sea level`
+    return feet
+  }
   const abs = Math.abs(Math.round(elevationM))
   const meters = `${integerToWords(abs)} ${abs === 1 ? "meter" : "meters"}`
   if (elevationM < 0) return `${meters} below sea level`
@@ -536,7 +601,8 @@ export function readContinentPopulation(population: number): string {
   return `about ${integerToWords(population)}`
 }
 
-export function readCountryArea(areaKm2: number): string {
+export function readCountryArea(areaKm2: number, units: UnitSystem): string {
+  if (units === "imperial") return readCountryAreaImperial(areaKm2)
   if (areaKm2 >= 1_000_000) {
     return `${numberToWords(Number((areaKm2 / 1_000_000).toFixed(1)), true)} million kilometers squared`
   }

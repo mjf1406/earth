@@ -6,6 +6,7 @@ import { MenuIcon } from "lucide-react"
 import { EarthyLogo } from "@/components/earth/earthy-logo"
 import { useAppHeaderSlots } from "@/components/navigation/app-header-slots"
 import { ThemeToggle } from "@/components/theme/theme-toggle"
+import { UnitsToggle } from "@/components/units/units-toggle"
 import {
   Accordion,
   AccordionContent,
@@ -237,6 +238,7 @@ export function AppHeader() {
           <MobileMainNavSheet />
           <BrandLink />
           <div className="min-w-0 flex-1" aria-hidden />
+          <UnitsToggle variant="compact" />
           <ThemeToggle />
         </div>
       ) : (
@@ -294,7 +296,8 @@ export function AppHeader() {
               )
             )}
           </nav>
-          <div className="flex min-h-9 items-center justify-end">
+          <div className="flex min-h-9 items-center justify-end gap-1">
+            <UnitsToggle variant="compact" />
             <ThemeToggle />
           </div>
         </div>
