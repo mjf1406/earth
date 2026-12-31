@@ -66,6 +66,14 @@ function polygonContainsPoint(
   return !polygon.holes.some((hole) => pointInRing(lon, lat, hole))
 }
 
+export function pointInPolygons(
+  polygons: LandPolygon[],
+  lon: number,
+  lat: number
+): boolean {
+  return polygons.some((polygon) => polygonContainsPoint(polygon, lon, lat))
+}
+
 export function punchLakeHoles(
   land: LandPolygon[],
   lakes: LandPolygon[]

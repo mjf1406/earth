@@ -274,19 +274,6 @@ export function nearestNamedLine(
   return bestId
 }
 
-/**
- * Classroom ocean regions for water clicks.
- * Land clicks are handled separately from country shapes.
- */
-export function oceanFromLatLon(lat: number, lon: number): OceanId {
-  const wrapped = wrapLongitude(lon)
-  if (lat >= 66) return "arctic"
-  if (lat <= -60) return "southern"
-  if (wrapped >= 20 && wrapped <= 147 && lat <= 30) return "indian"
-  if (wrapped >= -70 && wrapped <= 20) return "atlantic"
-  return "pacific"
-}
-
 export function pointInRing(
   lon: number,
   lat: number,

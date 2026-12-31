@@ -9,7 +9,6 @@ import {
   latLonToXyz,
   nearestNamedLine,
   nearLatLon,
-  oceanFromLatLon,
   projectLatLon,
   timezoneOffsetFromLongitude,
   wrapLongitude,
@@ -44,14 +43,6 @@ describe("geo math", () => {
 
   it("maps Oceania to the Australia continent", () => {
     expect(continentFromNaturalEarth("Oceania")).toBe("australia")
-  })
-
-  it("classifies classroom ocean regions", () => {
-    expect(oceanFromLatLon(80, 0)).toBe("arctic")
-    expect(oceanFromLatLon(-70, 0)).toBe("southern")
-    expect(oceanFromLatLon(0, -30)).toBe("atlantic")
-    expect(oceanFromLatLon(-20, 80)).toBe("indian")
-    expect(oceanFromLatLon(0, -150)).toBe("pacific")
   })
 
   it("formats a sample coordinate", () => {

@@ -7,13 +7,18 @@ import {
   EARTH_COAST,
   EARTH_ICE_COAST,
   HEMISPHERE_CUT_FACE,
+  OCEAN_FILL,
+  OCEAN_FILL_DIM,
+  WORLD_OCEAN_FILL,
 } from "./earth-style"
 import {
   latLonToXyz,
   wrapLongitude,
   type HemisphereId,
   type LatLon,
+  type OceanId,
 } from "./geo-math"
+import { oceanFromLatLon } from "./oceans"
 import {
   alignRingTo,
   closeRing,
@@ -34,6 +39,9 @@ const LAKE_OUTLINE_RADIUS = EARTH_RADIUS * 1.0115
 const GRID_LINE_RADIUS = EARTH_RADIUS * 1.012
 const REFERENCE_LINE_RADIUS = EARTH_RADIUS * 1.014
 const BAND_TINT_RADIUS = EARTH_RADIUS * 1.016
+const OCEAN_FILL_RADIUS = EARTH_RADIUS * 1.001
+const OCEAN_TEXTURE_WIDTH = 1024
+const OCEAN_TEXTURE_HEIGHT = 512
 const POLE_LAT_EPSILON = 0.05
 const ANTIMERIDIAN_LON = 179.999
 const OUTLINE_STEP_DEG = 4
@@ -577,6 +585,119 @@ function bandContains(
   return lat <= -60
 }
 
+function latLonSphereGeometry(
+  radius: number,
+  latSteps: number,
+  lonSteps: number
+) {
+  const positions: number[] = []
+  const uvs: number[] = []
+  const indices: number[] = []
+  for (let latIndex = 0; latIndex <= latSteps; latIndex += 1) {
+    const lat = 90 - (latIndex / latSteps) * 180
+    for (let lonIndex = 0; lonIndex <= lonSteps; lonIndex += 1) {
+      const lon = -180 + (lonIndex / lonSteps) * 360
+      const xyz = latLonToXyz(lat, wrapLongitude(lon), radius)
+      positions.push(xyz.x, xyz.y, xyz.z)
+      uvs.push(lonIndex / lonSteps, 1 - latIndex / latSteps)
+    }
+  }
+  const stride = lonSteps + 1
+  for (let latIndex = 0; latIndex < latSteps; latIndex += 1) {
+    for (let lonIndex = 0; lonIndex < lonSteps; lonIndex += 1) {
+      const a = latIndex * stride + lonIndex
+      const b = a + stride
+      indices.push(a, b, a + 1, b, b + 1, a + 1)
+    }
+  }
+  const geometry = new THREE.BufferGeometry()
+  geometry.setAttribute(
+    "position",
+    new THREE.Float32BufferAttribute(positions, 3)
+  )
+  geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2))
+  geometry.setIndex(indices)
+  geometry.computeVertexNormals()
+  return geometry
+}
+
+function oceanTextureColor(
+  view: "one" | "five",
+  ocean: OceanId,
+  highlight: OceanId | null
+) {
+  if (view === "one") return WORLD_OCEAN_FILL
+  if (highlight && ocean !== highlight) return OCEAN_FILL_DIM[ocean]
+  return OCEAN_FILL[ocean]
+}
+
+export function oceanRegionMesh(
+  view: "one" | "five",
+  highlight: OceanId | null
+) {
+  const canvas = document.createElement("canvas")
+  canvas.width = OCEAN_TEXTURE_WIDTH
+  canvas.height = OCEAN_TEXTURE_HEIGHT
+  const context = canvas.getContext("2d")
+  if (!context) {
+    return new THREE.Mesh(
+      latLonSphereGeometry(OCEAN_FILL_RADIUS, 48, 96),
+      new THREE.MeshPhongMaterial({ color: WORLD_OCEAN_FILL, shininess: 18 })
+    )
+  }
+
+  const oceans: OceanId[] = []
+  for (let y = 0; y < OCEAN_TEXTURE_HEIGHT; y += 1) {
+    const lat = 90 - ((y + 0.5) / OCEAN_TEXTURE_HEIGHT) * 180
+    for (let x = 0; x < OCEAN_TEXTURE_WIDTH; x += 1) {
+      const lon = -180 + ((x + 0.5) / OCEAN_TEXTURE_WIDTH) * 360
+      oceans.push(oceanFromLatLon(lat, lon))
+    }
+  }
+
+  const image = context.createImageData(
+    OCEAN_TEXTURE_WIDTH,
+    OCEAN_TEXTURE_HEIGHT
+  )
+  for (let y = 0; y < OCEAN_TEXTURE_HEIGHT; y += 1) {
+    for (let x = 0; x < OCEAN_TEXTURE_WIDTH; x += 1) {
+      const index = y * OCEAN_TEXTURE_WIDTH + x
+      const ocean = oceans[index]!
+      let color = oceanTextureColor(view, ocean, highlight)
+      if (view === "five") {
+        const right =
+          oceans[y * OCEAN_TEXTURE_WIDTH + ((x + 1) % OCEAN_TEXTURE_WIDTH)]
+        const down =
+          y + 1 < OCEAN_TEXTURE_HEIGHT
+            ? oceans[(y + 1) * OCEAN_TEXTURE_WIDTH + x]
+            : ocean
+        if (right !== ocean || down !== ocean) color = "#f8fafc"
+      }
+      const rgb = new THREE.Color(color)
+      const offset = index * 4
+      image.data[offset] = Math.round(rgb.r * 255)
+      image.data[offset + 1] = Math.round(rgb.g * 255)
+      image.data[offset + 2] = Math.round(rgb.b * 255)
+      image.data[offset + 3] = 255
+    }
+  }
+  context.putImageData(image, 0, 0)
+
+  const texture = new THREE.CanvasTexture(canvas)
+  texture.colorSpace = THREE.SRGBColorSpace
+  texture.needsUpdate = true
+  const material = new THREE.MeshPhongMaterial({
+    map: texture,
+    shininess: 18,
+  })
+  const mesh = new THREE.Mesh(
+    latLonSphereGeometry(OCEAN_FILL_RADIUS, 64, 128),
+    material
+  )
+  mesh.userData.oceanTexture = texture
+  return mesh
+}
+
 export function latLonBandTint(
   band: HemisphereId | "arctic" | "southern",
   color: number,
@@ -716,8 +837,12 @@ export function disposeObject(object: THREE.Object3D) {
       child.geometry.dispose()
       const material = child.material
       if (Array.isArray(material)) {
-        for (const entry of material) entry.dispose()
+        for (const entry of material) {
+          if ("map" in entry && entry.map) entry.map.dispose()
+          entry.dispose()
+        }
       } else {
+        if ("map" in material && material.map) material.map.dispose()
         material.dispose()
       }
     }

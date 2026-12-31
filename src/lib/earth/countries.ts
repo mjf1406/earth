@@ -1,12 +1,12 @@
 import {
   continentFromNaturalEarth,
-  oceanFromLatLon,
   pointInRing,
   type ContinentId,
   type LatLon,
   type OceanId,
 } from "./geo-math"
 import { polygonsFromGeometry, type LandPolygon, type LonLat } from "./land"
+import { oceanFromLatLon } from "./oceans"
 
 export type CountryFeature = {
   name: string

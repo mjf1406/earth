@@ -1,4 +1,4 @@
-import type { ContinentId } from "./geo-math"
+import type { ContinentId, OceanId } from "./geo-math"
 
 export const EARTH_OCEAN = "#1a7dd8"
 export const EARTH_LAND = "#2fbf2a"
@@ -34,6 +34,24 @@ export const HEMISPHERE_TINT = {
 } as const
 
 export const HEMISPHERE_CUT_FACE = 0x3aa0e8
+
+export const OCEAN_FILL: Record<OceanId, string> = {
+  pacific: "#1565c0",
+  atlantic: "#00838f",
+  indian: "#0277bd",
+  southern: "#5c6bc0",
+  arctic: "#4dd0e1",
+}
+
+export const OCEAN_FILL_DIM: Record<OceanId, string> = {
+  pacific: "#0d3d73",
+  atlantic: "#04555c",
+  indian: "#014a75",
+  southern: "#3d4680",
+  arctic: "#2a8a96",
+}
+
+export const WORLD_OCEAN_FILL = "#1a7dd8"
 
 export const TROPIC_CANCER_LAT = 23.44
 export const TROPIC_CAPRICORN_LAT = -23.44

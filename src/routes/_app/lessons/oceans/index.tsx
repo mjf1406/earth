@@ -7,7 +7,8 @@ import { GlobeCanvas } from "@/components/earth/globe-canvas"
 import { LessonPage } from "@/components/lesson/lesson-page"
 import { useCountries } from "@/hooks/use-countries"
 import { regionAt } from "@/lib/earth/countries"
-import { oceanFromLatLon, type OceanId } from "@/lib/earth/geo-math"
+import { type OceanId } from "@/lib/earth/geo-math"
+import { oceanFromLatLon } from "@/lib/earth/oceans"
 import {
   OCEAN_STEPS,
   OCEANS_WIZARD_STEP_COUNT,

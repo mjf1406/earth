@@ -36,6 +36,7 @@ import {
   GLOBE_ORBIT_MAX_DISTANCE,
   GLOBE_ORBIT_MIN_DISTANCE,
   HEMISPHERE_LABELS,
+  OCEAN_CENTERS,
   globeFitDistance,
   latLonToXyz,
   xyzToLatLon,
@@ -46,6 +47,7 @@ import {
   type OceanId,
   OCEAN_LABELS,
 } from "@/lib/earth/geo-math"
+import { oceanFromLatLon } from "@/lib/earth/oceans"
 import {
   appendPolygonOutlinePositions,
   applyHemisphereSplitOffset,
@@ -68,6 +70,7 @@ import {
   latLonBandTint,
   lineFromLatLon,
   lineSegmentsFromPositions,
+  oceanRegionMesh,
   setLineMaterialResolution,
   thickLineFromLatLon,
   timezoneBandsTint,
@@ -78,11 +81,14 @@ import { fetchLakes, fetchLand, polygonIsIce } from "@/lib/earth/land"
 export type GlobeMarker = LatLon & {
   id: string
   label: string
+  pin?: boolean
 }
 
 export type GlobeCanvasMode = "plain" | "grid" | "continents" | "oceans"
 
 export type GlobeCanvasCursor = "auto" | "pointer" | "grab"
+
+export type OceanView = "one" | "five"
 
 export type GlobeCanvasProps = {
   mode?: GlobeCanvasMode
@@ -104,6 +110,7 @@ export type GlobeCanvasProps = {
   splitAmount?: number
   highlightContinent?: ContinentId | null
   highlightOcean?: OceanId | null
+  oceanView?: OceanView | null
   foundContinents?: ContinentId[]
   foundOceans?: OceanId[]
   markers?: GlobeMarker[]
@@ -119,6 +126,7 @@ export type GlobeCanvasProps = {
   hoverPick?: boolean
   showLegend?: boolean
   selectedLine?: NamedLineId | null
+  focusPoint?: LatLon | null
   focusNonce?: number
 }
 
@@ -127,14 +135,6 @@ const HEMISPHERE_LABEL_POINTS: Record<HemisphereId, LatLon> = {
   south: { lat: -12, lon: 20 },
   east: { lat: 8, lon: 22 },
   west: { lat: 8, lon: -22 },
-}
-
-const OCEAN_LABEL_POINTS: Record<OceanId, LatLon> = {
-  pacific: { lat: 0, lon: -150 },
-  atlantic: { lat: 10, lon: -30 },
-  indian: { lat: -20, lon: 80 },
-  southern: { lat: -68, lon: 0 },
-  arctic: { lat: 80, lon: 0 },
 }
 
 function meridianPoints(lon: number): LatLon[] {
@@ -182,6 +182,46 @@ function makeLabel(text: string, active: boolean) {
   return element
 }
 
+function makePlacePin(label: string) {
+  const wrap = document.createElement("div")
+  wrap.style.position = "relative"
+  wrap.style.width = "20px"
+  wrap.style.height = "28px"
+  wrap.style.pointerEvents = "none"
+  wrap.style.filter = "drop-shadow(0 1px 2px rgba(0,0,0,0.4))"
+
+  const name = makeLabel(label, true)
+  name.style.position = "absolute"
+  name.style.bottom = "100%"
+  name.style.left = "50%"
+  name.style.transform = "translateX(-50%)"
+  name.style.marginBottom = "3px"
+  name.style.whiteSpace = "nowrap"
+  wrap.append(name)
+
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg")
+  svg.setAttribute("viewBox", "-12 -36 24 36")
+  svg.setAttribute("width", "20")
+  svg.setAttribute("height", "28")
+  svg.setAttribute("aria-hidden", "true")
+  svg.style.display = "block"
+  const path = document.createElementNS("http://www.w3.org/2000/svg", "path")
+  path.setAttribute("d", "M0 0L-10.4-18A12 12 0 1 1 10.4-18Z")
+  path.setAttribute("fill", "#f8fafc")
+  path.setAttribute("stroke", "#0f172a")
+  path.setAttribute("stroke-width", "1.4")
+  const circle = document.createElementNS(
+    "http://www.w3.org/2000/svg",
+    "circle"
+  )
+  circle.setAttribute("cy", "-24")
+  circle.setAttribute("r", "4.2")
+  circle.setAttribute("fill", "#0e7490")
+  svg.append(path, circle)
+  wrap.append(svg)
+  return wrap
+}
+
 function makeUserPin() {
   const element = document.createElement("div")
   element.setAttribute("aria-hidden", "true")
@@ -213,6 +253,80 @@ function pinFacesCamera(pin: THREE.Vector3, camera: THREE.Vector3) {
   return pin.dot(camera) / (pinLength * cameraLength) > 0.08
 }
 
+function rectsOverlap(a: DOMRect, b: DOMRect, pad = 6) {
+  return !(
+    a.right + pad < b.left ||
+    a.left - pad > b.right ||
+    a.bottom + pad < b.top ||
+    a.top - pad > b.bottom
+  )
+}
+
+function placePinRect(pin: CSS2DObject) {
+  const pinRect = pin.element.getBoundingClientRect()
+  const label = pin.element.firstElementChild
+  if (!(label instanceof HTMLElement)) return pinRect
+  const labelRect = label.getBoundingClientRect()
+  const left = Math.min(pinRect.left, labelRect.left)
+  const top = Math.min(pinRect.top, labelRect.top)
+  const right = Math.max(pinRect.right, labelRect.right)
+  const bottom = Math.max(pinRect.bottom, labelRect.bottom)
+  return new DOMRect(left, top, right - left, bottom - top)
+}
+
+function shiftLabelElement(element: HTMLElement, dx: number, dy: number) {
+  element.style.transform = `${element.style.transform} translate(${dx}px, ${dy}px)`
+}
+
+function separateOceanLabelsFromPins(
+  oceanLabels: CSS2DObject[],
+  placePins: CSS2DObject[]
+) {
+  const visiblePins = placePins.filter(
+    (pin) => pin.element.style.visibility !== "hidden"
+  )
+  if (visiblePins.length === 0) return
+
+  const offsets: Array<[number, number]> = [
+    [0, -42],
+    [0, 42],
+    [-78, 0],
+    [78, 0],
+    [-78, -42],
+    [78, -42],
+    [-78, 42],
+    [78, 42],
+    [0, -72],
+    [0, 72],
+    [-112, 0],
+    [112, 0],
+  ]
+
+  for (const label of oceanLabels) {
+    if (label.element.style.visibility === "hidden") continue
+    const labelRect = label.element.getBoundingClientRect()
+    const overlapping = visiblePins.some((pin) =>
+      rectsOverlap(labelRect, placePinRect(pin))
+    )
+    if (!overlapping) continue
+
+    let placed = false
+    for (const [dx, dy] of offsets) {
+      shiftLabelElement(label.element, dx, dy)
+      const nextRect = label.element.getBoundingClientRect()
+      const stillOverlaps = visiblePins.some((pin) =>
+        rectsOverlap(nextRect, placePinRect(pin))
+      )
+      if (!stillOverlaps) {
+        placed = true
+        break
+      }
+      shiftLabelElement(label.element, -dx, -dy)
+    }
+    if (!placed) shiftLabelElement(label.element, -88, 28)
+  }
+}
+
 export function GlobeCanvas({
   mode = "plain",
   countries = null,
@@ -233,6 +347,7 @@ export function GlobeCanvas({
   splitAmount = 0,
   highlightContinent = null,
   highlightOcean = null,
+  oceanView = null,
   foundContinents = [],
   foundOceans = [],
   markers = [],
@@ -248,6 +363,7 @@ export function GlobeCanvas({
   hoverPick = false,
   showLegend,
   selectedLine = null,
+  focusPoint = null,
   focusNonce = 0,
 }: GlobeCanvasProps) {
   const legendVisible = showLegend ?? false
@@ -283,6 +399,7 @@ export function GlobeCanvas({
     splitAmount,
     highlightContinent,
     highlightOcean,
+    oceanView,
     foundContinents,
     foundOceans,
     markers,
@@ -297,6 +414,7 @@ export function GlobeCanvas({
     canvasCursor,
     hoverPick,
     selectedLine,
+    focusPoint,
     focusNonce,
   })
   propsRef.current = {
@@ -319,6 +437,7 @@ export function GlobeCanvas({
     splitAmount,
     highlightContinent,
     highlightOcean,
+    oceanView,
     foundContinents,
     foundOceans,
     markers,
@@ -333,6 +452,7 @@ export function GlobeCanvas({
     canvasCursor,
     hoverPick,
     selectedLine,
+    focusPoint,
     focusNonce,
   }
 
@@ -402,6 +522,9 @@ export function GlobeCanvas({
     const landGroup = new THREE.Group()
     scene.add(landGroup)
 
+    const oceanGroup = new THREE.Group()
+    scene.add(oceanGroup)
+
     const overlay = new THREE.Group()
     scene.add(overlay)
 
@@ -444,6 +567,19 @@ export function GlobeCanvas({
       return new THREE.Vector3(target.x, target.y, target.z)
     }
 
+    const pointFocusTarget = (point: LatLon) => {
+      const target = latLonToXyz(point.lat, point.lon, currentFitDistance())
+      return new THREE.Vector3(target.x, target.y, target.z)
+    }
+
+    const currentFocusTarget = () => {
+      const selectedLine = propsRef.current.selectedLine
+      if (selectedLine) return namedLineFocusTarget(selectedLine)
+      const focusPoint = propsRef.current.focusPoint
+      if (focusPoint) return pointFocusTarget(focusPoint)
+      return null
+    }
+
     const resize = () => {
       const width = mount.clientWidth || 1
       const height = mount.clientHeight || 1
@@ -453,9 +589,9 @@ export function GlobeCanvas({
       labelRenderer.setSize(width, height)
       setLineMaterialResolution(overlay, width, height)
       setLineMaterialResolution(splitRoot, width, height)
-      const selectedLine = propsRef.current.selectedLine
-      if (!selectedLine || userSpunSinceFocus) return
-      const target = namedLineFocusTarget(selectedLine)
+      if (userSpunSinceFocus) return
+      const target = currentFocusTarget()
+      if (!target) return
       if (focusTo) {
         focusTo.copy(target)
         return
@@ -477,8 +613,16 @@ export function GlobeCanvas({
 
     let loadedCountries: CountryFeature[] | null = propsRef.current.countries
 
+    const rebuildOceanView = () => {
+      clearGroup(oceanGroup)
+      const current = propsRef.current
+      if (!current.oceanView) return
+      oceanGroup.add(oceanRegionMesh(current.oceanView, current.highlightOcean))
+    }
+
     const rebuildOverlay = () => {
       clearGroup(overlay)
+      rebuildOceanView()
       splitDirty = true
       const current = propsRef.current
       const countries = current.countries ?? loadedCountries
@@ -602,7 +746,7 @@ export function GlobeCanvas({
       if (current.highlightHemisphere) {
         overlay.add(latLonBandTint(current.highlightHemisphere, 0x38bdf8, 0.22))
       }
-      if (current.mode === "oceans") {
+      if (current.mode === "oceans" && !current.oceanView) {
         overlay.add(latLonBandTint("arctic", 0x38bdf8, 0.18))
         overlay.add(latLonBandTint("southern", 0x38bdf8, 0.18))
         if (
@@ -620,7 +764,8 @@ export function GlobeCanvas({
       }
       if (countries) {
         const drawCountryFill =
-          current.mode === "continents" || current.mode === "oceans"
+          (current.mode === "continents" || current.mode === "oceans") &&
+          !current.oceanView
         const outlinesByColor = new Map<number, number[]>()
         for (const country of countries) {
           const continent = country.continent
@@ -666,6 +811,8 @@ export function GlobeCanvas({
     }
 
     const pinObjects: CSS2DObject[] = []
+    const oceanLabelObjects: CSS2DObject[] = []
+    const placePinObjects: CSS2DObject[] = []
 
     const addAnchoredLabel = (
       object: CSS2DObject,
@@ -714,8 +861,19 @@ export function GlobeCanvas({
     const rebuildLabels = () => {
       clearGroup(labelGroup)
       pinObjects.length = 0
+      oceanLabelObjects.length = 0
+      placePinObjects.length = 0
       const current = propsRef.current
       for (const marker of current.markers) {
+        if (marker.pin) {
+          const pin = new CSS2DObject(makePlacePin(marker.label))
+          pin.center.set(0.5, 1)
+          pin.userData.placePin = true
+          addAnchoredLabel(pin, marker, 1.02)
+          pinObjects.push(pin)
+          placePinObjects.push(pin)
+          continue
+        }
         const label = new CSS2DObject(makeLabel(marker.label, true))
         addAnchoredLabel(label, marker, 1.05)
       }
@@ -738,13 +896,22 @@ export function GlobeCanvas({
         addAnchoredLabel(label, { lat: 8, lon: 180 }, 1.07)
       }
       if (current.mode === "oceans") {
-        for (const ocean of Object.keys(OCEAN_LABEL_POINTS) as OceanId[]) {
-          const point = OCEAN_LABEL_POINTS[ocean]
-          const active =
-            current.highlightOcean === ocean ||
-            current.foundOceans.includes(ocean)
-          const label = new CSS2DObject(makeLabel(OCEAN_LABELS[ocean], active))
-          addAnchoredLabel(label, point, 1.06)
+        if (current.oceanView === "one") {
+          const label = new CSS2DObject(makeLabel("World Ocean", true))
+          addAnchoredLabel(label, { lat: 0, lon: -30 }, 1.06)
+        } else {
+          for (const ocean of Object.keys(OCEAN_CENTERS) as OceanId[]) {
+            const point = OCEAN_CENTERS[ocean]
+            const active =
+              current.highlightOcean === ocean ||
+              current.foundOceans.includes(ocean)
+            const label = new CSS2DObject(
+              makeLabel(OCEAN_LABELS[ocean], active)
+            )
+            label.userData.oceanLabel = ocean
+            addAnchoredLabel(label, point, 1.06)
+            oceanLabelObjects.push(label)
+          }
         }
       }
       if (current.mode === "continents") {
@@ -920,16 +1087,34 @@ export function GlobeCanvas({
           current.showTimezones)
       )
       applyCursor()
-      if (current.mode !== "continents" || !current.countries) {
-        setHover(null)
-        return
-      }
       if (!point) {
         setHover(null)
         return
       }
-      const region = regionAt(current.countries, point)
-      setHover(region.kind === "continent" ? CONTINENT_LABELS[region.id] : null)
+      if (current.mode === "continents" && current.countries) {
+        const region = regionAt(current.countries, point)
+        setHover(
+          region.kind === "continent" ? CONTINENT_LABELS[region.id] : null
+        )
+        return
+      }
+      if (current.mode === "oceans" && current.oceanView) {
+        const countries = current.countries ?? loadedCountries
+        if (countries) {
+          const region = regionAt(countries, point)
+          if (region.kind === "continent") {
+            setHover(null)
+            return
+          }
+        }
+        setHover(
+          current.oceanView === "one"
+            ? "World Ocean"
+            : OCEAN_LABELS[oceanFromLatLon(point.lat, point.lon)]
+        )
+        return
+      }
+      setHover(null)
     }
     const handlePointerUp = (event: PointerEvent) => {
       if (dragged) {
@@ -980,12 +1165,16 @@ export function GlobeCanvas({
         const next = latLonToXyz(current.initialLat, current.initialLon, 2.55)
         camera.position.set(next.x, next.y, next.z)
       }
-      const nextFocusKey = `${current.selectedLine ?? ""}|${current.focusNonce ?? 0}`
+      const nextFocusKey = `${current.selectedLine ?? ""}|${
+        current.focusPoint
+          ? `${current.focusPoint.lat},${current.focusPoint.lon}`
+          : ""
+      }|${current.focusNonce ?? 0}`
       if (nextFocusKey !== lastFocusKey) {
         lastFocusKey = nextFocusKey
-        if (current.selectedLine) {
+        const target = currentFocusTarget()
+        if (target) {
           userSpunSinceFocus = false
-          const target = namedLineFocusTarget(current.selectedLine)
           if (reducedMotion.matches) {
             camera.position.copy(target)
             focusFrom = null
@@ -1030,6 +1219,7 @@ export function GlobeCanvas({
         current.highlightHemisphere,
         current.highlightContinent,
         current.highlightOcean,
+        current.oceanView,
         current.foundContinents.join(","),
         current.foundOceans.join(","),
       ].join("|")
@@ -1037,10 +1227,14 @@ export function GlobeCanvas({
         current.mode,
         current.highlightContinent,
         current.highlightOcean,
+        current.oceanView,
         current.foundContinents.join(","),
         current.foundOceans.join(","),
         current.markers
-          .map((marker) => `${marker.id}:${marker.lat}:${marker.lon}`)
+          .map(
+            (marker) =>
+              `${marker.id}:${marker.lat}:${marker.lon}:${marker.pin ? 1 : 0}`
+          )
           .join("|"),
         current.userPin ? `${current.userPin.lat}:${current.userPin.lon}` : "",
         current.tintHemispheres,
@@ -1140,6 +1334,19 @@ export function GlobeCanvas({
           ? "visible"
           : "hidden"
       }
+      if (current.mode === "oceans") {
+        for (const child of labelGroup.children) {
+          if (!(child instanceof CSS2DObject)) continue
+          if (pinObjects.includes(child)) continue
+          child.element.style.visibility = pinFacesCamera(
+            child.position,
+            camera.position
+          )
+            ? "visible"
+            : "hidden"
+        }
+        separateOceanLabelsFromPins(oceanLabelObjects, placePinObjects)
+      }
     }
     animate()
 
@@ -1153,6 +1360,7 @@ export function GlobeCanvas({
       controls.removeEventListener("start", handleControlStart)
       clearSplitHalves()
       clearGroup(landGroup)
+      clearGroup(oceanGroup)
       clearGroup(overlay)
       clearGroup(labelGroup)
       controls.dispose()

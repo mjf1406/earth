@@ -6,6 +6,7 @@ import {
   ConceptExplorerLayout,
   ConceptKeyword,
 } from "@/components/lesson/concept-explorer-layout"
+import { SegmentedToggle } from "@/components/lesson/segmented-toggle"
 import { Button } from "@/components/ui/button"
 import {
   HEMISPHERE_LABELS,
@@ -20,49 +21,6 @@ const BODY_TEXT =
   "text-base leading-relaxed text-sidebar-foreground/85 lg:text-lg"
 
 const HEMISPHERES_SIDEBAR_STORAGE_KEY = "earthy.sidebar.left.hemispheres"
-
-function SplitToggle({
-  split,
-  onChange,
-  label,
-}: {
-  split: boolean
-  onChange: (split: boolean) => void
-  label: string
-}) {
-  return (
-    <div
-      role="group"
-      aria-label={label}
-      className="inline-flex rounded-full border border-sidebar-border bg-sidebar-accent/40 p-0.5"
-    >
-      <button
-        type="button"
-        className={`rounded-full px-3 py-1 text-sm font-medium transition-colors ${
-          split
-            ? "text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-foreground"
-            : "bg-primary text-primary-foreground"
-        }`}
-        aria-pressed={!split}
-        onClick={() => onChange(false)}
-      >
-        Whole
-      </button>
-      <button
-        type="button"
-        className={`rounded-full px-3 py-1 text-sm font-medium transition-colors ${
-          split
-            ? "bg-primary text-primary-foreground"
-            : "text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-foreground"
-        }`}
-        aria-pressed={split}
-        onClick={() => onChange(true)}
-      >
-        Split
-      </button>
-    </div>
-  )
-}
 
 function SplitDistanceSlider({
   title,
@@ -115,10 +73,14 @@ function HemisphereSplitControls({
         <span className="text-sm font-medium text-sidebar-foreground">
           {label}
         </span>
-        <SplitToggle
-          split={split}
-          onChange={onSplitChange}
+        <SegmentedToggle
+          value={split ? "split" : "whole"}
+          onChange={(next) => onSplitChange(next === "split")}
           label={`${label} globe view`}
+          options={[
+            { value: "whole", label: "Whole" },
+            { value: "split", label: "Split" },
+          ]}
         />
       </div>
       {split ? (

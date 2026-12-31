@@ -24,6 +24,10 @@ export const GLOSSARY = {
   continent:
     "A very large area of land. Classroom lessons usually name seven continents.",
   ocean: "A huge body of salt water. Earth has five named oceans.",
+  "imaginary line":
+    "A line people agreed to draw on maps and globes. You cannot see it on real Earth.",
+  trench:
+    "A long, narrow, very deep valley on the ocean floor. The deepest places in the oceans are in trenches.",
 } as const
 
 export type GlossaryWord = keyof typeof GLOSSARY
