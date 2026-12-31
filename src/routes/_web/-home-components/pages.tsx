@@ -1,3 +1,4 @@
+import { Badge } from "@/components/ui/badge"
 import {
   Card,
   CardDescription,
@@ -46,6 +47,7 @@ const conceptList = [
       "See how a round Earth becomes a flat map, and why every flat map stretches something.",
     to: "/concepts/projections" as const,
     preview: "projections" as const,
+    comingSoon: true,
   },
 ]
 
@@ -125,23 +127,46 @@ export function PagesSection() {
       </h3>
 
       <div className="mx-auto grid w-full gap-4 sm:grid-cols-2 lg:w-[80%]">
-        {conceptList.map(({ title, description, to, preview }) => (
-          <Card
-            key={title}
-            asChild
-            className="h-full bg-muted/60 transition-all hover:-translate-y-0.5 hover:shadow-lg hover:ring-primary/25 dark:bg-card"
-          >
-            <Link to={to}>
+        {conceptList.map(({ title, description, to, preview, comingSoon }) =>
+          comingSoon ? (
+            <Card
+              key={title}
+              aria-disabled="true"
+              className="h-full bg-muted/60 dark:bg-card"
+            >
               <span className="block px-4 pt-4">
                 <CardPreview preview={preview} title={title} />
               </span>
               <CardHeader>
-                <CardTitle>{title}</CardTitle>
-                <CardDescription>{description}</CardDescription>
+                <div className="flex items-start justify-between gap-2">
+                  <CardTitle className="opacity-40">{title}</CardTitle>
+                  <Badge variant="secondary" className="shrink-0">
+                    Soon
+                  </Badge>
+                </div>
+                <CardDescription className="opacity-40">
+                  {description}
+                </CardDescription>
               </CardHeader>
-            </Link>
-          </Card>
-        ))}
+            </Card>
+          ) : (
+            <Card
+              key={title}
+              asChild
+              className="h-full bg-muted/60 transition-all hover:-translate-y-0.5 hover:shadow-lg hover:ring-primary/25 dark:bg-card"
+            >
+              <Link to={to}>
+                <span className="block px-4 pt-4">
+                  <CardPreview preview={preview} title={title} />
+                </span>
+                <CardHeader>
+                  <CardTitle>{title}</CardTitle>
+                  <CardDescription>{description}</CardDescription>
+                </CardHeader>
+              </Link>
+            </Card>
+          )
+        )}
       </div>
 
       <h3 className="mt-12 mb-4 text-center font-heading text-xl font-semibold tracking-tight">

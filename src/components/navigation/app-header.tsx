@@ -13,6 +13,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
   NavigationMenu,
@@ -34,6 +35,7 @@ import { useIsMobile } from "@/hooks/use-mobile"
 import { APP_NAME } from "@/lib/constants"
 import {
   mainNav,
+  type MainNavChildLink,
   type MainNavLink,
   type MainNavPath,
 } from "@/lib/navigation/main-nav"
@@ -67,6 +69,31 @@ const navLinkClass =
 
 const navLinkActive =
   "text-foreground ring-1 ring-primary/30 shadow-[0_0_0_1px_color-mix(in_oklch,var(--primary)_55%,transparent),0_10px_30px_-18px_color-mix(in_oklch,var(--primary)_75%,transparent)] bg-[radial-gradient(120%_120%_at_50%_20%,color-mix(in_oklch,var(--primary)_22%,transparent)_0%,color-mix(in_oklch,var(--primary)_10%,transparent)_28%,transparent_70%)]"
+
+function ComingSoonNavRow({
+  item,
+  className,
+}: {
+  item: MainNavChildLink
+  className: string
+}) {
+  return (
+    <span
+      aria-disabled="true"
+      className={cn(
+        className,
+        "flex w-full cursor-default items-center justify-between gap-2"
+      )}
+    >
+      <span className="opacity-40">{item.label}</span>
+      {item.badge ? (
+        <Badge variant="secondary" className="shrink-0">
+          {item.badge}
+        </Badge>
+      ) : null}
+    </span>
+  )
+}
 
 function BrandLink() {
   return (
@@ -173,27 +200,37 @@ function MobileMainNavSheet() {
                     <ul className="flex flex-col gap-0.5 px-3">
                       {entry.items.map((item) => (
                         <li key={item.to}>
-                          <Link
-                            to={item.to}
-                            {...(item.search != null
-                              ? { search: item.search }
-                              : {})}
-                            onClick={close}
-                            className={cn(
-                              mobileLinkClass,
-                              "py-2 text-muted-foreground hover:bg-accent/50 hover:text-foreground"
-                            )}
-                            activeProps={{
-                              className: cn(
+                          {item.disabled ? (
+                            <ComingSoonNavRow
+                              item={item}
+                              className={cn(
                                 mobileLinkClass,
-                                navLinkActive,
-                                "py-2"
-                              ),
-                              "aria-current": "page",
-                            }}
-                          >
-                            {item.label}
-                          </Link>
+                                "py-2 text-muted-foreground"
+                              )}
+                            />
+                          ) : (
+                            <Link
+                              to={item.to}
+                              {...(item.search != null
+                                ? { search: item.search }
+                                : {})}
+                              onClick={close}
+                              className={cn(
+                                mobileLinkClass,
+                                "py-2 text-muted-foreground hover:bg-accent/50 hover:text-foreground"
+                              )}
+                              activeProps={{
+                                className: cn(
+                                  mobileLinkClass,
+                                  navLinkActive,
+                                  "py-2"
+                                ),
+                                "aria-current": "page",
+                              }}
+                            >
+                              {item.label}
+                            </Link>
+                          )}
                         </li>
                       ))}
                     </ul>
@@ -265,27 +302,40 @@ export function AppHeader() {
                         {entry.label}
                       </NavigationMenuTrigger>
                       <NavigationMenuContent className="font-heading">
-                        <ul className="grid w-[min(18rem,calc(100vw-2rem))] gap-0.5">
+                        <ul className="grid w-[min(20rem,calc(100vw-2rem))] gap-0.5">
                           {entry.items.map((item) => (
                             <li key={item.to}>
-                              <NavigationMenuLink asChild>
-                                <Link
-                                  to={item.to}
-                                  {...(item.search != null
-                                    ? { search: item.search }
-                                    : {})}
+                              {item.disabled ? (
+                                <ComingSoonNavRow
+                                  item={item}
                                   className={cn(
                                     navLinkClass,
-                                    "text-muted-foreground hover:text-foreground"
+                                    "text-muted-foreground"
                                   )}
-                                  activeProps={{
-                                    className: cn(navLinkClass, navLinkActive),
-                                    "aria-current": "page",
-                                  }}
-                                >
-                                  {item.label}
-                                </Link>
-                              </NavigationMenuLink>
+                                />
+                              ) : (
+                                <NavigationMenuLink asChild>
+                                  <Link
+                                    to={item.to}
+                                    {...(item.search != null
+                                      ? { search: item.search }
+                                      : {})}
+                                    className={cn(
+                                      navLinkClass,
+                                      "text-muted-foreground hover:text-foreground"
+                                    )}
+                                    activeProps={{
+                                      className: cn(
+                                        navLinkClass,
+                                        navLinkActive
+                                      ),
+                                      "aria-current": "page",
+                                    }}
+                                  >
+                                    {item.label}
+                                  </Link>
+                                </NavigationMenuLink>
+                              )}
                             </li>
                           ))}
                         </ul>

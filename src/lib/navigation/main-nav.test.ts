@@ -45,6 +45,8 @@ describe("mainNav", () => {
     ).toEqual({
       to: "/concepts/projections",
       label: "Map Projections",
+      disabled: true,
+      badge: "Soon",
     })
   })
 

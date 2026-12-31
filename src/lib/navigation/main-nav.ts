@@ -29,6 +29,10 @@ export type MainNavChildLink = {
     | "/lessons/continents"
   label: string
   search?: LessonRouteSearch
+  /** Shown in the menu, but not a link. */
+  disabled?: boolean
+  /** Short label on the right of the row, such as "Soon". */
+  badge?: string
 }
 
 export type MainNavLink = {
@@ -66,6 +70,8 @@ export const CONCEPT_LINKS: MainNavChildLink[] = [
   {
     to: "/concepts/projections",
     label: "Map Projections",
+    disabled: true,
+    badge: "Soon",
   },
 ]
 
