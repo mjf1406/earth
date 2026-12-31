@@ -2,12 +2,14 @@ import { describe, expect, it } from "vite-plus/test"
 
 import {
   countryAt,
+  parseClassroomCountries,
   parseCountries,
   regionAt,
   type CountryFeature,
 } from "./countries"
 import { pointInRing } from "./geo-math"
 import countriesGeoText from "../../../public/data/countries.geojson?raw"
+import microstatesGeoText from "../../../public/data/countries-microstates.geojson?raw"
 
 const BERM_POINTS: Array<[number, number]> = [
   [-12.500963, 24.770116],
@@ -235,5 +237,43 @@ describe("classroom continent borders", () => {
       kind: "continent",
       id: "south-america",
     })
+  })
+})
+
+describe("classroom microstate countries", () => {
+  const countries = parseClassroomCountries(
+    JSON.parse(countriesGeoText) as Parameters<typeof parseCountries>[0],
+    JSON.parse(microstatesGeoText) as Parameters<typeof parseCountries>[0]
+  )
+
+  it("adds the missing least-populous and smallest countries", () => {
+    expect(countries.some((country) => country.name === "Seychelles")).toBe(
+      true
+    )
+    expect(countries.some((country) => country.name === "Maldives")).toBe(true)
+    expect(countries.some((country) => country.name === "Nauru")).toBe(true)
+    expect(countries.some((country) => country.name === "Vatican")).toBe(true)
+    expect(
+      countries.some((country) => country.name === "St. Kitts and Nevis")
+    ).toBe(true)
+  })
+
+  it("keeps those countries on their classroom continents", () => {
+    expect(
+      countries.find((country) => country.name === "Seychelles")?.continent
+    ).toBe("africa")
+    expect(
+      countries.find((country) => country.name === "Maldives")?.continent
+    ).toBe("asia")
+    expect(
+      countries.find((country) => country.name === "Nauru")?.continent
+    ).toBe("australia")
+    expect(
+      countries.find((country) => country.name === "Vatican")?.continent
+    ).toBe("europe")
+    expect(
+      countries.find((country) => country.name === "St. Kitts and Nevis")
+        ?.continent
+    ).toBe("north-america")
   })
 })

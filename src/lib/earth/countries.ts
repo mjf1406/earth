@@ -5,7 +5,12 @@ import {
   type LatLon,
   type OceanId,
 } from "./geo-math"
-import { polygonsFromGeometry, type LandPolygon, type LonLat } from "./land"
+import {
+  pointInPolygons,
+  polygonsFromGeometry,
+  type LandPolygon,
+  type LonLat,
+} from "./land"
 import { oceanFromLatLon } from "./oceans"
 
 export type CountryFeature = {
@@ -40,7 +45,7 @@ const SEVEN_SEAS_CONTINENT: Record<string, ContinentId> = {
   "Heard I. and McDonald Is.": "australia",
 }
 
-type GeoJsonCollection = {
+export type GeoJsonCollection = {
   features: GeoJsonFeature[]
 }
 
@@ -427,17 +432,83 @@ export function parseCountries(
   return splitClassroomContinents(countries)
 }
 
+export function parseClassroomCountries(
+  base: GeoJsonCollection,
+  extras: GeoJsonCollection
+): CountryFeature[] {
+  return parseCountries({
+    features: [...base.features, ...extras.features],
+  })
+}
+
+function ringSpan(ring: Array<[number, number]>): number {
+  let minLon = Infinity
+  let maxLon = -Infinity
+  let minLat = Infinity
+  let maxLat = -Infinity
+  for (const [lon, lat] of ring) {
+    if (lon < minLon) minLon = lon
+    if (lon > maxLon) maxLon = lon
+    if (lat < minLat) minLat = lat
+    if (lat > maxLat) maxLat = lat
+  }
+  return Math.max(0, maxLon - minLon) * Math.max(0, maxLat - minLat)
+}
+
+function polygonSamplePoint(polygon: LandPolygon): LatLon | null {
+  const ring = polygon.outer
+  if (ring.length === 0) return null
+  const first = ring[0]!
+  const last = ring[ring.length - 1]!
+  const open =
+    first[0] === last[0] && first[1] === last[1] ? ring.slice(0, -1) : ring
+  if (open.length === 0) return null
+  let lon = 0
+  let lat = 0
+  for (const pair of open) {
+    lon += pair[0]
+    lat += pair[1]
+  }
+  const centroid = { lon: lon / open.length, lat: lat / open.length }
+  if (pointInPolygons([polygon], centroid.lon, centroid.lat)) return centroid
+  for (const pair of open) {
+    const nudged = {
+      lon: pair[0] * 0.7 + centroid.lon * 0.3,
+      lat: pair[1] * 0.7 + centroid.lat * 0.3,
+    }
+    if (pointInPolygons([polygon], nudged.lon, nudged.lat)) return nudged
+  }
+  return centroid
+}
+
+export function countryPinPoint(matches: CountryFeature[]): LatLon | null {
+  let best: { span: number; point: LatLon } | null = null
+  for (const country of matches) {
+    for (const polygon of country.polygons) {
+      const point = polygonSamplePoint(polygon)
+      if (!point) continue
+      const span = ringSpan(polygon.outer)
+      if (!best || span > best.span) best = { span, point }
+    }
+  }
+  return best?.point ?? null
+}
+
 let countriesPromise: Promise<CountryFeature[]> | null = null
 
 export async function fetchCountries(): Promise<CountryFeature[]> {
   if (!countriesPromise) {
-    countriesPromise = fetch("/data/countries.geojson")
-      .then(async (response) => {
-        if (!response.ok) {
+    countriesPromise = Promise.all([
+      fetch("/data/countries.geojson"),
+      fetch("/data/countries-microstates.geojson"),
+    ])
+      .then(async ([baseResponse, extraResponse]) => {
+        if (!baseResponse.ok || !extraResponse.ok) {
           throw new Error("Could not load Earth.")
         }
-        const json = (await response.json()) as GeoJsonCollection
-        return parseCountries(json)
+        const base = (await baseResponse.json()) as GeoJsonCollection
+        const extras = (await extraResponse.json()) as GeoJsonCollection
+        return parseClassroomCountries(base, extras)
       })
       .catch((error: unknown) => {
         countriesPromise = null

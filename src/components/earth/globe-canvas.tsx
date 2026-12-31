@@ -99,6 +99,13 @@ export type GlobeMarker = LatLon & {
   id: string
   label: string
   pin?: boolean
+  color?: string
+}
+
+export type GlobeCountryHighlight = {
+  name: string
+  fill: string
+  continent?: ContinentId | null
 }
 
 export type GlobeHalfMark = LatLon & {
@@ -148,6 +155,7 @@ export type GlobeCanvasProps = {
   splitHemispheres?: HemisphereSplit | null
   splitAmount?: number
   highlightContinent?: DisplayedContinentId | null
+  highlightCountries?: GlobeCountryHighlight[]
   highlightOcean?: OceanId | null
   oceanView?: OceanView | null
   paintedOceans?: OceanId[]
@@ -227,7 +235,7 @@ function makeLabel(text: string, active: boolean) {
   return element
 }
 
-function makePlacePin(label: string) {
+function makePlacePin(label: string, color?: string) {
   const wrap = document.createElement("div")
   wrap.style.position = "relative"
   wrap.style.width = "20px"
@@ -242,6 +250,10 @@ function makePlacePin(label: string) {
   name.style.transform = "translateX(-50%)"
   name.style.marginBottom = "3px"
   name.style.whiteSpace = "nowrap"
+  if (color) {
+    name.style.background = color
+    name.style.color = color === "#FDE047" ? "#0f172a" : "white"
+  }
   wrap.append(name)
 
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg")
@@ -252,7 +264,7 @@ function makePlacePin(label: string) {
   svg.style.display = "block"
   const path = document.createElementNS("http://www.w3.org/2000/svg", "path")
   path.setAttribute("d", "M0 0L-10.4-18A12 12 0 1 1 10.4-18Z")
-  path.setAttribute("fill", "#f8fafc")
+  path.setAttribute("fill", color ?? "#f8fafc")
   path.setAttribute("stroke", "#0f172a")
   path.setAttribute("stroke-width", "1.4")
   const circle = document.createElementNS(
@@ -261,10 +273,23 @@ function makePlacePin(label: string) {
   )
   circle.setAttribute("cy", "-24")
   circle.setAttribute("r", "4.2")
-  circle.setAttribute("fill", "#0e7490")
+  circle.setAttribute("fill", color ? "#f8fafc" : "#0e7490")
   svg.append(path, circle)
   wrap.append(svg)
   return wrap
+}
+
+function countryHighlightFor(
+  country: CountryFeature,
+  highlights: GlobeCountryHighlight[]
+): GlobeCountryHighlight | null {
+  return (
+    highlights.find((highlight) => {
+      if (highlight.name !== country.name) return false
+      if (highlight.continent == null) return true
+      return highlight.continent === country.continent
+    }) ?? null
+  )
 }
 
 function makeUserPin() {
@@ -397,6 +422,7 @@ export function GlobeCanvas({
   splitHemispheres = null,
   splitAmount = 0,
   highlightContinent = null,
+  highlightCountries = [],
   highlightOcean = null,
   oceanView = null,
   paintedOceans = [],
@@ -466,6 +492,7 @@ export function GlobeCanvas({
     splitHemispheres,
     splitAmount,
     highlightContinent,
+    highlightCountries,
     highlightOcean,
     oceanView,
     paintedOceans,
@@ -516,6 +543,7 @@ export function GlobeCanvas({
     splitHemispheres,
     splitAmount,
     highlightContinent,
+    highlightCountries,
     highlightOcean,
     oceanView,
     paintedOceans,
@@ -940,24 +968,33 @@ export function GlobeCanvas({
             !active &&
             !found
           const quiz = Boolean(current.quizContinents)
+          const countryHighlight =
+            current.mode === "continents"
+              ? countryHighlightFor(country, current.highlightCountries)
+              : null
           const fill = quiz
             ? "#f0e442"
-            : current.mode === "oceans"
-              ? "#d9c7a1"
-              : displayed
-                ? DISPLAYED_CONTINENT_FILL[displayed]
-                : continent
-                  ? CONTINENT_FILL[continent]
-                  : "#cbb892"
+            : countryHighlight
+              ? countryHighlight.fill
+              : current.mode === "oceans"
+                ? "#d9c7a1"
+                : displayed
+                  ? DISPLAYED_CONTINENT_FILL[displayed]
+                  : continent
+                    ? CONTINENT_FILL[continent]
+                    : "#cbb892"
           const opacity = quiz
             ? 0.72
-            : current.mode === "continents"
-              ? dimmed
-                ? 0.18
-                : 0.7
-              : 0.28
+            : countryHighlight
+              ? 0.92
+              : current.mode === "continents"
+                ? dimmed
+                  ? 0.18
+                  : 0.7
+                : 0.28
           const stroke =
-            current.mode === "continents" && (active || found)
+            current.mode === "continents" &&
+            (active || found || countryHighlight)
               ? HIGHLIGHT_COUNTRY_STROKE
               : DEFAULT_COUNTRY_STROKE
           const positions = outlinesByColor.get(stroke) ?? []
@@ -1039,7 +1076,7 @@ export function GlobeCanvas({
       const current = propsRef.current
       for (const marker of current.markers) {
         if (marker.pin) {
-          const pin = new CSS2DObject(makePlacePin(marker.label))
+          const pin = new CSS2DObject(makePlacePin(marker.label, marker.color))
           pin.center.set(0.5, 1)
           pin.userData.placePin = true
           addAnchoredLabel(pin, marker, 1.02)
@@ -1452,6 +1489,12 @@ export function GlobeCanvas({
         current.selectedLine,
         current.highlightHemisphere,
         current.highlightContinent,
+        current.highlightCountries
+          .map(
+            (highlight) =>
+              `${highlight.name}:${highlight.fill}:${highlight.continent ?? ""}`
+          )
+          .join(","),
         current.highlightOcean,
         current.oceanView,
         (current.paintedOceans ?? []).join(","),
@@ -1474,7 +1517,7 @@ export function GlobeCanvas({
         current.markers
           .map(
             (marker) =>
-              `${marker.id}:${marker.lat}:${marker.lon}:${marker.pin ? 1 : 0}:${marker.label}`
+              `${marker.id}:${marker.lat}:${marker.lon}:${marker.pin ? 1 : 0}:${marker.label}:${marker.color ?? ""}`
           )
           .join("|"),
         current.userPin ? `${current.userPin.lat}:${current.userPin.lon}` : "",

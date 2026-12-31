@@ -4,6 +4,7 @@ import {
   type ContinentId,
   type LatLon,
 } from "./geo-math"
+import { countryPinPoint, type CountryFeature } from "./countries"
 import { km2ToSqMi, metersToFeet, type UnitSystem } from "../units"
 import { decimalToWords, integerToWords, numberToWords } from "./number-words"
 
@@ -24,9 +25,49 @@ export type DisplayedContinentId =
 
 export type ContinentCountryFact = {
   name: string
+  mapName: string
   population: number
   areaKm2: number
 }
+
+export type CountryRecordRole =
+  | "mostPopulous"
+  | "leastPopulous"
+  | "largestCountry"
+  | "smallestCountry"
+
+export type ContinentCountryHighlight = {
+  name: string
+  mapName: string
+  roles: CountryRecordRole[]
+  fill: string
+  label: string
+  point: LatLon
+  continents: Array<ContinentId | null>
+}
+
+export const COUNTRY_RECORD_ROLE_ORDER: CountryRecordRole[] = [
+  "mostPopulous",
+  "leastPopulous",
+  "largestCountry",
+  "smallestCountry",
+]
+
+export const COUNTRY_RECORD_ROLE_LABELS: Record<CountryRecordRole, string> = {
+  mostPopulous: "most populous",
+  leastPopulous: "least populous",
+  largestCountry: "largest",
+  smallestCountry: "smallest",
+}
+
+/** Role colors for continent country records on the continents concept globe. */
+export const COUNTRY_RECORD_FILL = {
+  mostPopulous: "#E11D48",
+  leastPopulous: "#2563EB",
+  largestCountry: "#7C3AED",
+  smallestCountry: "#EA580C",
+  combined: "#FDE047",
+} as const
 
 export type ContinentFacts = {
   id: DisplayedContinentId
@@ -85,78 +126,101 @@ export const DISPLAYED_CONTINENT_CENTERS: Record<DisplayedContinentId, LatLon> =
 
 const NIGERIA: ContinentCountryFact = {
   name: "Nigeria",
+  mapName: "Nigeria",
   population: 224_000_000,
   areaKm2: 923_768,
 }
 const SEYCHELLES: ContinentCountryFact = {
   name: "Seychelles",
+  mapName: "Seychelles",
   population: 100_000,
   areaKm2: 455,
 }
 const ALGERIA: ContinentCountryFact = {
   name: "Algeria",
+  mapName: "Algeria",
   population: 45_000_000,
   areaKm2: 2_381_741,
 }
 const INDIA: ContinentCountryFact = {
   name: "India",
+  mapName: "India",
   population: 1_430_000_000,
   areaKm2: 3_287_263,
 }
 const MALDIVES: ContinentCountryFact = {
   name: "Maldives",
+  mapName: "Maldives",
   population: 520_000,
   areaKm2: 300,
 }
 const CHINA: ContinentCountryFact = {
   name: "China",
+  mapName: "China",
   population: 1_410_000_000,
   areaKm2: 9_596_961,
 }
 const AUSTRALIA: ContinentCountryFact = {
   name: "Australia",
+  mapName: "Australia",
   population: 26_000_000,
   areaKm2: 7_692_024,
 }
 const NAURU: ContinentCountryFact = {
   name: "Nauru",
+  mapName: "Nauru",
   population: 12_000,
   areaKm2: 21,
 }
 const RUSSIA: ContinentCountryFact = {
   name: "Russia",
+  mapName: "Russia",
   population: 144_000_000,
   areaKm2: 17_098_242,
 }
 const VATICAN: ContinentCountryFact = {
   name: "Vatican City",
+  mapName: "Vatican",
   population: 800,
   areaKm2: 0.49,
 }
 const UNITED_STATES: ContinentCountryFact = {
   name: "United States",
+  mapName: "United States of America",
   population: 335_000_000,
   areaKm2: 9_833_517,
 }
 const SAINT_KITTS: ContinentCountryFact = {
   name: "Saint Kitts and Nevis",
+  mapName: "St. Kitts and Nevis",
   population: 48_000,
   areaKm2: 261,
 }
 const CANADA: ContinentCountryFact = {
   name: "Canada",
+  mapName: "Canada",
   population: 40_000_000,
   areaKm2: 9_984_670,
 }
 const BRAZIL: ContinentCountryFact = {
   name: "Brazil",
+  mapName: "Brazil",
   population: 216_000_000,
   areaKm2: 8_515_767,
 }
 const SURINAME: ContinentCountryFact = {
   name: "Suriname",
+  mapName: "Suriname",
   population: 620_000,
   areaKm2: 163_820,
+}
+
+const COUNTRY_PIN_FALLBACK: Record<string, LatLon> = {
+  Seychelles: { lat: -4.676659, lon: 55.480175 },
+  Maldives: { lat: 4.174441, lon: 73.507554 },
+  Nauru: { lat: -0.520261, lon: 166.932644 },
+  Vatican: { lat: 41.903323, lon: 12.453418 },
+  "St. Kitts and Nevis": { lat: 17.336558, lon: -62.757975 },
 }
 
 /** CIA World Factbook areas, elevations, and country records, rounded for classroom use. */
@@ -472,6 +536,78 @@ export function continentFacts(
   const members = MODEL_MEMBERS[model][id]
   if (!members) return null
   return combineContinentFacts(id, members)
+}
+
+export function countryRecordFill(roles: CountryRecordRole[]): string {
+  if (roles.length > 1) return COUNTRY_RECORD_FILL.combined
+  const role = roles[0]
+  return role ? COUNTRY_RECORD_FILL[role] : COUNTRY_RECORD_FILL.combined
+}
+
+export function countryRecordLabel(
+  name: string,
+  roles: CountryRecordRole[]
+): string {
+  const roleText = roles
+    .map((role) => COUNTRY_RECORD_ROLE_LABELS[role])
+    .join(", ")
+  return `${name} · ${roleText}`
+}
+
+function matchingRecordCountries(
+  countries: CountryFeature[],
+  mapName: string,
+  displayed: DisplayedContinentId,
+  model: ContinentModelId
+): CountryFeature[] {
+  return countries.filter((country) => {
+    if (country.name !== mapName || country.continent == null) return false
+    return continentForModel(country.continent, model) === displayed
+  })
+}
+
+export function continentCountryHighlights(
+  facts: ContinentFacts,
+  countries: CountryFeature[],
+  model: ContinentModelId
+): ContinentCountryHighlight[] {
+  const grouped = new Map<
+    string,
+    { fact: ContinentCountryFact; roles: CountryRecordRole[] }
+  >()
+  for (const role of COUNTRY_RECORD_ROLE_ORDER) {
+    const fact = facts[role]
+    if (!fact) continue
+    const current = grouped.get(fact.mapName)
+    if (current) {
+      current.roles.push(role)
+      continue
+    }
+    grouped.set(fact.mapName, { fact, roles: [role] })
+  }
+
+  const highlights: ContinentCountryHighlight[] = []
+  for (const { fact, roles } of grouped.values()) {
+    const matches = matchingRecordCountries(
+      countries,
+      fact.mapName,
+      facts.id,
+      model
+    )
+    const point =
+      countryPinPoint(matches) ?? COUNTRY_PIN_FALLBACK[fact.mapName] ?? null
+    if (!point) continue
+    highlights.push({
+      name: fact.name,
+      mapName: fact.mapName,
+      roles,
+      fill: countryRecordFill(roles),
+      label: countryRecordLabel(fact.name, roles),
+      point,
+      continents: matches.map((country) => country.continent),
+    })
+  }
+  return highlights
 }
 
 export function continentSizeOrder(

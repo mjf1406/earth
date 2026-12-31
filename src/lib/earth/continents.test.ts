@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vite-plus/test"
 
 import {
+  continentCountryHighlights,
   continentFacts,
   continentForModel,
   continentSizeOrder,
   continentsInModel,
+  COUNTRY_RECORD_FILL,
   DEFAULT_CONTINENT_MODEL,
   DISPLAYED_CONTINENT_LABELS,
   formatContinentArea,
@@ -17,12 +19,15 @@ import {
   readCountryArea,
   type ContinentModelId,
 } from "./continents"
-import { countryAt, parseCountries } from "./countries"
+import { countryAt, parseClassroomCountries, parseCountries } from "./countries"
 import type { ContinentId } from "./geo-math"
+import { pointInPolygons } from "./land"
 import countriesGeoText from "../../../public/data/countries.geojson?raw"
+import microstatesGeoText from "../../../public/data/countries-microstates.geojson?raw"
 
-const countries = parseCountries(
-  JSON.parse(countriesGeoText) as Parameters<typeof parseCountries>[0]
+const countries = parseClassroomCountries(
+  JSON.parse(countriesGeoText) as Parameters<typeof parseCountries>[0],
+  JSON.parse(microstatesGeoText) as Parameters<typeof parseCountries>[0]
 )
 
 function displayedContinentNear(
@@ -214,6 +219,81 @@ describe("classroom continent models", () => {
     expect(readCountryArea(0.49, "metric")).toBe(
       "zero point four nine kilometers squared"
     )
+  })
+
+  it("resolves every record country on the classroom map", () => {
+    for (const model of [
+      "seven",
+      "six-eurasia",
+      "six-americas",
+      "five",
+      "four",
+    ] as const) {
+      for (const id of continentsInModel(model)) {
+        const facts = continentFacts(model, id)
+        expect(facts).not.toBeNull()
+        if (!facts?.mostPopulous) continue
+        const highlights = continentCountryHighlights(facts, countries, model)
+        const mapNames = new Set(
+          [
+            facts.mostPopulous,
+            facts.leastPopulous,
+            facts.largestCountry,
+            facts.smallestCountry,
+          ].map((fact) => fact?.mapName)
+        )
+        expect(highlights).toHaveLength(mapNames.size)
+        for (const highlight of highlights) {
+          expect(highlight.continents.length).toBeGreaterThan(0)
+          const matches = countries.filter(
+            (country) =>
+              country.name === highlight.mapName &&
+              highlight.continents.includes(country.continent)
+          )
+          expect(matches.length).toBeGreaterThan(0)
+          const inside = matches.some((country) =>
+            pointInPolygons(
+              country.polygons,
+              highlight.point.lon,
+              highlight.point.lat
+            )
+          )
+          expect(inside).toBe(true)
+        }
+      }
+    }
+  })
+
+  it("collapses overlapping country roles into one highlight", () => {
+    const africa = continentFacts("seven", "africa")
+    expect(africa).not.toBeNull()
+    const highlights = continentCountryHighlights(africa!, countries, "seven")
+    const seychelles = highlights.find(
+      (highlight) => highlight.mapName === "Seychelles"
+    )
+    expect(seychelles?.roles).toEqual(["leastPopulous", "smallestCountry"])
+    expect(seychelles?.fill).toBe(COUNTRY_RECORD_FILL.combined)
+    expect(seychelles?.label).toBe("Seychelles · least populous, smallest")
+    expect(highlights).toHaveLength(3)
+  })
+
+  it("highlights only the Russia piece that belongs to the selected continent", () => {
+    const europe = continentFacts("seven", "europe")
+    const eurasia = continentFacts("six-eurasia", "eurasia")
+    expect(europe).not.toBeNull()
+    expect(eurasia).not.toBeNull()
+    const europeRussia = continentCountryHighlights(
+      europe!,
+      countries,
+      "seven"
+    ).find((highlight) => highlight.mapName === "Russia")
+    const eurasiaRussia = continentCountryHighlights(
+      eurasia!,
+      countries,
+      "six-eurasia"
+    ).find((highlight) => highlight.mapName === "Russia")
+    expect(europeRussia?.continents).toEqual(["europe"])
+    expect(eurasiaRussia?.continents.sort()).toEqual(["asia", "europe"])
   })
 
   it("reads continent fact numbers aloud in imperial units", () => {
