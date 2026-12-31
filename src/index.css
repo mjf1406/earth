@@ -10,8 +10,29 @@
   scrollbar-gutter: stable;
 }
 
+@utility scrollbar-sidebar {
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(
+      in oklab,
+      var(--sidebar-foreground) 35%,
+      transparent
+    )
+    transparent;
+}
+
+@utility bg-sidebar-surface {
+  background-color: color-mix(
+    in oklab,
+    var(--sidebar) var(--sidebar-surface-mix),
+    transparent
+  );
+}
+
 :root {
   --app-header-h: 3.5rem;
+  --sidebar-gap-below-app-header: 0.5rem;
+  --sidebar-surface-mix: 96%;
   --background: oklch(0.99 0.01 145);
   --foreground: oklch(0.2 0.03 160);
   --card: oklch(1 0 0);

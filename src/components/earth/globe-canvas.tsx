@@ -33,7 +33,10 @@ import {
 } from "@/lib/earth/date-line"
 import {
   CONTINENT_LABELS,
+  GLOBE_ORBIT_MAX_DISTANCE,
+  GLOBE_ORBIT_MIN_DISTANCE,
   HEMISPHERE_LABELS,
+  globeFitDistance,
   latLonToXyz,
   xyzToLatLon,
   type ContinentId,
@@ -378,8 +381,8 @@ export function GlobeCanvas({
     const controls = new OrbitControls(camera, renderer.domElement)
     controls.enablePan = false
     controls.enableZoom = Boolean(propsRef.current.enableZoom)
-    controls.minDistance = 1.6
-    controls.maxDistance = 5
+    controls.minDistance = GLOBE_ORBIT_MIN_DISTANCE
+    controls.maxDistance = GLOBE_ORBIT_MAX_DISTANCE
     controls.enableDamping = true
     controls.autoRotateSpeed = 0.55
 
@@ -427,6 +430,19 @@ export function GlobeCanvas({
     const pointer = new THREE.Vector2()
     let dragged = false
     let pointerDown = { x: 0, y: 0 }
+    let userSpunSinceFocus = true
+    let focusFrom: THREE.Vector3 | null = null
+    let focusTo: THREE.Vector3 | null = null
+    let focusStarted = 0
+
+    const currentFitDistance = () =>
+      globeFitDistance((mount.clientWidth || 1) / (mount.clientHeight || 1))
+
+    const namedLineFocusTarget = (line: NamedLineId) => {
+      const focus = NAMED_LINE_FOCUS[line]
+      const target = latLonToXyz(focus.lat, focus.lon, currentFitDistance())
+      return new THREE.Vector3(target.x, target.y, target.z)
+    }
 
     const resize = () => {
       const width = mount.clientWidth || 1
@@ -437,6 +453,14 @@ export function GlobeCanvas({
       labelRenderer.setSize(width, height)
       setLineMaterialResolution(overlay, width, height)
       setLineMaterialResolution(splitRoot, width, height)
+      const selectedLine = propsRef.current.selectedLine
+      if (!selectedLine || userSpunSinceFocus) return
+      const target = namedLineFocusTarget(selectedLine)
+      if (focusTo) {
+        focusTo.copy(target)
+        return
+      }
+      camera.position.copy(target)
     }
     resize()
     const observer = new ResizeObserver(resize)
@@ -910,6 +934,7 @@ export function GlobeCanvas({
     const handlePointerUp = (event: PointerEvent) => {
       if (dragged) {
         userDragged = true
+        userSpunSinceFocus = true
         dragged = false
         propsRef.current.onSpin?.()
         applyCursor()
@@ -923,9 +948,16 @@ export function GlobeCanvas({
       propsRef.current.onPick(point)
     }
 
+    const handleControlStart = () => {
+      userSpunSinceFocus = true
+      focusFrom = null
+      focusTo = null
+    }
+
     renderer.domElement.addEventListener("pointerdown", handlePointerDown)
     renderer.domElement.addEventListener("pointermove", handlePointerMove)
     renderer.domElement.addEventListener("pointerup", handlePointerUp)
+    controls.addEventListener("start", handleControlStart)
 
     let frame = 0
     let lastOverlayKey = ""
@@ -933,9 +965,6 @@ export function GlobeCanvas({
     let orientedKey = `${startLon ?? ""}|${startLat ?? ""}`
     let userDragged = false
     let lastFocusKey = ""
-    let focusFrom: THREE.Vector3 | null = null
-    let focusTo: THREE.Vector3 | null = null
-    let focusStarted = 0
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)")
     const animate = () => {
       frame = requestAnimationFrame(animate)
@@ -955,17 +984,19 @@ export function GlobeCanvas({
       if (nextFocusKey !== lastFocusKey) {
         lastFocusKey = nextFocusKey
         if (current.selectedLine) {
-          const focus = NAMED_LINE_FOCUS[current.selectedLine]
-          const target = latLonToXyz(focus.lat, focus.lon, 2.55)
+          userSpunSinceFocus = false
+          const target = namedLineFocusTarget(current.selectedLine)
           if (reducedMotion.matches) {
-            camera.position.set(target.x, target.y, target.z)
+            camera.position.copy(target)
             focusFrom = null
             focusTo = null
           } else {
             focusFrom = camera.position.clone()
-            focusTo = new THREE.Vector3(target.x, target.y, target.z)
+            focusTo = target
             focusStarted = performance.now()
           }
+        } else {
+          userSpunSinceFocus = true
         }
       }
       if (focusFrom && focusTo) {
@@ -1070,8 +1101,8 @@ export function GlobeCanvas({
         overlay.visible = true
         splitRoot.visible = false
         if (splitBuiltFor) clearSplitHalves()
-        controls.minDistance = 1.6
-        controls.maxDistance = 5
+        controls.minDistance = GLOBE_ORBIT_MIN_DISTANCE
+        controls.maxDistance = GLOBE_ORBIT_MAX_DISTANCE
         if (splitCameraActive) {
           const distance = camera.position.length() || 1
           camera.position.multiplyScalar(cameraDistanceBeforeSplit / distance)
@@ -1119,6 +1150,7 @@ export function GlobeCanvas({
       renderer.domElement.removeEventListener("pointerdown", handlePointerDown)
       renderer.domElement.removeEventListener("pointermove", handlePointerMove)
       renderer.domElement.removeEventListener("pointerup", handlePointerUp)
+      controls.removeEventListener("start", handleControlStart)
       clearSplitHalves()
       clearGroup(landGroup)
       clearGroup(overlay)

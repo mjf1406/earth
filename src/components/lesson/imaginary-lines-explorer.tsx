@@ -3,6 +3,10 @@ import { useState } from "react"
 
 import { GlobeCanvas } from "@/components/earth/globe-canvas"
 import { LineSwatch } from "@/components/earth/line-swatch"
+import {
+  ConceptExplorerLayout,
+  ConceptKeyword,
+} from "@/components/lesson/concept-explorer-layout"
 import { Button } from "@/components/ui/button"
 import { nearestNamedLineOnGlobe } from "@/lib/earth/date-line"
 import {
@@ -37,6 +41,9 @@ type ExplorerInfo =
   | { kind: "line"; id: NamedLineId }
   | { kind: "timezone"; offset: number }
 
+const BODY_TEXT =
+  "text-base leading-relaxed text-sidebar-foreground/85 lg:text-lg"
+
 export function ImaginaryLinesExplorer() {
   const [showLatitudeLines, setShowLatitudeLines] = useState(false)
   const [showLongitudeLines, setShowLongitudeLines] = useState(false)
@@ -48,9 +55,9 @@ export function ImaginaryLinesExplorer() {
     info?.kind === "line" ? NAMED_LINE_STYLES[info.id] : undefined
 
   return (
-    <div className="relative flex min-h-0 flex-1 flex-col bg-[#07141f]">
-      <h1 className="sr-only">Imaginary Lines</h1>
-      <div className="relative min-h-0 flex-1">
+    <ConceptExplorerLayout
+      title="Imaginary Lines"
+      visual={
         <GlobeCanvas
           showEquator
           showPrimeMeridian
@@ -84,13 +91,33 @@ export function ImaginaryLinesExplorer() {
             }
           }}
         />
-      </div>
-      <div className="pointer-events-none absolute inset-x-2 bottom-2 z-10 md:inset-x-6 md:bottom-3">
-        <div className="pointer-events-auto mx-auto flex max-h-[min(52svh,32rem)] w-full max-w-3xl flex-col gap-2 overflow-y-auto rounded-2xl border border-white/15 bg-[#0f172a]/92 px-3 py-2.5 text-white shadow-xl backdrop-blur-md md:gap-3 md:px-4 md:py-3 lg:max-w-4xl">
-          <h2 className="font-heading text-xl text-white lg:text-2xl">
+      }
+      sidebar={
+        <>
+          <h2 className="font-heading text-xl text-sidebar-foreground lg:text-2xl">
             Imaginary Lines
           </h2>
-          <p className="text-base leading-relaxed text-white/85 lg:text-lg">
+          <div className="space-y-2">
+            <p className={BODY_TEXT}>
+              An imaginary line is a line people agreed to draw on maps and
+              globes. You cannot see these lines on real Earth. The{" "}
+              <ConceptKeyword word="equator" />, the{" "}
+              <ConceptKeyword word="prime meridian" />, and the other named
+              lines on this globe are all imaginary lines.
+            </p>
+            <p className={BODY_TEXT}>
+              They exist so we can measure north and south with{" "}
+              <ConceptKeyword word="latitude" />, measure east and west with{" "}
+              <ConceptKeyword word="longitude" />, name a place, and keep time
+              and dates.
+            </p>
+            <p className={BODY_TEXT}>
+              We call them imaginary because they are ideas. They are not
+              painted on the ground, carved into the land, or floating in the
+              ocean.
+            </p>
+          </div>
+          <p className={BODY_TEXT}>
             Click a line on the globe, or a name below, to learn what it is.
           </p>
           <ul className="flex flex-wrap gap-2">
@@ -100,10 +127,10 @@ export function ImaginaryLinesExplorer() {
                 <li key={id}>
                   <button
                     type="button"
-                    className={`inline-flex cursor-pointer items-center gap-2 rounded-full border px-2.5 py-1 text-sm text-white hover:bg-white/10 ${
+                    className={`inline-flex cursor-pointer items-center gap-2 rounded-full border px-2.5 py-1 text-sm text-sidebar-foreground hover:bg-sidebar-accent ${
                       info?.kind === "line" && info.id === id
-                        ? "border-white bg-white/20"
-                        : "border-white/20 bg-white/5"
+                        ? "border-sidebar-foreground bg-sidebar-accent"
+                        : "border-sidebar-border bg-sidebar-accent/40"
                     }`}
                     aria-pressed={info?.kind === "line" && info.id === id}
                     onClick={() => {
@@ -127,11 +154,6 @@ export function ImaginaryLinesExplorer() {
               type="button"
               size="sm"
               variant={showLatitudeLines ? "default" : "outline"}
-              className={
-                showLatitudeLines
-                  ? undefined
-                  : "border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
-              }
               aria-pressed={showLatitudeLines}
               onClick={() => setShowLatitudeLines((shown) => !shown)}
             >
@@ -141,11 +163,6 @@ export function ImaginaryLinesExplorer() {
               type="button"
               size="sm"
               variant={showLongitudeLines ? "default" : "outline"}
-              className={
-                showLongitudeLines
-                  ? undefined
-                  : "border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
-              }
               aria-pressed={showLongitudeLines}
               onClick={() => setShowLongitudeLines((shown) => !shown)}
             >
@@ -155,11 +172,6 @@ export function ImaginaryLinesExplorer() {
               type="button"
               size="sm"
               variant={showTimezones ? "default" : "outline"}
-              className={
-                showTimezones
-                  ? undefined
-                  : "border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
-              }
               aria-pressed={showTimezones}
               onClick={() => setShowTimezones((shown) => !shown)}
             >
@@ -167,13 +179,13 @@ export function ImaginaryLinesExplorer() {
             </Button>
           </div>
           {selectedLine ? (
-            <p className="text-base leading-relaxed text-white lg:text-lg">
+            <p className="text-base leading-relaxed text-sidebar-foreground lg:text-lg">
               <span className="font-semibold">{selectedLine.label}. </span>
               {GLOSSARY[NAMED_LINE_GLOSSARY[selectedLine.id]]}
             </p>
           ) : null}
           {info?.kind === "timezone" ? (
-            <p className="text-base leading-relaxed text-white lg:text-lg">
+            <p className="text-base leading-relaxed text-sidebar-foreground lg:text-lg">
               <span className="font-semibold">
                 {formatUtcOffset(info.offset)}.{" "}
               </span>
@@ -188,8 +200,8 @@ export function ImaginaryLinesExplorer() {
               Open the lesson
             </Link>
           </Button>
-        </div>
-      </div>
-    </div>
+        </>
+      }
+    />
   )
 }

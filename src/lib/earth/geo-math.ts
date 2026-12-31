@@ -129,6 +129,29 @@ export function xyzToLatLon(x: number, y: number, z: number): LatLon {
   return { lat, lon }
 }
 
+export const GLOBE_CAMERA_FOV_DEG = 45
+export const GLOBE_FOCUS_PADDING = 1.1
+export const GLOBE_ORBIT_MIN_DISTANCE = 1.6
+export const GLOBE_ORBIT_MAX_DISTANCE = 6.5
+
+/** Camera distance that keeps a unit globe inside the view for this aspect. */
+export function globeFitDistance(
+  aspect: number,
+  fovDeg = GLOBE_CAMERA_FOV_DEG,
+  radius = 1,
+  padding = GLOBE_FOCUS_PADDING
+) {
+  const safeAspect = aspect > 0 ? aspect : 1
+  const halfVertical = ((fovDeg / 2) * Math.PI) / 180
+  const halfHorizontal = Math.atan(Math.tan(halfVertical) * safeAspect)
+  const halfLimit = Math.min(halfVertical, halfHorizontal)
+  const distance = (radius / Math.sin(halfLimit)) * padding
+  return Math.min(
+    GLOBE_ORBIT_MAX_DISTANCE,
+    Math.max(GLOBE_ORBIT_MIN_DISTANCE, distance)
+  )
+}
+
 export function hemispheresFor(lat: number, lon: number): HemisphereId[] {
   const wrapped = wrapLongitude(lon)
   const northSouth: HemisphereId = lat >= 0 ? "north" : "south"

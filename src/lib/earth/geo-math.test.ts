@@ -4,6 +4,7 @@ import {
   continentFromNaturalEarth,
   formatLatLon,
   formatUtcOffset,
+  globeFitDistance,
   hemispheresFor,
   latLonToXyz,
   nearestNamedLine,
@@ -82,5 +83,15 @@ describe("geo math", () => {
     expect(nearestNamedLine({ lat: -66, lon: 20 }, 4)).toBe("antarctic-circle")
     expect(nearestNamedLine({ lat: 10, lon: 179 }, 4)).toBeNull()
     expect(nearestNamedLine({ lat: 40, lon: 40 }, 4)).toBeNull()
+  })
+
+  it("pulls the camera back as the canvas gets narrower", () => {
+    const wide = globeFitDistance(1536 / 1024)
+    const half = globeFitDistance(576 / 1024)
+    const mobile = globeFitDistance(390 / 728)
+    expect(wide).toBeGreaterThan(2.55)
+    expect(half).toBeGreaterThan(wide)
+    expect(mobile).toBeGreaterThan(half)
+    expect(mobile).toBeLessThanOrEqual(6.5)
   })
 })

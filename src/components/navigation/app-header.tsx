@@ -4,6 +4,7 @@ import { Link } from "@tanstack/react-router"
 import { MenuIcon } from "lucide-react"
 
 import { EarthyLogo } from "@/components/earth/earthy-logo"
+import { useAppHeaderSlots } from "@/components/navigation/app-header-slots"
 import { ThemeToggle } from "@/components/theme/theme-toggle"
 import {
   Accordion,
@@ -28,6 +29,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet"
+import { useIsMobile } from "@/hooks/use-mobile"
 import { APP_NAME } from "@/lib/constants"
 import {
   mainNav,
@@ -205,8 +207,17 @@ function MobileMainNavSheet() {
   )
 }
 
+function headerSlotClass(occupied: boolean) {
+  return cn(
+    "flex min-h-9 items-center",
+    occupied ? "min-w-9" : "pointer-events-none max-w-0 min-w-0 opacity-0"
+  )
+}
+
 export function AppHeader() {
   const isCompactNav = useIsCompactNav()
+  const isMobile = useIsMobile()
+  const { setLeftMount, leftSlotOccupied } = useAppHeaderSlots()
 
   const navTriggerClass = cn(
     navigationMenuTriggerStyle(),
@@ -217,13 +228,23 @@ export function AppHeader() {
     <header className="fixed inset-x-0 top-0 z-30 h-(--app-header-h) border-b bg-background/70 text-sm shadow-sm backdrop-blur">
       {isCompactNav ? (
         <div className="flex h-full items-center gap-2 px-2 sm:px-3">
+          {isMobile ? null : (
+            <div
+              ref={setLeftMount}
+              className={headerSlotClass(leftSlotOccupied)}
+            />
+          )}
           <MobileMainNavSheet />
           <BrandLink />
           <div className="min-w-0 flex-1" aria-hidden />
           <ThemeToggle />
         </div>
       ) : (
-        <div className="grid h-full grid-cols-[auto_1fr_auto] items-center gap-2 px-2 sm:px-3">
+        <div className="grid h-full grid-cols-[auto_auto_1fr_auto] items-center gap-2 px-2 sm:px-3">
+          <div
+            ref={setLeftMount}
+            className={headerSlotClass(leftSlotOccupied)}
+          />
           <BrandLink />
           <nav
             className="flex min-w-0 flex-wrap items-center justify-center gap-x-1 gap-y-0.5 sm:gap-2"

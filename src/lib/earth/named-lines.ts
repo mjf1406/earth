@@ -1,11 +1,15 @@
 import type { NamedLineId } from "./geo-math"
 import {
+  ANTARCTIC_CIRCLE_LAT,
   ANTARCTIC_CIRCLE_LINE,
+  ARCTIC_CIRCLE_LAT,
   ARCTIC_CIRCLE_LINE,
   DATE_LINE,
   EQUATOR_LINE,
   PRIME_MERIDIAN_LINE,
+  TROPIC_CANCER_LAT,
   TROPIC_CANCER_LINE,
+  TROPIC_CAPRICORN_LAT,
   TROPIC_CAPRICORN_LINE,
 } from "./earth-style"
 
@@ -115,11 +119,11 @@ export const NAMED_LINE_FOCUS: Record<
   NamedLineId,
   { lat: number; lon: number }
 > = {
-  equator: { lat: 8, lon: 15 },
-  "prime-meridian": { lat: 16, lon: 34 },
-  "tropic-of-cancer": { lat: 26, lon: 20 },
-  "tropic-of-capricorn": { lat: -18, lon: 25 },
-  "arctic-circle": { lat: 68, lon: -20 },
-  "antarctic-circle": { lat: -72, lon: 20 },
-  "international-date-line": { lat: 8, lon: -142 },
+  equator: { lat: 0, lon: 20 },
+  "prime-meridian": { lat: 18, lon: 0 },
+  "tropic-of-cancer": { lat: TROPIC_CANCER_LAT, lon: 20 },
+  "tropic-of-capricorn": { lat: TROPIC_CAPRICORN_LAT, lon: 25 },
+  "arctic-circle": { lat: ARCTIC_CIRCLE_LAT + 4, lon: -20 },
+  "antarctic-circle": { lat: ANTARCTIC_CIRCLE_LAT - 4, lon: 20 },
+  "international-date-line": { lat: 0, lon: -160 },
 }
