@@ -12,7 +12,7 @@ import { useEarthMapData } from "@/components/teachers/use-earth-map-data"
 import { ConceptExplorerLayout } from "@/components/lesson/concept-explorer-layout"
 import { SegmentedToggle } from "@/components/lesson/segmented-toggle"
 import { Button } from "@/components/ui/button"
-import { createCoordinateHuntGenerator } from "@/lib/teachers/coordinate-hunt-client"
+import { createWorksheetPuzzleGenerator } from "@/lib/teachers/worksheet-puzzle-client"
 import {
   randomCoordinateHuntSeed,
   type CoordinateHuntSheet as HuntSheet,
@@ -47,7 +47,7 @@ export function CoordinateHuntActivity() {
   const [generating, setGenerating] = useState(false)
   const [generateError, setGenerateError] = useState(false)
   const generatorRef = useRef<ReturnType<
-    typeof createCoordinateHuntGenerator
+    typeof createWorksheetPuzzleGenerator
   > | null>(null)
 
   useEffect(() => {
@@ -59,7 +59,7 @@ export function CoordinateHuntActivity() {
   }, [navigate, seed])
 
   useEffect(() => {
-    const generator = createCoordinateHuntGenerator()
+    const generator = createWorksheetPuzzleGenerator()
     generatorRef.current = generator
     return () => {
       generator.dispose()
@@ -84,7 +84,7 @@ export function CoordinateHuntActivity() {
     setGenerating(true)
     setGenerateError(false)
     generator
-      .generate(seed, mode)
+      .generateHunt(seed, mode)
       .then((sheet) => {
         if (cancelled) return
         setHunt(sheet)

@@ -14,6 +14,12 @@ import {
   PAGE_MARGIN_MM,
   type PageSize,
 } from "@/lib/teachers/page-size"
+import {
+  mulberry32,
+  parseWorksheetSeed,
+  randomWorksheetSeed,
+  shuffle,
+} from "@/lib/teachers/seeded-random"
 import type { MapBox } from "@/lib/teachers/worksheet-map"
 
 export type HuntMode = "plot" | "read" | "mix"
@@ -50,19 +56,11 @@ const ITEM_COUNT = 8
 const candidateCache = new WeakMap<HuntData, HuntCandidate[]>()
 
 export function parseCoordinateHuntSeed(value: unknown): number | undefined {
-  const seed =
-    typeof value === "number"
-      ? value
-      : typeof value === "string"
-        ? Number(value)
-        : Number.NaN
-  if (!Number.isInteger(seed) || seed < 1 || seed > 999_999_999)
-    return undefined
-  return seed
+  return parseWorksheetSeed(value)
 }
 
 export function randomCoordinateHuntSeed(): number {
-  return 1 + Math.floor(Math.random() * 999_999_999)
+  return randomWorksheetSeed()
 }
 
 export function huntTasks(mode: HuntMode): HuntTask[] {
@@ -105,6 +103,12 @@ export function huntPointIsClear(
 ): HuntCandidate | null {
   return classifyPoint(point, data)
 }
+
+export function clearHuntCandidates(data: HuntData): HuntCandidate[] {
+  return candidatePoints(data)
+}
+
+export type { HuntCandidate }
 
 export function coordinateHuntLayout(page: PageSize): {
   map: MapBox
@@ -276,26 +280,4 @@ function inBox(
   east: number
 ): boolean {
   return lat >= south && lat <= north && lon >= west && lon <= east
-}
-
-function shuffle<T>(items: readonly T[], random: () => number): T[] {
-  const next = [...items]
-  for (let index = next.length - 1; index > 0; index -= 1) {
-    const swap = Math.floor(random() * (index + 1))
-    const current = next[index]!
-    next[index] = next[swap]!
-    next[swap] = current
-  }
-  return next
-}
-
-function mulberry32(seed: number): () => number {
-  let state = seed >>> 0
-  return () => {
-    state += 0x6d2b79f5
-    let next = state
-    next = Math.imul(next ^ (next >>> 15), next | 1)
-    next ^= next + Math.imul(next ^ (next >>> 7), next | 61)
-    return ((next ^ (next >>> 14)) >>> 0) / 4294967296
-  }
 }

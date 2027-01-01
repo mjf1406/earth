@@ -1,14 +1,8 @@
-import { useId, useMemo } from "react"
-
 import {
-  WORKSHEET_COAST,
-  WORKSHEET_ICE,
   WORKSHEET_INK,
-  WORKSHEET_LAND,
-  WORKSHEET_OCEAN,
   WorksheetFrame,
 } from "@/components/teachers/worksheet-frame"
-import { formatLatitude, formatLongitude } from "@/lib/earth/geo-math"
+import { WorksheetGridMap } from "@/components/teachers/worksheet-grid-map"
 import type { LandPolygon } from "@/lib/earth/land"
 import { PAGE_MARGIN_MM, type PageSize } from "@/lib/teachers/page-size"
 import {
@@ -16,18 +10,7 @@ import {
   type CoordinateHuntSheet,
   type HuntItem,
 } from "@/lib/teachers/coordinate-hunt"
-import {
-  drawWorksheetMap,
-  equirectangularProjection,
-  linePath,
-  meridianPoints,
-  parallelPoints,
-  projectLonLat,
-} from "@/lib/teachers/worksheet-map"
-
-const GRID = "#94a3b8"
-const EQUATOR = "#9f1239"
-const MERIDIAN = "#92400e"
+import { projectLonLat } from "@/lib/teachers/worksheet-map"
 
 export function CoordinateHuntSheet({
   page,
@@ -45,17 +28,6 @@ export function CoordinateHuntSheet({
   preview?: boolean
 }) {
   const layout = coordinateHuntLayout(page)
-  const projection = useMemo(
-    () => equirectangularProjection(layout.map),
-    [layout.map]
-  )
-  const drawing = useMemo(
-    () => drawWorksheetMap(projection, land, lakes),
-    [lakes, land, projection]
-  )
-  const clipId = useId().replace(/:/g, "")
-  const lats = gridValues(-80, 80)
-  const lons = gridValues(-180, 170)
 
   return (
     <WorksheetFrame
@@ -68,108 +40,17 @@ export function CoordinateHuntSheet({
         answerKey ? "Coordinate hunt answer key" : "Coordinate hunt worksheet"
       }
     >
-      <defs>
-        <clipPath id={clipId}>
-          <rect
-            x={layout.map.x}
-            y={layout.map.y}
-            width={layout.map.width}
-            height={layout.map.height}
-          />
-        </clipPath>
-      </defs>
-      <rect
-        x={layout.map.x}
-        y={layout.map.y}
-        width={layout.map.width}
-        height={layout.map.height}
-        fill={WORKSHEET_OCEAN}
-        stroke={WORKSHEET_INK}
-        strokeWidth="0.3"
-      />
-      <g clipPath={`url(#${clipId})`}>
-        {drawing.land.map((path, index) => (
-          <path
-            key={`land-${index}`}
-            d={path.d}
-            fill={path.ice ? WORKSHEET_ICE : WORKSHEET_LAND}
-            stroke={WORKSHEET_COAST}
-            strokeWidth="0.15"
-          />
-        ))}
-        {drawing.lakes.map((path, index) => (
-          <path
-            key={`lake-${index}`}
-            d={path.d}
-            fill={WORKSHEET_OCEAN}
-            stroke={WORKSHEET_COAST}
-            strokeWidth="0.12"
-          />
-        ))}
-        {lats.map((lat) => (
-          <path
-            key={`lat-${lat}`}
-            d={linePath(projection, parallelPoints(lat))}
-            fill="none"
-            stroke={lat === 0 ? EQUATOR : GRID}
-            strokeWidth={lat === 0 ? 0.55 : 0.16}
-          />
-        ))}
-        {lons.map((lon) => (
-          <path
-            key={`lon-${lon}`}
-            d={linePath(projection, meridianPoints(lon))}
-            fill="none"
-            stroke={lon === 0 ? MERIDIAN : GRID}
-            strokeWidth={lon === 0 ? 0.55 : 0.16}
-          />
-        ))}
-        {hunt.items.map((item) => {
-          const showPin = answerKey || item.task === "read"
-          if (!showPin) return null
-          return (
-            <HuntPin key={item.letter} item={item} projection={projection} />
-          )
-        })}
-      </g>
-      {lats
-        .filter((lat) => lat % 20 === 0)
-        .map((lat) => {
-          const point = projectLonLat(projection, -180, lat)
-          if (!point) return null
-          return (
-            <text
-              key={`lat-label-${lat}`}
-              x={layout.map.x - 1.4}
-              y={point.y + 0.8}
-              textAnchor="end"
-              fill={WORKSHEET_INK}
-              fontSize="2.2"
-              fontFamily="Space Grotesk, sans-serif"
-            >
-              {formatLatitude(lat)}
-            </text>
-          )
-        })}
-      {lons
-        .filter((lon) => lon % 30 === 0)
-        .map((lon) => {
-          const point = projectLonLat(projection, lon, -90)
-          if (!point) return null
-          return (
-            <text
-              key={`lon-label-${lon}`}
-              x={point.x}
-              y={layout.map.y + layout.map.height + 3.4}
-              textAnchor="middle"
-              fill={WORKSHEET_INK}
-              fontSize="2.1"
-              fontFamily="Space Grotesk, sans-serif"
-            >
-              {formatLongitude(lon)}
-            </text>
-          )
-        })}
+      <WorksheetGridMap box={layout.map} land={land} lakes={lakes}>
+        {(projection) =>
+          hunt.items.map((item) => {
+            const showPin = answerKey || item.task === "read"
+            if (!showPin) return null
+            return (
+              <HuntPin key={item.letter} item={item} projection={projection} />
+            )
+          })
+        }
+      </WorksheetGridMap>
       <HuntList
         items={hunt.items}
         answerKey={answerKey}
@@ -186,7 +67,7 @@ function HuntPin({
   projection,
 }: {
   item: HuntItem
-  projection: ReturnType<typeof equirectangularProjection>
+  projection: Parameters<typeof projectLonLat>[0]
 }) {
   const point = projectLonLat(projection, item.point.lon, item.point.lat)
   if (!point) return null
@@ -264,10 +145,4 @@ function HuntList({
       })}
     </g>
   )
-}
-
-function gridValues(min: number, max: number): number[] {
-  const values: number[] = []
-  for (let value = min; value <= max; value += 10) values.push(value)
-  return values
 }

@@ -23,9 +23,10 @@ function WorksheetsPage() {
             Worksheets
           </h1>
           <p className="leading-relaxed text-muted-foreground">
-            Printable labeling and coordinate sheets. Label continents and
-            oceans, color an outline map, hunt latitude and longitude, or name
-            the imaginary lines.
+            Printable labeling, hemisphere, map, and coordinate sheets. Label
+            continents and oceans, sort hemispheres, trace a named line, compare
+            maps, hunt latitude and longitude, follow a voyage, or dig through
+            the Earth.
           </p>
         </header>
         <div className="grid gap-4 sm:grid-cols-2">
@@ -67,6 +68,73 @@ function WorksheetsPage() {
                 <CardDescription>
                   Label the equator, prime meridian, tropics, polar circles, and
                   date line. No latitude or longitude grid.
+                </CardDescription>
+              </CardHeader>
+            </Card>
+          </Link>
+          <Link
+            to="/teachers/worksheets/hemisphere-sort"
+            className="block h-full"
+          >
+            <Card className="h-full transition-colors hover:bg-muted/40">
+              <CardHeader>
+                <CardTitle>Hemisphere Sort</CardTitle>
+                <CardDescription>
+                  Shade north and south, then east and west. Mark which
+                  hemispheres each continent belongs to.
+                </CardDescription>
+              </CardHeader>
+            </Card>
+          </Link>
+          <Link
+            to="/teachers/worksheets/line-crossers"
+            className="block h-full"
+          >
+            <Card className="h-full transition-colors hover:bg-muted/40">
+              <CardHeader>
+                <CardTitle>Line Crossers</CardTitle>
+                <CardDescription>
+                  Trace the equator, a tropic, or the prime meridian and list
+                  the continents and oceans it crosses, in order.
+                </CardDescription>
+              </CardHeader>
+            </Card>
+          </Link>
+          <Link
+            to="/teachers/worksheets/map-detective"
+            className="block h-full"
+          >
+            <Card className="h-full transition-colors hover:bg-muted/40">
+              <CardHeader>
+                <CardTitle>Map Detective</CardTitle>
+                <CardDescription>
+                  Compare Greenland and Africa on Mercator and on Equal Earth or
+                  Gall–Peters. Write what each map keeps and changes.
+                </CardDescription>
+              </CardHeader>
+            </Card>
+          </Link>
+          <Link to="/teachers/worksheets/voyage-log" className="block h-full">
+            <Card className="h-full transition-colors hover:bg-muted/40">
+              <CardHeader>
+                <CardTitle>Voyage Log</CardTitle>
+                <CardDescription>
+                  Follow two voyages on a 10° grid. Shuffle for a new sheet and
+                  print the answer key.
+                </CardDescription>
+              </CardHeader>
+            </Card>
+          </Link>
+          <Link
+            to="/teachers/worksheets/dig-through-the-earth"
+            className="block h-full"
+          >
+            <Card className="h-full transition-colors hover:bg-muted/40">
+              <CardHeader>
+                <CardTitle>Dig Through the Earth</CardTitle>
+                <CardDescription>
+                  Find the point on the opposite side of the globe. Shuffle for
+                  a new sheet and print the answer key.
                 </CardDescription>
               </CardHeader>
             </Card>

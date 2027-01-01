@@ -28,6 +28,67 @@ const data: HuntData = {
 }
 
 describe("coordinate hunt", () => {
+  it("reprints seed 42 as the same mix sheet", () => {
+    const sheet = generateCoordinateHunt(42, "mix", data)
+    expect(
+      sheet.items.map((item) => ({
+        letter: item.letter,
+        task: item.task,
+        coordinates: item.coordinates,
+        place: item.place,
+      }))
+    ).toEqual([
+      {
+        letter: "A",
+        task: "plot",
+        coordinates: "20° N, 100° W",
+        place: "North America",
+      },
+      {
+        letter: "B",
+        task: "plot",
+        coordinates: "20° S, 160° W",
+        place: "Pacific Ocean",
+      },
+      {
+        letter: "C",
+        task: "plot",
+        coordinates: "30° S, 70° E",
+        place: "Indian Ocean",
+      },
+      {
+        letter: "D",
+        task: "plot",
+        coordinates: "60° N, 70° E",
+        place: "Asia",
+      },
+      {
+        letter: "E",
+        task: "read",
+        coordinates: "20° S, 20° E",
+        place: "Africa",
+      },
+      {
+        letter: "F",
+        task: "read",
+        coordinates: "40° S, 30° E",
+        place: "Indian Ocean",
+      },
+      {
+        letter: "G",
+        task: "read",
+        coordinates: "60° N, 30° W",
+        place: "Atlantic Ocean",
+      },
+      {
+        letter: "H",
+        task: "read",
+        coordinates: "40° N, 100° E",
+        place: "Asia",
+      },
+    ])
+  }, 20000)
+
   it("builds the same sheet from the same seed", () => {
     const first = generateCoordinateHunt(42, "mix", data)
     const second = generateCoordinateHunt(42, "mix", data)

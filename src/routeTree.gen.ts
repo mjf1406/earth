@@ -41,7 +41,12 @@ import { Route as AppTeachersActivitiesPaperGlobeIndexRouteImport } from './rout
 import { Route as AppTeachersActivitiesTrueSizeIndexRouteImport } from './routes/_app/teachers/activities/true-size/index'
 import { Route as AppTeachersWorksheetsContinentsOceansIndexRouteImport } from './routes/_app/teachers/worksheets/continents-oceans/index'
 import { Route as AppTeachersWorksheetsCoordinateHuntIndexRouteImport } from './routes/_app/teachers/worksheets/coordinate-hunt/index'
+import { Route as AppTeachersWorksheetsDigThroughTheEarthIndexRouteImport } from './routes/_app/teachers/worksheets/dig-through-the-earth/index'
+import { Route as AppTeachersWorksheetsHemisphereSortIndexRouteImport } from './routes/_app/teachers/worksheets/hemisphere-sort/index'
 import { Route as AppTeachersWorksheetsImaginaryLinesIndexRouteImport } from './routes/_app/teachers/worksheets/imaginary-lines/index'
+import { Route as AppTeachersWorksheetsLineCrossersIndexRouteImport } from './routes/_app/teachers/worksheets/line-crossers/index'
+import { Route as AppTeachersWorksheetsMapDetectiveIndexRouteImport } from './routes/_app/teachers/worksheets/map-detective/index'
+import { Route as AppTeachersWorksheetsVoyageLogIndexRouteImport } from './routes/_app/teachers/worksheets/voyage-log/index'
 
 const AppRouteRoute = AppRouteRouteImport.update({
   id: '/_app',
@@ -224,10 +229,40 @@ const AppTeachersWorksheetsCoordinateHuntIndexRoute =
     path: '/teachers/worksheets/coordinate-hunt/',
     getParentRoute: () => AppRouteRoute,
   } as any)
+const AppTeachersWorksheetsDigThroughTheEarthIndexRoute =
+  AppTeachersWorksheetsDigThroughTheEarthIndexRouteImport.update({
+    id: '/teachers/worksheets/dig-through-the-earth/',
+    path: '/teachers/worksheets/dig-through-the-earth/',
+    getParentRoute: () => AppRouteRoute,
+  } as any)
+const AppTeachersWorksheetsHemisphereSortIndexRoute =
+  AppTeachersWorksheetsHemisphereSortIndexRouteImport.update({
+    id: '/teachers/worksheets/hemisphere-sort/',
+    path: '/teachers/worksheets/hemisphere-sort/',
+    getParentRoute: () => AppRouteRoute,
+  } as any)
 const AppTeachersWorksheetsImaginaryLinesIndexRoute =
   AppTeachersWorksheetsImaginaryLinesIndexRouteImport.update({
     id: '/teachers/worksheets/imaginary-lines/',
     path: '/teachers/worksheets/imaginary-lines/',
+    getParentRoute: () => AppRouteRoute,
+  } as any)
+const AppTeachersWorksheetsLineCrossersIndexRoute =
+  AppTeachersWorksheetsLineCrossersIndexRouteImport.update({
+    id: '/teachers/worksheets/line-crossers/',
+    path: '/teachers/worksheets/line-crossers/',
+    getParentRoute: () => AppRouteRoute,
+  } as any)
+const AppTeachersWorksheetsMapDetectiveIndexRoute =
+  AppTeachersWorksheetsMapDetectiveIndexRouteImport.update({
+    id: '/teachers/worksheets/map-detective/',
+    path: '/teachers/worksheets/map-detective/',
+    getParentRoute: () => AppRouteRoute,
+  } as any)
+const AppTeachersWorksheetsVoyageLogIndexRoute =
+  AppTeachersWorksheetsVoyageLogIndexRouteImport.update({
+    id: '/teachers/worksheets/voyage-log/',
+    path: '/teachers/worksheets/voyage-log/',
     getParentRoute: () => AppRouteRoute,
   } as any)
 
@@ -262,7 +297,12 @@ export interface FileRoutesByFullPath {
   '/teachers/activities/true-size/': typeof AppTeachersActivitiesTrueSizeIndexRoute
   '/teachers/worksheets/continents-oceans/': typeof AppTeachersWorksheetsContinentsOceansIndexRoute
   '/teachers/worksheets/coordinate-hunt/': typeof AppTeachersWorksheetsCoordinateHuntIndexRoute
+  '/teachers/worksheets/dig-through-the-earth/': typeof AppTeachersWorksheetsDigThroughTheEarthIndexRoute
+  '/teachers/worksheets/hemisphere-sort/': typeof AppTeachersWorksheetsHemisphereSortIndexRoute
   '/teachers/worksheets/imaginary-lines/': typeof AppTeachersWorksheetsImaginaryLinesIndexRoute
+  '/teachers/worksheets/line-crossers/': typeof AppTeachersWorksheetsLineCrossersIndexRoute
+  '/teachers/worksheets/map-detective/': typeof AppTeachersWorksheetsMapDetectiveIndexRoute
+  '/teachers/worksheets/voyage-log/': typeof AppTeachersWorksheetsVoyageLogIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof WebIndexRoute
@@ -295,7 +335,12 @@ export interface FileRoutesByTo {
   '/teachers/activities/true-size': typeof AppTeachersActivitiesTrueSizeIndexRoute
   '/teachers/worksheets/continents-oceans': typeof AppTeachersWorksheetsContinentsOceansIndexRoute
   '/teachers/worksheets/coordinate-hunt': typeof AppTeachersWorksheetsCoordinateHuntIndexRoute
+  '/teachers/worksheets/dig-through-the-earth': typeof AppTeachersWorksheetsDigThroughTheEarthIndexRoute
+  '/teachers/worksheets/hemisphere-sort': typeof AppTeachersWorksheetsHemisphereSortIndexRoute
   '/teachers/worksheets/imaginary-lines': typeof AppTeachersWorksheetsImaginaryLinesIndexRoute
+  '/teachers/worksheets/line-crossers': typeof AppTeachersWorksheetsLineCrossersIndexRoute
+  '/teachers/worksheets/map-detective': typeof AppTeachersWorksheetsMapDetectiveIndexRoute
+  '/teachers/worksheets/voyage-log': typeof AppTeachersWorksheetsVoyageLogIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -331,7 +376,12 @@ export interface FileRoutesById {
   '/_app/teachers/activities/true-size/': typeof AppTeachersActivitiesTrueSizeIndexRoute
   '/_app/teachers/worksheets/continents-oceans/': typeof AppTeachersWorksheetsContinentsOceansIndexRoute
   '/_app/teachers/worksheets/coordinate-hunt/': typeof AppTeachersWorksheetsCoordinateHuntIndexRoute
+  '/_app/teachers/worksheets/dig-through-the-earth/': typeof AppTeachersWorksheetsDigThroughTheEarthIndexRoute
+  '/_app/teachers/worksheets/hemisphere-sort/': typeof AppTeachersWorksheetsHemisphereSortIndexRoute
   '/_app/teachers/worksheets/imaginary-lines/': typeof AppTeachersWorksheetsImaginaryLinesIndexRoute
+  '/_app/teachers/worksheets/line-crossers/': typeof AppTeachersWorksheetsLineCrossersIndexRoute
+  '/_app/teachers/worksheets/map-detective/': typeof AppTeachersWorksheetsMapDetectiveIndexRoute
+  '/_app/teachers/worksheets/voyage-log/': typeof AppTeachersWorksheetsVoyageLogIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -366,7 +416,12 @@ export interface FileRouteTypes {
     | '/teachers/activities/true-size/'
     | '/teachers/worksheets/continents-oceans/'
     | '/teachers/worksheets/coordinate-hunt/'
+    | '/teachers/worksheets/dig-through-the-earth/'
+    | '/teachers/worksheets/hemisphere-sort/'
     | '/teachers/worksheets/imaginary-lines/'
+    | '/teachers/worksheets/line-crossers/'
+    | '/teachers/worksheets/map-detective/'
+    | '/teachers/worksheets/voyage-log/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -399,7 +454,12 @@ export interface FileRouteTypes {
     | '/teachers/activities/true-size'
     | '/teachers/worksheets/continents-oceans'
     | '/teachers/worksheets/coordinate-hunt'
+    | '/teachers/worksheets/dig-through-the-earth'
+    | '/teachers/worksheets/hemisphere-sort'
     | '/teachers/worksheets/imaginary-lines'
+    | '/teachers/worksheets/line-crossers'
+    | '/teachers/worksheets/map-detective'
+    | '/teachers/worksheets/voyage-log'
   id:
     | '__root__'
     | '/_app'
@@ -434,7 +494,12 @@ export interface FileRouteTypes {
     | '/_app/teachers/activities/true-size/'
     | '/_app/teachers/worksheets/continents-oceans/'
     | '/_app/teachers/worksheets/coordinate-hunt/'
+    | '/_app/teachers/worksheets/dig-through-the-earth/'
+    | '/_app/teachers/worksheets/hemisphere-sort/'
     | '/_app/teachers/worksheets/imaginary-lines/'
+    | '/_app/teachers/worksheets/line-crossers/'
+    | '/_app/teachers/worksheets/map-detective/'
+    | '/_app/teachers/worksheets/voyage-log/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -668,11 +733,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppTeachersWorksheetsCoordinateHuntIndexRouteImport
       parentRoute: typeof AppRouteRoute
     }
+    '/_app/teachers/worksheets/dig-through-the-earth/': {
+      id: '/_app/teachers/worksheets/dig-through-the-earth/'
+      path: '/teachers/worksheets/dig-through-the-earth'
+      fullPath: '/teachers/worksheets/dig-through-the-earth/'
+      preLoaderRoute: typeof AppTeachersWorksheetsDigThroughTheEarthIndexRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
+    '/_app/teachers/worksheets/hemisphere-sort/': {
+      id: '/_app/teachers/worksheets/hemisphere-sort/'
+      path: '/teachers/worksheets/hemisphere-sort'
+      fullPath: '/teachers/worksheets/hemisphere-sort/'
+      preLoaderRoute: typeof AppTeachersWorksheetsHemisphereSortIndexRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
     '/_app/teachers/worksheets/imaginary-lines/': {
       id: '/_app/teachers/worksheets/imaginary-lines/'
       path: '/teachers/worksheets/imaginary-lines'
       fullPath: '/teachers/worksheets/imaginary-lines/'
       preLoaderRoute: typeof AppTeachersWorksheetsImaginaryLinesIndexRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
+    '/_app/teachers/worksheets/line-crossers/': {
+      id: '/_app/teachers/worksheets/line-crossers/'
+      path: '/teachers/worksheets/line-crossers'
+      fullPath: '/teachers/worksheets/line-crossers/'
+      preLoaderRoute: typeof AppTeachersWorksheetsLineCrossersIndexRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
+    '/_app/teachers/worksheets/map-detective/': {
+      id: '/_app/teachers/worksheets/map-detective/'
+      path: '/teachers/worksheets/map-detective'
+      fullPath: '/teachers/worksheets/map-detective/'
+      preLoaderRoute: typeof AppTeachersWorksheetsMapDetectiveIndexRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
+    '/_app/teachers/worksheets/voyage-log/': {
+      id: '/_app/teachers/worksheets/voyage-log/'
+      path: '/teachers/worksheets/voyage-log'
+      fullPath: '/teachers/worksheets/voyage-log/'
+      preLoaderRoute: typeof AppTeachersWorksheetsVoyageLogIndexRouteImport
       parentRoute: typeof AppRouteRoute
     }
   }
@@ -703,7 +803,12 @@ interface AppRouteRouteChildren {
   AppTeachersActivitiesTrueSizeIndexRoute: typeof AppTeachersActivitiesTrueSizeIndexRoute
   AppTeachersWorksheetsContinentsOceansIndexRoute: typeof AppTeachersWorksheetsContinentsOceansIndexRoute
   AppTeachersWorksheetsCoordinateHuntIndexRoute: typeof AppTeachersWorksheetsCoordinateHuntIndexRoute
+  AppTeachersWorksheetsDigThroughTheEarthIndexRoute: typeof AppTeachersWorksheetsDigThroughTheEarthIndexRoute
+  AppTeachersWorksheetsHemisphereSortIndexRoute: typeof AppTeachersWorksheetsHemisphereSortIndexRoute
   AppTeachersWorksheetsImaginaryLinesIndexRoute: typeof AppTeachersWorksheetsImaginaryLinesIndexRoute
+  AppTeachersWorksheetsLineCrossersIndexRoute: typeof AppTeachersWorksheetsLineCrossersIndexRoute
+  AppTeachersWorksheetsMapDetectiveIndexRoute: typeof AppTeachersWorksheetsMapDetectiveIndexRoute
+  AppTeachersWorksheetsVoyageLogIndexRoute: typeof AppTeachersWorksheetsVoyageLogIndexRoute
 }
 
 const AppRouteRouteChildren: AppRouteRouteChildren = {
@@ -742,8 +847,18 @@ const AppRouteRouteChildren: AppRouteRouteChildren = {
     AppTeachersWorksheetsContinentsOceansIndexRoute,
   AppTeachersWorksheetsCoordinateHuntIndexRoute:
     AppTeachersWorksheetsCoordinateHuntIndexRoute,
+  AppTeachersWorksheetsDigThroughTheEarthIndexRoute:
+    AppTeachersWorksheetsDigThroughTheEarthIndexRoute,
+  AppTeachersWorksheetsHemisphereSortIndexRoute:
+    AppTeachersWorksheetsHemisphereSortIndexRoute,
   AppTeachersWorksheetsImaginaryLinesIndexRoute:
     AppTeachersWorksheetsImaginaryLinesIndexRoute,
+  AppTeachersWorksheetsLineCrossersIndexRoute:
+    AppTeachersWorksheetsLineCrossersIndexRoute,
+  AppTeachersWorksheetsMapDetectiveIndexRoute:
+    AppTeachersWorksheetsMapDetectiveIndexRoute,
+  AppTeachersWorksheetsVoyageLogIndexRoute:
+    AppTeachersWorksheetsVoyageLogIndexRoute,
 }
 
 const AppRouteRouteWithChildren = AppRouteRoute._addFileChildren(
