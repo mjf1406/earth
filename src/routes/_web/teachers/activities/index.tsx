@@ -24,7 +24,7 @@ function ActivitiesPage() {
           </h1>
           <p className="leading-relaxed text-muted-foreground">
             Printable classroom activities. Fold a globe, play a coordinate
-            game, or compare true-size land with a Mercator map.
+            game, assemble a floor map, or rebuild Pangaea.
           </p>
         </header>
         <div className="grid gap-4 sm:grid-cols-2">
@@ -49,6 +49,28 @@ function ActivitiesPage() {
                 <CardDescription>
                   Fold a screen, hide ships on latitude and longitude crossings,
                   and call shots with a partner.
+                </CardDescription>
+              </CardHeader>
+            </Card>
+          </Link>
+          <Link to="/teachers/activities/floor-map" className="block h-full">
+            <Card className="h-full transition-colors hover:bg-muted/40">
+              <CardHeader>
+                <CardTitle>Giant Floor Map</CardTitle>
+                <CardDescription>
+                  Color coordinate tiles and assemble a world map on the
+                  classroom floor.
+                </CardDescription>
+              </CardHeader>
+            </Card>
+          </Link>
+          <Link to="/teachers/activities/pangaea" className="block h-full">
+            <Card className="h-full transition-colors hover:bg-muted/40">
+              <CardHeader>
+                <CardTitle>Pangaea Jigsaw</CardTitle>
+                <CardDescription>
+                  Cut out the landmasses and fit them back together with fossil
+                  clues.
                 </CardDescription>
               </CardHeader>
             </Card>

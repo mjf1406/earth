@@ -1,5 +1,4 @@
 import {
-  geoArea,
   geoAzimuthalEqualArea,
   geoMercator,
   geoPath,
@@ -10,7 +9,13 @@ import { continentShapePolygons } from "@/lib/earth/continent-shapes"
 import { continentFacts, formatContinentArea } from "@/lib/earth/continents"
 import type { CountryFeature } from "@/lib/earth/countries"
 import type { ContinentId } from "@/lib/earth/geo-math"
-import type { LandPolygon, LonLat } from "@/lib/earth/land"
+import type { LandPolygon } from "@/lib/earth/land"
+import {
+  coastlinePath,
+  largestLandmass,
+  largestPolygon,
+  ringCentroid,
+} from "@/lib/earth/landmass"
 import type { UnitSystem } from "@/lib/units"
 import {
   HEADING_MM,
@@ -86,91 +91,10 @@ const PIECE_AREA_KM2: Record<
   mexico: 2_000_000,
 }
 
-const HEMISPHERE_AREA = Math.PI * 2
 const PACK_GAP_MM = 6
 const NAME_BAND_MM = 5
 const AREA_BAND_MM = 5
 const GUESS_BOX_MM = 32
-
-function ringCentroid(ring: LonLat[]): LonLat {
-  let lon = 0
-  let lat = 0
-  for (const pair of ring) {
-    lon += pair[0]
-    lat += pair[1]
-  }
-  const count = ring.length || 1
-  return [lon / count, lat / count]
-}
-
-function sphericalArea(polygon: LandPolygon): number {
-  const area = geoArea({
-    type: "Polygon",
-    coordinates: [polygon.outer, ...polygon.holes],
-  })
-  return area > HEMISPHERE_AREA ? 4 * Math.PI - area : area
-}
-
-function largestPolygon(polygons: LandPolygon[]): LandPolygon | null {
-  let best: LandPolygon | null = null
-  let bestArea = -1
-  for (const polygon of polygons) {
-    const area = sphericalArea(polygon)
-    if (area > bestArea) {
-      bestArea = area
-      best = polygon
-    }
-  }
-  return best
-}
-
-function snapKey(point: LonLat): string {
-  return `${point[0].toFixed(3)},${point[1].toFixed(3)}`
-}
-
-function polygonsTouch(left: LandPolygon, right: LandPolygon): boolean {
-  const keys = new Set(left.outer.map(snapKey))
-  let shared = 0
-  for (const point of right.outer) {
-    if (!keys.has(snapKey(point))) continue
-    shared += 1
-    if (shared >= 2) return true
-  }
-  return false
-}
-
-function largestLandmass(polygons: LandPolygon[]): LandPolygon[] {
-  const remaining = polygons.map((_, index) => index)
-  const seen = new Set<number>()
-  let best: LandPolygon[] = []
-  let bestArea = -1
-  for (const start of remaining) {
-    if (seen.has(start)) continue
-    const stack = [start]
-    const component: LandPolygon[] = []
-    seen.add(start)
-    while (stack.length > 0) {
-      const index = stack.pop()!
-      const polygon = polygons[index]!
-      component.push(polygon)
-      for (const other of remaining) {
-        if (seen.has(other)) continue
-        if (!polygonsTouch(polygon, polygons[other]!)) continue
-        seen.add(other)
-        stack.push(other)
-      }
-    }
-    const area = component.reduce(
-      (sum, polygon) => sum + sphericalArea(polygon),
-      0
-    )
-    if (area > bestArea) {
-      bestArea = area
-      best = component
-    }
-  }
-  return best
-}
 
 function countryPolygons(
   countries: CountryFeature[],
@@ -279,36 +203,6 @@ function pieceCenter(piece: TrueSizePiece): { lon: number; lat: number } {
   const ring = largest?.outer ?? []
   const [lon, lat] = ringCentroid(ring)
   return { lon, lat }
-}
-
-function coastlinePath(
-  polygons: LandPolygon[],
-  path: ReturnType<typeof geoPath>
-): string[] {
-  const counts = new Map<string, { a: LonLat; b: LonLat; count: number }>()
-  for (const polygon of polygons) {
-    const ring = polygon.outer
-    for (let index = 0; index < ring.length; index += 1) {
-      const a = ring[index]!
-      const b = ring[(index + 1) % ring.length]!
-      const left = snapKey(a)
-      const right = snapKey(b)
-      const key = left < right ? `${left}|${right}` : `${right}|${left}`
-      const existing = counts.get(key)
-      if (existing) existing.count += 1
-      else counts.set(key, { a, b, count: 1 })
-    }
-  }
-  const parts: string[] = []
-  for (const edge of counts.values()) {
-    if (edge.count !== 1) continue
-    const d = path({
-      type: "LineString",
-      coordinates: [edge.a, edge.b],
-    })
-    if (d) parts.push(d)
-  }
-  return parts
 }
 
 function shiftPath(d: string, dx: number, dy: number): string {

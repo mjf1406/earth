@@ -7,7 +7,7 @@ import {
   glossaryDiagram,
 } from "./glossary-diagrams"
 
-const educationSvgs = import.meta.glob("../../../public/education/*.svg", {
+const educationSvgs = import.meta.glob("../../education/*.svg", {
   eager: true,
   query: "?raw",
   import: "default",
@@ -24,7 +24,7 @@ describe("glossary diagrams", () => {
       const match = Object.entries(educationSvgs).find(
         ([path]) => educationFileName(path) === file
       )
-      expect(match, `${file} should exist in public/education`).toBeDefined()
+      expect(match, `${file} should exist in src/education`).toBeDefined()
       expect(GLOSSARY_DIAGRAMS[word as keyof typeof GLOSSARY_DIAGRAMS]).toBe(
         match?.[1]
       )
