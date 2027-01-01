@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 124" aria-hidden="true"><defs><linearGradient id="volcano-magma" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#d9531e"/><stop offset="1" stop-color="#f2644b"/></linearGradient></defs>
+<rect x="24" y="82" width="192" height="24" fill="#8d6a4f"/><rect x="24" y="106" width="192" height="16" fill="#d9531e" opacity=".55"/>
+<path d="M58 82L108 30H132L182 82Z" fill="#4b4f58"/>
+<path d="M117 122V102Q92 100 98 92Q106 84 118 88V30H122V88Q136 84 142 92Q148 100 123 102V122Z" fill="url(#volcano-magma)"/>
+<g fill="currentColor" opacity=".35"><circle cx="118" cy="18" r="8"/><circle cx="129" cy="13" r="10"/><circle cx="142" cy="17" r="7"/></g><path d="M108 30q12 6 24 0l-4-4h-16Z" fill="#f2644b"/>
+<text x="170" y="56" text-anchor="start" font-family="Space Grotesk, system-ui, sans-serif" font-size="10" font-weight="600" fill="currentColor" >Melted rock</text><path d="M180 62L144 91" fill="none" stroke="currentColor" stroke-width="1.5" /><path transform="translate(144 91) rotate(141.14662565964667)" d="M0 0L-6-3.5V3.5Z" fill="currentColor"/></svg>

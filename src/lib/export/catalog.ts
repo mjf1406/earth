@@ -4,9 +4,13 @@ import {
   OCEAN_IDS,
   OCEAN_LABELS,
 } from "@/lib/earth/geo-math"
+import {
+  GLOSSARY_DIAGRAM_FILES,
+  type GlossaryDiagramWord,
+} from "@/lib/earth/glossary-diagrams"
 import { CLASSROOM_PROJECTIONS } from "@/lib/earth/projections"
 
-import type { ExportCatalogItem, ExportTopic } from "./types"
+import type { ExportCatalogItem, ExportTheme, ExportTopic } from "./types"
 
 function still(
   item: Omit<ExportCatalogItem, "kind" | "license"> & {
@@ -15,6 +19,44 @@ function still(
 ): ExportCatalogItem {
   return { kind: "still", license: "by-nc-4.0", ...item }
 }
+
+export function glossaryDiagramImageKey(
+  word: string,
+  theme: ExportTheme
+): string {
+  return `glossary-diagram:${word}:${theme}`
+}
+
+function glossaryDiagramId(word: string): string {
+  return `glossary-${word
+    .toLowerCase()
+    .replaceAll("°", "")
+    .replaceAll(" ", "-")}`
+}
+
+function glossaryDiagramTitle(word: GlossaryDiagramWord): string {
+  if (word === "Ring of Fire" || word === "180° line") return word
+  return `${word[0]!.toUpperCase()}${word.slice(1)}`
+}
+
+const glossaryStills: ExportCatalogItem[] = (
+  Object.keys(GLOSSARY_DIAGRAM_FILES) as GlossaryDiagramWord[]
+).map((word) =>
+  still({
+    id: glossaryDiagramId(word),
+    title: glossaryDiagramTitle(word),
+    topic: "glossary",
+    scene: "diagram",
+    customizable: false,
+    keywords: [
+      word.toLowerCase(),
+      "glossary",
+      "diagram",
+      ...word.toLowerCase().split(/\s+/),
+    ],
+    preset: { diagram: word },
+  })
+)
 
 function animation(
   item: Omit<ExportCatalogItem, "kind" | "license" | "customizable"> & {
@@ -327,6 +369,7 @@ export const EXPORT_CATALOG: readonly ExportCatalogItem[] = [
     keywords: ["nasa", "apollo", "1972"],
     artSrc: "/textures/real-earth/blue-marble-1972.jpg",
   }),
+  ...glossaryStills,
   animation({
     id: "lines-spin",
     title: "Globe spinning with named lines",

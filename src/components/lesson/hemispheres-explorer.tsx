@@ -183,8 +183,9 @@ export function HemispheresExplorer() {
             <p className={BODY_TEXT}>
               The <ConceptKeyword word="equator" /> splits Earth into the
               Northern Hemisphere and the Southern Hemisphere. The{" "}
-              <ConceptKeyword word="prime meridian" /> and the 180° line split
-              Earth into the Eastern Hemisphere and the Western Hemisphere.
+              <ConceptKeyword word="prime meridian" /> and the{" "}
+              <ConceptKeyword word="180° line" /> split Earth into the Eastern
+              Hemisphere and the Western Hemisphere.
             </p>
             <p className={BODY_TEXT}>
               Every place on Earth is in two hemispheres at once: one north or

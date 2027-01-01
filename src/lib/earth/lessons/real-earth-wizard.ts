@@ -174,7 +174,12 @@ export const REAL_EARTH_STEPS: LessonStep[] = [
         pieces: [
           {
             kind: "text",
-            text: "Earth spins. The spinning pushes the middle out, so Earth is a little wider around the equator and a little shorter from pole to pole. The squish here is made bigger so you can see it.",
+            text: "Earth spins. The spinning pushes the middle out, so Earth is a little wider around the equator and a little shorter from ",
+          },
+          { kind: "keyword", word: "pole" },
+          {
+            kind: "text",
+            text: " to pole. The squish here is made bigger so you can see it.",
           },
         ],
       },
@@ -238,7 +243,12 @@ export const REAL_EARTH_STEPS: LessonStep[] = [
         pieces: [
           {
             kind: "text",
-            text: "Because of the bulge, the top of Chimborazo in Ecuador is about 2 kilometers farther from Earth's center than the top of Mount Everest. Everest is still the highest mountain above sea level.",
+            text: "Because of the bulge, the top of Chimborazo in Ecuador is about 2 kilometers farther from Earth's center than the top of Mount Everest. Everest is still the highest mountain above ",
+          },
+          { kind: "keyword", word: "sea level" },
+          {
+            kind: "text",
+            text: ".",
           },
         ],
       },
@@ -253,7 +263,12 @@ export const REAL_EARTH_STEPS: LessonStep[] = [
         pieces: [
           {
             kind: "text",
-            text: "This is Earth. The picture is built from many NASA satellite images. You can see oceans, land, ice, and clouds. Spin it and zoom in.",
+            text: "This is Earth. The picture is built from many NASA ",
+          },
+          { kind: "keyword", word: "satellite" },
+          {
+            kind: "text",
+            text: " images. You can see oceans, land, ice, and clouds. Spin it and zoom in.",
           },
         ],
       },

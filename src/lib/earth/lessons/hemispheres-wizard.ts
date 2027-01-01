@@ -424,7 +424,12 @@ export const HEMISPHERE_STEPS: LessonStep[] = [
         pieces: [
           {
             kind: "text",
-            text: "The prime meridian and the 180° line make two more hemispheres. When the yellow line is in front of you, the left half is the ",
+            text: "The prime meridian and the ",
+          },
+          { kind: "keyword", word: "180° line" },
+          {
+            kind: "text",
+            text: " make two more hemispheres. When the yellow line is in front of you, the left half is the ",
           },
           { kind: "hemisphere", hemisphere: "west" },
           {

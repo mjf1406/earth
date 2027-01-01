@@ -201,7 +201,12 @@ export const MAPS_STEPS: LessonStep[] = [
         pieces: [
           {
             kind: "text",
-            text: "A Mercator map keeps compass directions true. North is straight up. East is straight right. Sailors could draw a straight line and follow it.",
+            text: "A Mercator map keeps ",
+          },
+          { kind: "keyword", word: "compass direction" },
+          {
+            kind: "text",
+            text: "s true. North is straight up. East is straight right. Sailors could draw a straight line and follow it.",
           },
         ],
       },

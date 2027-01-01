@@ -305,7 +305,12 @@ export const PLATE_STEPS: LessonStep[] = [
           { kind: "keyword", word: "trench" },
           {
             kind: "text",
-            text: " forms, and volcanoes can grow on the land. What forms where the ocean plate dives?",
+            text: " forms, and ",
+          },
+          { kind: "keyword", word: "volcano" },
+          {
+            kind: "text",
+            text: "es can grow on the land. What forms where the ocean plate dives?",
           },
         ],
       },
@@ -367,7 +372,12 @@ export const PLATE_STEPS: LessonStep[] = [
         pieces: [
           {
             kind: "text",
-            text: "Some plates slide past each other. The San Andreas Fault in California is one of those edges. What are the plates doing there?",
+            text: "Some plates slide past each other. A crack where rocks can slip is a ",
+          },
+          { kind: "keyword", word: "fault" },
+          {
+            kind: "text",
+            text: ". The San Andreas Fault in California is one of those edges. What are the plates doing there?",
           },
         ],
       },
@@ -376,7 +386,12 @@ export const PLATE_STEPS: LessonStep[] = [
         pieces: [
           {
             kind: "text",
-            text: "Yes. The plates slide past each other. The ground can stick, then slip, and that can cause an earthquake.",
+            text: "Yes. The plates slide past each other. The ground can stick, then slip, and that can cause an ",
+          },
+          { kind: "keyword", word: "earthquake" },
+          {
+            kind: "text",
+            text: ".",
           },
         ],
       },
@@ -400,7 +415,12 @@ export const PLATE_STEPS: LessonStep[] = [
         pieces: [
           {
             kind: "text",
-            text: "Look at this view from above. Two continents are crashing, and mountains are rising. What kind of plate boundary is this?",
+            text: "Look at this view from above. Two continents are crashing, and mountains are rising. What kind of ",
+          },
+          { kind: "keyword", word: "plate boundary" },
+          {
+            kind: "text",
+            text: " is this?",
           },
         ],
       },
@@ -486,7 +506,12 @@ export const PLATE_STEPS: LessonStep[] = [
         pieces: [
           {
             kind: "text",
-            text: "Yes. The Ring of Fire is the belt of earthquakes and volcanoes around the Pacific Ocean.",
+            text: "Yes. The ",
+          },
+          { kind: "keyword", word: "Ring of Fire" },
+          {
+            kind: "text",
+            text: " is the belt of earthquakes and volcanoes around the Pacific Ocean.",
           },
         ],
       },

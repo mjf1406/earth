@@ -40,4 +40,15 @@ describe("glossary diagrams", () => {
       }
     }
   })
+
+  it("maps every education svg to a glossary word", () => {
+    const mappedFiles = new Set<string>(Object.values(GLOSSARY_DIAGRAM_FILES))
+    for (const path of Object.keys(educationSvgs)) {
+      const file = educationFileName(path)
+      expect(
+        mappedFiles.has(file),
+        `${file} should map to a glossary word`
+      ).toBe(true)
+    }
+  })
 })

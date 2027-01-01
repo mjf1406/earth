@@ -23,8 +23,25 @@ describe("EXPORT_CATALOG", () => {
       "lines-spin",
       "maps-unroll-mercator",
       "real-earth-squish-motion",
+      "glossary-equator",
+      "glossary-volcano",
+      "glossary-180-line",
+      "glossary-ring-of-fire",
     ]) {
       expect(ids.has(id)).toBe(true)
+    }
+  })
+
+  it("lists a glossary still for every mapped education diagram", () => {
+    const glossaryItems = EXPORT_CATALOG.filter(
+      (item) => item.topic === "glossary"
+    )
+    expect(glossaryItems.length).toBeGreaterThan(0)
+    for (const item of glossaryItems) {
+      expect(item.kind).toBe("still")
+      expect(item.scene).toBe("diagram")
+      expect(item.customizable).toBe(false)
+      expect(typeof item.preset?.diagram).toBe("string")
     }
   })
 

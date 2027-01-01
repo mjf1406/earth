@@ -45,6 +45,7 @@ import { oceanFromLatLon } from "@/lib/earth/oceans"
 import { CLASSROOM_PROJECTIONS } from "@/lib/earth/projections"
 import { EXAGGERATED_POLAR_SCALE } from "@/lib/earth/real-earth"
 
+import { glossaryDiagramImageKey } from "./catalog"
 import { tokensForTheme } from "./export-colors"
 import { namedLinesFromState, type SceneState } from "./scene-state"
 import type { ExportCatalogItem, ExportData, ExportTheme } from "./types"
@@ -569,6 +570,42 @@ function drawPhoto(
   )
 }
 
+function drawDiagram(
+  context: CanvasRenderingContext2D,
+  options: DrawSceneOptions
+) {
+  const word = options.item?.preset?.diagram
+  const image =
+    typeof word === "string"
+      ? options.data.images[glossaryDiagramImageKey(word, options.theme)]
+      : undefined
+  const { width, height } = options
+  if (!image) {
+    context.fillStyle = tokensForTheme(options.theme).mutedFontColor
+    context.font = "600 24px Oxanium, sans-serif"
+    context.textAlign = "center"
+    context.fillText(options.item?.title ?? "Diagram", width / 2, height / 2)
+    return
+  }
+  const imageWidth = "width" in image ? Number(image.width) : width
+  const imageHeight = "height" in image ? Number(image.height) : height
+  const padX = width * 0.08
+  const padY = height * 0.1
+  const scale = Math.min(
+    (width - padX * 2) / imageWidth,
+    (height - padY * 2) / imageHeight
+  )
+  const drawWidth = imageWidth * scale
+  const drawHeight = imageHeight * scale
+  context.drawImage(
+    image,
+    (width - drawWidth) / 2,
+    (height - drawHeight) / 2,
+    drawWidth,
+    drawHeight
+  )
+}
+
 function drawMorph(
   context: CanvasRenderingContext2D,
   options: DrawSceneOptions,
@@ -657,6 +694,11 @@ export function drawScene(
 
   if (state.scene === "photo") {
     drawPhoto(context, options)
+    context.restore()
+    return
+  }
+  if (state.scene === "diagram") {
+    drawDiagram(context, options)
     context.restore()
     return
   }

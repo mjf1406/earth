@@ -47,6 +47,27 @@ export const GLOSSARY = {
     "The thick layer of hot rock under the crust. Heat in the mantle helps plates move.",
   "mid-ocean ridge":
     "A long underwater mountain chain where plates pull apart and new ocean floor forms.",
+  "plate boundary":
+    "The edge where two tectonic plates meet. Plates can move apart, come together, or slide past each other there.",
+  fault:
+    "A crack in Earth's crust where rocks on each side can slip past each other.",
+  earthquake:
+    "A sudden shaking of the ground, often when rocks slip along a fault.",
+  volcano:
+    "An opening in Earth's crust where melted rock, ash, and gas can come out.",
+  "Ring of Fire":
+    "The belt of earthquakes and volcanoes around the Pacific Ocean.",
+  "sea level":
+    "The average height of the ocean surface. Mountain height is often measured from sea level.",
+  pole: "The North Pole or the South Pole. Earth spins around an axis that meets the surface at the poles.",
+  "180° line":
+    "The imaginary line on the opposite side of Earth from the prime meridian. It is 180° longitude.",
+  "compass direction":
+    "North, east, south, or west. A compass shows these directions.",
+  scale:
+    "How a map shrinks real distances. A scale bar shows how map distance matches real distance.",
+  satellite:
+    "A spacecraft that orbits Earth. Satellites can take pictures of Earth from space.",
 } as const
 
 export type GlossaryWord = keyof typeof GLOSSARY

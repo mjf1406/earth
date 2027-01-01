@@ -423,7 +423,12 @@ export const CONTINENT_STEPS: LessonStep[] = [
         pieces: [
           {
             kind: "text",
-            text: "These shapes are drawn to the same scale. Asia is the largest continent. Australia is the smallest continent.",
+            text: "These shapes are drawn to the same ",
+          },
+          { kind: "keyword", word: "scale" },
+          {
+            kind: "text",
+            text: ". Asia is the largest continent. Australia is the smallest continent.",
           },
         ],
       },

@@ -9,6 +9,7 @@ export const EXPORT_TOPICS = [
   "latitude-longitude",
   "maps",
   "real-earth",
+  "glossary",
 ] as const
 
 export type ExportTopic = (typeof EXPORT_TOPICS)[number]
@@ -21,6 +22,7 @@ export const EXPORT_TOPIC_LABEL: Record<ExportTopic, string> = {
   "latitude-longitude": "Latitude and longitude",
   maps: "Maps",
   "real-earth": "Real Earth",
+  glossary: "Glossary",
 }
 
 export type ExportLicense = "by-nc-4.0" | "nasa"
@@ -57,7 +59,7 @@ export type AnimationExportSettings = {
   theme: ExportTheme
 }
 
-export type SceneId = "globe" | "map" | "photo" | "morph" | "squish"
+export type SceneId = "globe" | "map" | "photo" | "morph" | "squish" | "diagram"
 
 export type AnimationKind =
   | "spin"

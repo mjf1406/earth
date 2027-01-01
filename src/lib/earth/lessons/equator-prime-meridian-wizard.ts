@@ -234,7 +234,12 @@ export const EQUATOR_PRIME_MERIDIAN_STEPS: LessonStep[] = [
         pieces: [
           {
             kind: "text",
-            text: "The prime meridian and the 180° line divide Earth into two more halves. When the yellow line is in front of you, the half on the left is the ",
+            text: "The prime meridian and the ",
+          },
+          { kind: "keyword", word: "180° line" },
+          {
+            kind: "text",
+            text: " divide Earth into two more halves. When the yellow line is in front of you, the half on the left is the ",
           },
           { kind: "half", half: "left" },
           {
