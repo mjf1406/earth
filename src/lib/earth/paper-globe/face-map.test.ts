@@ -22,7 +22,7 @@ describe("face maps", () => {
   })
 
   it("meets shared edges at the same place on both faces", () => {
-    for (const id of ["icosahedron", "dodecahedron"] as const) {
+    for (const id of ["icosahedron", "dodecahedron", "octahedron"] as const) {
       const solid = paperSolid(id)
       const fitted = fitNet(buildNet(id), PAGE_PRESETS.a4)
       const placed = new Map(
@@ -53,6 +53,37 @@ describe("face maps", () => {
           expect(pointA!.y).toBeCloseTo(pointB!.y, 1)
         }
       }
+    }
+  })
+
+  it("keeps each polar circle on one octahedron face", () => {
+    const solid = paperSolid("octahedron")
+    const arctic = PRINT_LINES.find((line) => line.id === "arctic-circle")!
+    const antarctic = PRINT_LINES.find(
+      (line) => line.id === "antarctic-circle"
+    )!
+    const north = solid.faces.reduce((best, face) =>
+      face.center.y > best.center.y ? face : best
+    )
+    const south = solid.faces.reduce((best, face) =>
+      face.center.y < best.center.y ? face : best
+    )
+    const fitted = fitNet(buildNet("octahedron"), PAGE_PRESETS.letter)
+    const northPlaced = fitted.faces.find(
+      (face) => face.faceIndex === north.index
+    )!
+    const southPlaced = fitted.faces.find(
+      (face) => face.faceIndex === south.index
+    )!
+    for (const point of arctic.points) {
+      expect(
+        projectOnFace(solid, north, northPlaced.points, point.lon, point.lat)
+      ).not.toBeNull()
+    }
+    for (const point of antarctic.points) {
+      expect(
+        projectOnFace(solid, south, southPlaced.points, point.lon, point.lat)
+      ).not.toBeNull()
     }
   })
 

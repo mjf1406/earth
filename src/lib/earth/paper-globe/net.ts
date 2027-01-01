@@ -294,13 +294,60 @@ function placeTabs(solid: PaperSolid, faces: PlacedFace[]): GlueTab[] {
   return tabs
 }
 
+function piecesOverlap(left: PlacedFace[], right: PlacedFace[]): boolean {
+  for (const a of left) {
+    for (const b of right) {
+      if (polygonsOverlap(a.points, b.points)) return true
+    }
+  }
+  return false
+}
+
+function nestBeside(left: PlacedFace[], right: PlacedFace[]): PlacedFace[] {
+  const leftBounds = boundsOf(left.flatMap((face) => face.points))
+  const rightBounds = boundsOf(right.flatMap((face) => face.points))
+  const startDx = leftBounds.maxX + FLOWER_GAP - rightBounds.minX
+  const midDy =
+    (leftBounds.minY + leftBounds.maxY) / 2 -
+    (rightBounds.minY + rightBounds.maxY) / 2
+  let best = translateFaces(right, startDx, midDy)
+  let bestArea = Infinity
+  const spanY = Math.max(
+    leftBounds.maxY - leftBounds.minY,
+    rightBounds.maxY - rightBounds.minY
+  )
+  for (let step = 0; step <= 24; step += 1) {
+    const dy = midDy + ((step - 12) / 12) * spanY
+    let dx = startDx
+    let placed = translateFaces(right, dx, dy)
+    for (let slide = 0; slide < 80; slide += 1) {
+      const next = translateFaces(right, dx - 0.04, dy)
+      if (piecesOverlap(left, next)) break
+      dx -= 0.04
+      placed = next
+    }
+    if (piecesOverlap(left, placed)) continue
+    const bounds = boundsOf([...left, ...placed].flatMap((face) => face.points))
+    const area = (bounds.maxX - bounds.minX) * (bounds.maxY - bounds.minY)
+    if (area < bestArea) {
+      bestArea = area
+      best = placed
+    }
+  }
+  return [...left, ...best]
+}
+
 export function buildNet(id: SolidId): PaperNet {
   const solid = paperSolid(id)
   const pieces = solid.foldTree.roots.map((root) => unfoldTree(solid, root))
   let faces = alignFaces(pieces[0] ?? [])
   for (let index = 1; index < pieces.length; index += 1) {
-    const left = boundsOf(faces.flatMap((face) => face.points))
     const rightPiece = alignFaces(pieces[index]!)
+    if (id === "octahedron") {
+      faces = nestBeside(faces, rotateFaces(rightPiece, Math.PI))
+      continue
+    }
+    const left = boundsOf(faces.flatMap((face) => face.points))
     const right = boundsOf(rightPiece.flatMap((face) => face.points))
     const shifted = translateFaces(
       rightPiece,

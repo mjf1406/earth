@@ -55,7 +55,7 @@ export function PaperGlobeSheet({
 
   return (
     <svg
-      className="paper-globe-sheet"
+      className="worksheet-sheet"
       viewBox={`0 0 ${page.widthMm} ${page.heightMm}`}
       width={preview ? "100%" : `${page.widthMm}mm`}
       height={preview ? "auto" : `${page.heightMm}mm`}

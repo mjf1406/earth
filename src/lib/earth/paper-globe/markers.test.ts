@@ -7,7 +7,7 @@ import { PRINT_LINES } from "./print-lines"
 
 describe("line markers", () => {
   it("places every number inside a face and clear of its edges", () => {
-    for (const id of ["icosahedron", "dodecahedron"] as const) {
+    for (const id of ["icosahedron", "dodecahedron", "octahedron"] as const) {
       const fitted = fitNet(buildNet(id), PAGE_PRESETS.letter)
       const markers = placeMarkers(fitted)
       expect(markers).toHaveLength(7)

@@ -1,14 +1,18 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react"
-import { createPortal } from "react-dom"
+import { useEffect, useMemo, useRef, useState } from "react"
 
 import {
   PaperGlobeSheet,
   type LabelStyle,
 } from "@/components/teachers/paper-globe-sheet"
+import {
+  PageSizeField,
+  usePageSize,
+} from "@/components/teachers/page-size-field"
+import { PrintPortal } from "@/components/teachers/print-portal"
+import { SidebarField } from "@/components/teachers/sidebar-field"
 import { ConceptExplorerLayout } from "@/components/lesson/concept-explorer-layout"
 import { SegmentedToggle } from "@/components/lesson/segmented-toggle"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
 import { fetchLakes, fetchLand, type LandPolygon } from "@/lib/earth/land"
 import type { NamedLineId } from "@/lib/earth/geo-math"
 import { NAMED_LINE_ORDER } from "@/lib/earth/named-lines"
@@ -16,67 +20,35 @@ import { createPaperGlobeDrawer } from "@/lib/earth/paper-globe/drawing-client"
 import type { PaperGlobeDrawing } from "@/lib/earth/paper-globe/drawing"
 import { buildNet, fitNet } from "@/lib/earth/paper-globe/net"
 import {
-  customPageError,
-  defaultPagePreset,
   formatLength,
-  inchesToMm,
-  PAGE_PRESETS,
   scaleBar,
-  type PagePresetId,
   type PageSize,
 } from "@/lib/earth/paper-globe/page-size"
 import { PRINT_LINES } from "@/lib/earth/paper-globe/print-lines"
 import type { SolidId } from "@/lib/earth/paper-globe/solids"
-import { useUnits } from "@/components/units/units-provider"
 
 type LoadState =
   | { status: "loading" }
   | { status: "error" }
   | { status: "ready"; land: LandPolygon[]; lakes: LandPolygon[] }
 
-function pageFromChoice(
-  preset: PagePresetId,
-  custom: PageSize | null
-): PageSize | null {
-  if (preset === "custom") return custom
-  const size = PAGE_PRESETS[preset]
-  return { widthMm: size.widthMm, heightMm: size.heightMm }
-}
-
 function pageKey(solidId: SolidId, page: PageSize) {
   return `${solidId}:${page.widthMm}:${page.heightMm}`
 }
 
-function Field({
-  title,
-  description,
-  children,
-}: {
-  title: string
-  description: string
-  children: ReactNode
-}) {
-  return (
-    <div className="flex flex-col gap-1.5">
-      <div>
-        <p className="text-sm font-medium text-sidebar-foreground">{title}</p>
-        <p className="text-sm leading-relaxed text-muted-foreground">
-          {description}
-        </p>
-      </div>
-      {children}
-    </div>
-  )
-}
-
 export function PaperGlobeActivity() {
-  const { units } = useUnits()
+  const {
+    units,
+    preset,
+    setPreset,
+    customWidth,
+    setCustomWidth,
+    customHeight,
+    setCustomHeight,
+    customError,
+    page,
+  } = usePageSize()
   const [solidId, setSolidId] = useState<SolidId>("icosahedron")
-  const [preset, setPreset] = useState<PagePresetId>(() =>
-    defaultPagePreset(units)
-  )
-  const [customWidth, setCustomWidth] = useState("")
-  const [customHeight, setCustomHeight] = useState("")
   const [labels, setLabels] = useState<LabelStyle>("numbers")
   const [answerKey, setAnswerKey] = useState(false)
   const [visibleLineIds, setVisibleLineIds] =
@@ -121,26 +93,6 @@ export function PaperGlobeActivity() {
     builtKeyRef.current = null
   }, [load])
 
-  const customMm = useMemo(() => {
-    const width = Number(customWidth)
-    const height = Number(customHeight)
-    if (!customWidth || !customHeight) return null
-    return {
-      widthMm: units === "imperial" ? inchesToMm(width) : width,
-      heightMm: units === "imperial" ? inchesToMm(height) : height,
-    }
-  }, [customHeight, customWidth, units])
-
-  const customError =
-    preset === "custom"
-      ? customMm
-        ? customPageError(customMm.widthMm, customMm.heightMm)
-        : "Enter a width and height."
-      : null
-  const page = useMemo(
-    () => pageFromChoice(preset, customError ? null : customMm),
-    [customError, customMm, preset]
-  )
   const fitted = useMemo(() => {
     if (!page) return null
     return fitNet(buildNet(solidId), page)
@@ -205,9 +157,9 @@ export function PaperGlobeActivity() {
           Print a fold-up globe and label the imaginary lines.
         </p>
       </div>
-      <Field
+      <SidebarField
         title="Shape"
-        description="Icosahedron has 20 triangles. Dodecahedron has 12 pentagons and keeps each polar circle on one face."
+        description="Icosahedron has 20 triangles. Dodecahedron has 12 pentagons and keeps each polar circle on one face. Octahedron has 8 triangles, so it is the easiest to cut and fold, but land stretches more near the corners."
       >
         <SegmentedToggle
           label="Shape"
@@ -216,53 +168,20 @@ export function PaperGlobeActivity() {
           options={[
             { value: "icosahedron", label: "Icosahedron" },
             { value: "dodecahedron", label: "Dodecahedron" },
+            { value: "octahedron", label: "Octahedron" },
           ]}
         />
-      </Field>
-      <Field
-        title="Page size"
-        description="Match the paper in the printer. Custom width and height use the current units."
-      >
-        <SegmentedToggle
-          label="Page size"
-          value={preset}
-          onChange={setPreset}
-          options={[
-            { value: "letter", label: "Letter" },
-            { value: "a4", label: "A4" },
-            { value: "a3", label: "A3" },
-            { value: "custom", label: "Custom" },
-          ]}
-        />
-        {preset === "custom" ? (
-          <div className="grid grid-cols-2 gap-2">
-            <label className="text-sm">
-              Width ({units === "imperial" ? "in" : "mm"})
-              <Input
-                className="mt-1"
-                inputMode="decimal"
-                value={customWidth}
-                onChange={(event) => setCustomWidth(event.target.value)}
-              />
-            </label>
-            <label className="text-sm">
-              Height ({units === "imperial" ? "in" : "mm"})
-              <Input
-                className="mt-1"
-                inputMode="decimal"
-                value={customHeight}
-                onChange={(event) => setCustomHeight(event.target.value)}
-              />
-            </label>
-            {customError ? (
-              <p className="col-span-2 text-sm text-destructive" role="alert">
-                {customError}
-              </p>
-            ) : null}
-          </div>
-        ) : null}
-      </Field>
-      <Field
+      </SidebarField>
+      <PageSizeField
+        preset={preset}
+        onPresetChange={setPreset}
+        customWidth={customWidth}
+        onCustomWidthChange={setCustomWidth}
+        customHeight={customHeight}
+        onCustomHeightChange={setCustomHeight}
+        customError={customError}
+      />
+      <SidebarField
         title="Labels"
         description="Match the numbers puts a number on each printed line and a blank beside that number. Write on the globe asks students to write each name next to the line."
       >
@@ -275,8 +194,8 @@ export function PaperGlobeActivity() {
             { value: "write", label: "Write on the globe" },
           ]}
         />
-      </Field>
-      <Field
+      </SidebarField>
+      <SidebarField
         title="Answer key"
         description="Off prints the student sheet. On also prints a second page with every line name filled in."
       >
@@ -289,8 +208,8 @@ export function PaperGlobeActivity() {
             { value: "on", label: "On" },
           ]}
         />
-      </Field>
-      <Field
+      </SidebarField>
+      <SidebarField
         title="Lines"
         description="Turn a line off to leave it blank so students can draw it and label it."
       >
@@ -309,7 +228,7 @@ export function PaperGlobeActivity() {
             </label>
           ))}
         </div>
-      </Field>
+      </SidebarField>
       {fitted ? (
         <p className="text-sm text-muted-foreground">
           Finished globe about {formatLength(fitted.finishedMm, units)} across
@@ -362,29 +281,25 @@ export function PaperGlobeActivity() {
         visual={visual}
         sidebarStorageKey="earthy.sidebar.paper-globe"
       />
-      {canPrint && drawing && typeof document !== "undefined"
-        ? createPortal(
-            <div className="paper-globe-print">
-              <style>{`@page { size: ${drawing.fitted.page.widthMm}mm ${drawing.fitted.page.heightMm}mm; margin: 0; }`}</style>
-              <PaperGlobeSheet
-                drawing={drawing}
-                labels={labels}
-                visibleLineIds={visibleLineIds}
-                units={units}
-              />
-              {answerKey ? (
-                <PaperGlobeSheet
-                  drawing={drawing}
-                  labels={labels}
-                  visibleLineIds={visibleLineIds}
-                  units={units}
-                  answerKey
-                />
-              ) : null}
-            </div>,
-            document.body
-          )
-        : null}
+      {canPrint && drawing && page ? (
+        <PrintPortal page={page}>
+          <PaperGlobeSheet
+            drawing={drawing}
+            labels={labels}
+            visibleLineIds={visibleLineIds}
+            units={units}
+          />
+          {answerKey ? (
+            <PaperGlobeSheet
+              drawing={drawing}
+              labels={labels}
+              visibleLineIds={visibleLineIds}
+              units={units}
+              answerKey
+            />
+          ) : null}
+        </PrintPortal>
+      ) : null}
     </>
   )
 }

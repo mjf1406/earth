@@ -14,7 +14,7 @@ import {
   type Vec3,
 } from "./vec"
 
-export type SolidId = "icosahedron" | "dodecahedron"
+export type SolidId = "icosahedron" | "dodecahedron" | "octahedron"
 
 export type SolidFace = {
   index: number
@@ -49,10 +49,16 @@ export type PaperSolid = {
 const PHI = (1 + Math.sqrt(5)) / 2
 /** Keeps the prime meridian and 180° off the folds. */
 export const LONGITUDE_TURN_DEG = 18
+/** Keeps octahedron corners about 30° from 0° and 180°. */
+export const OCTAHEDRON_LONGITUDE_TURN_DEG = 15
 
-function orientSolid(vertices: Vec3[], pole: Vec3): Vec3[] {
+function orientSolid(
+  vertices: Vec3[],
+  pole: Vec3,
+  turnDeg = LONGITUDE_TURN_DEG
+): Vec3[] {
   return vertices.map((vertex) =>
-    rotateLongitude(rotateToNorthPole(vertex, pole), LONGITUDE_TURN_DEG)
+    rotateLongitude(rotateToNorthPole(vertex, pole), turnDeg)
   )
 }
 
@@ -221,7 +227,7 @@ function dodecahedronVertices(icosaFaces: SolidFace[]): Vec3[] {
   return icosaFaces.map((face) => face.center)
 }
 
-function dodecahedronFoldTree(faces: SolidFace[]): FoldTree {
+function polarFlowerFoldTree(faces: SolidFace[]): FoldTree {
   const north = faces.reduce((best, face) =>
     face.center.y > best.center.y ? face : best
   )
@@ -234,6 +240,18 @@ function dodecahedronFoldTree(faces: SolidFace[]): FoldTree {
     parent[face.index] = sharesEdge(face, north) ? north.index : south.index
   }
   return { roots: [north.index, south.index], parent }
+}
+
+function octahedronVertices(): Vec3[] {
+  const raw = [
+    vec(1, 0, 0),
+    vec(-1, 0, 0),
+    vec(0, 1, 0),
+    vec(0, -1, 0),
+    vec(0, 0, 1),
+    vec(0, 0, -1),
+  ]
+  return orientSolid(raw, vec(1, 1, 1), OCTAHEDRON_LONGITUDE_TURN_DEG)
 }
 
 function finish(
@@ -264,6 +282,7 @@ function finish(
 
 let icosahedronCache: PaperSolid | null = null
 let dodecahedronCache: PaperSolid | null = null
+let octahedronCache: PaperSolid | null = null
 
 export function paperSolid(id: SolidId): PaperSolid {
   if (id === "icosahedron") {
@@ -277,6 +296,17 @@ export function paperSolid(id: SolidId): PaperSolid {
     )
     return icosahedronCache
   }
+  if (id === "octahedron") {
+    octahedronCache ??= finish(
+      "octahedron",
+      "Octahedron",
+      "8 triangles",
+      octahedronVertices(),
+      3,
+      (faces) => polarFlowerFoldTree(faces)
+    )
+    return octahedronCache
+  }
   dodecahedronCache ??= (() => {
     const icosa = paperSolid("icosahedron")
     return finish(
@@ -285,7 +315,7 @@ export function paperSolid(id: SolidId): PaperSolid {
       "12 pentagons",
       dodecahedronVertices(icosa.faces),
       5,
-      (faces) => dodecahedronFoldTree(faces)
+      (faces) => polarFlowerFoldTree(faces)
     )
   })()
   return dodecahedronCache
