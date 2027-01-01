@@ -2,10 +2,10 @@ import { useEffect, useState, type ReactNode } from "react"
 import { Link } from "@tanstack/react-router"
 
 import { HalfMark } from "@/components/earth/half-mark"
+import { GlossaryPopoverBody } from "@/components/reading/glossary-popover"
 import { ReadingKeyword } from "@/components/reading/reading-keyword"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { GLOSSARY } from "@/lib/earth/glossary"
 import { HEMISPHERE_LABELS } from "@/lib/earth/geo-math"
 import { HALF_MARKS, HEMISPHERE_HALF } from "@/lib/earth/half-marks"
 import {
@@ -55,9 +55,7 @@ function LessonPieceView({ piece }: { piece: LessonPiece }) {
   return (
     <ReadingKeyword
       variant="inline"
-      popoverContent={
-        <p className="max-w-xs text-sm leading-snug">{GLOSSARY[piece.word]}</p>
-      }
+      popoverContent={<GlossaryPopoverBody word={piece.word} />}
       popoverContentProps={{
         side: "top",
         align: "start",

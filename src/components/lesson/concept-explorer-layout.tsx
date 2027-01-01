@@ -5,6 +5,7 @@ import {
   HeaderLeftSlotPortal,
   useAppHeaderSlots,
 } from "@/components/navigation/app-header-slots"
+import { GlossaryPopoverBody } from "@/components/reading/glossary-popover"
 import { ReadingKeyword } from "@/components/reading/reading-keyword"
 import { Button } from "@/components/ui/button"
 import {
@@ -17,7 +18,7 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar"
 import { useIsMobile } from "@/hooks/use-mobile"
-import { GLOSSARY, type GlossaryWord } from "@/lib/earth/glossary"
+import { type GlossaryWord } from "@/lib/earth/glossary"
 import { cn } from "@/lib/utils"
 
 const SIDEBAR_STORAGE_KEY = "earthy.sidebar.left"
@@ -29,9 +30,7 @@ export function ConceptKeyword({ word }: { word: GlossaryWord }) {
   return (
     <ReadingKeyword
       variant="inline"
-      popoverContent={
-        <p className="max-w-xs text-sm leading-snug">{GLOSSARY[word]}</p>
-      }
+      popoverContent={<GlossaryPopoverBody word={word} />}
       popoverContentProps={{
         side: "bottom",
         align: "start",
