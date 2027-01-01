@@ -328,7 +328,13 @@ export function LessonWizardCard({
                 variant={sandboxIsPrimary ? "default" : "outline"}
                 className={sandboxButtonClass}
               >
-                <Link to={sandboxTo} className="cursor-pointer">
+                <Link
+                  to={sandboxTo}
+                  {...(finish.sandboxSearch != null
+                    ? { search: finish.sandboxSearch }
+                    : {})}
+                  className="cursor-pointer"
+                >
                   {sandboxLabel}
                 </Link>
               </Button>

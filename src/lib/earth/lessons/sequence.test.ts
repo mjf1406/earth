@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vite-plus/test"
 
 import {
-  DISCOVERY_LESSONS,
-  LESSON_SEQUENCE,
+  LESSON_SEQUENCES,
+  READING_THE_GLOBE_LESSONS,
+  TECTONIC_PLATES_LESSONS,
   homeButtonLabel,
   lessonFinishLinks,
   nextLessonButtonLabel,
@@ -10,8 +11,12 @@ import {
 } from "./sequence"
 
 describe("lesson sequence", () => {
-  it("orders lessons as equator, hemispheres, continents, oceans, latitude and longitude, maps, then the real Earth", () => {
-    expect(LESSON_SEQUENCE.map((lesson) => lesson.to)).toEqual([
+  it("keeps Reading the Globe as the first sequence", () => {
+    expect(LESSON_SEQUENCES.map((sequence) => sequence.label)).toEqual([
+      "Reading the Globe",
+      "Tectonic Plates",
+    ])
+    expect(READING_THE_GLOBE_LESSONS.map((lesson) => lesson.to)).toEqual([
       "/lessons/equator-prime-meridian",
       "/lessons/hemispheres",
       "/lessons/continents",
@@ -20,7 +25,7 @@ describe("lesson sequence", () => {
       "/lessons/maps",
       "/lessons/real-earth",
     ])
-    expect(LESSON_SEQUENCE.map((lesson) => lesson.label)).toEqual([
+    expect(READING_THE_GLOBE_LESSONS.map((lesson) => lesson.label)).toEqual([
       "The Equator and the Prime Meridian",
       "The Four Hemispheres",
       "The Seven Continents",
@@ -29,7 +34,7 @@ describe("lesson sequence", () => {
       "Maps",
       "The Real Earth",
     ])
-    expect(LESSON_SEQUENCE.map((lesson) => lesson.topic)).toEqual([
+    expect(READING_THE_GLOBE_LESSONS.map((lesson) => lesson.topic)).toEqual([
       "lines",
       "hemispheres",
       "continents",
@@ -40,9 +45,31 @@ describe("lesson sequence", () => {
     ])
   })
 
+  it("orders the Tectonic Plates sequence", () => {
+    expect(TECTONIC_PLATES_LESSONS.map((lesson) => lesson.to)).toEqual([
+      "/lessons/earth-layers",
+      "/lessons/drifting-continents",
+      "/lessons/seafloor-spreading",
+      "/lessons/tectonic-plates",
+      "/lessons/earthquakes",
+      "/lessons/volcanoes",
+      "/lessons/mountains-ocean-floor",
+    ])
+    expect(TECTONIC_PLATES_LESSONS.map((lesson) => lesson.label)).toEqual([
+      "Earth's Layers",
+      "Drifting Continents",
+      "Seafloor Spreading",
+      "Tectonic Plates",
+      "Earthquakes",
+      "Volcanoes",
+      "Mountains and the Ocean Floor",
+    ])
+  })
+
   it("links each lesson to its sandbox and the next lesson", () => {
     expect(lessonFinishLinks("/lessons/equator-prime-meridian")).toEqual({
       sandboxTo: "/concepts/imaginary-lines",
+      sandboxSearch: undefined,
       nextLessonTo: "/lessons/hemispheres",
       homeTo: null,
       topic: "lines",
@@ -52,6 +79,7 @@ describe("lesson sequence", () => {
     })
     expect(lessonFinishLinks("/lessons/hemispheres")).toEqual({
       sandboxTo: "/concepts/hemispheres",
+      sandboxSearch: undefined,
       nextLessonTo: "/lessons/continents",
       homeTo: null,
       topic: "hemispheres",
@@ -61,6 +89,7 @@ describe("lesson sequence", () => {
     })
     expect(lessonFinishLinks("/lessons/continents")).toEqual({
       sandboxTo: "/concepts/continents",
+      sandboxSearch: undefined,
       nextLessonTo: "/lessons/oceans",
       homeTo: null,
       topic: "continents",
@@ -70,6 +99,7 @@ describe("lesson sequence", () => {
     })
     expect(lessonFinishLinks("/lessons/oceans")).toEqual({
       sandboxTo: "/concepts/oceans",
+      sandboxSearch: undefined,
       nextLessonTo: "/lessons/latitude-longitude",
       homeTo: null,
       topic: "oceans",
@@ -79,6 +109,7 @@ describe("lesson sequence", () => {
     })
     expect(lessonFinishLinks("/lessons/latitude-longitude")).toEqual({
       sandboxTo: "/concepts/imaginary-lines",
+      sandboxSearch: undefined,
       nextLessonTo: "/lessons/maps",
       homeTo: null,
       topic: "latitude and longitude",
@@ -88,6 +119,7 @@ describe("lesson sequence", () => {
     })
     expect(lessonFinishLinks("/lessons/maps")).toEqual({
       sandboxTo: "/concepts/projections",
+      sandboxSearch: undefined,
       nextLessonTo: "/lessons/real-earth",
       homeTo: null,
       topic: "maps",
@@ -97,41 +129,43 @@ describe("lesson sequence", () => {
     })
   })
 
-  it("keeps discovery lessons off the sequenced path", () => {
-    expect(DISCOVERY_LESSONS.map((lesson) => lesson.to)).toEqual([
-      "/discoveries/drifting-continents",
-      "/discoveries/tectonic-plates",
-    ])
-    expect(DISCOVERY_LESSONS.map((lesson) => lesson.label)).toEqual([
-      "Drifting Continents",
-      "Tectonic Plates",
-    ])
-    expect(lessonFinishLinks("/discoveries/drifting-continents")).toEqual({
-      sandboxTo: "/concepts/drifting-continents",
-      nextLessonTo: null,
-      homeTo: "/",
-      topic: "drifting continents",
-      nextTopic: null,
-      sandboxComingSoon: false,
-      sandboxSoonLabel: null,
-    })
-    expect(lessonFinishLinks("/discoveries/tectonic-plates")).toEqual({
-      sandboxTo: null,
-      nextLessonTo: null,
-      homeTo: "/",
-      topic: "tectonic plates",
-      nextTopic: null,
-      sandboxComingSoon: false,
-      sandboxSoonLabel: null,
-    })
-  })
-
-  it("sends the last lesson home instead of to a sandbox or next lesson", () => {
+  it("keeps each sequence on its own path", () => {
     expect(lessonFinishLinks("/lessons/real-earth")).toEqual({
       sandboxTo: null,
+      sandboxSearch: undefined,
       nextLessonTo: null,
       homeTo: "/",
       topic: "the real Earth",
+      nextTopic: null,
+      sandboxComingSoon: false,
+      sandboxSoonLabel: null,
+    })
+    expect(lessonFinishLinks("/lessons/earth-layers")).toEqual({
+      sandboxTo: "/concepts/tectonic-plates",
+      sandboxSearch: { view: "layers" },
+      nextLessonTo: "/lessons/drifting-continents",
+      homeTo: null,
+      topic: "Earth's layers",
+      nextTopic: "drifting continents",
+      sandboxComingSoon: false,
+      sandboxSoonLabel: null,
+    })
+    expect(lessonFinishLinks("/lessons/drifting-continents")).toEqual({
+      sandboxTo: "/concepts/drifting-continents",
+      sandboxSearch: undefined,
+      nextLessonTo: "/lessons/seafloor-spreading",
+      homeTo: null,
+      topic: "drifting continents",
+      nextTopic: "seafloor spreading",
+      sandboxComingSoon: false,
+      sandboxSoonLabel: null,
+    })
+    expect(lessonFinishLinks("/lessons/mountains-ocean-floor")).toEqual({
+      sandboxTo: "/concepts/tectonic-plates",
+      sandboxSearch: { view: "mountains" },
+      nextLessonTo: null,
+      homeTo: "/",
+      topic: "mountains and the ocean floor",
       nextTopic: null,
       sandboxComingSoon: false,
       sandboxSoonLabel: null,
@@ -154,6 +188,7 @@ describe("lesson sequence", () => {
     expect(nextLessonButtonLabel("the real Earth")).toBe(
       "Learn about the real Earth"
     )
+    expect(sandboxButtonLabel("Earth's layers")).toBe("Earth's layers sandbox")
     expect(homeButtonLabel()).toBe("Go home")
   })
 })

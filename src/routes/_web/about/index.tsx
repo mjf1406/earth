@@ -30,9 +30,10 @@ function AboutPage() {
             <p className="leading-relaxed text-muted-foreground">
               {APP_NAME} helps elementary and middle school students learn how
               maps describe Earth: the equator, the prime meridian, latitude,
-              longitude, hemispheres, oceans, and continents. Discoveries add
-              standalone topics such as how the continents drift and how
-              tectonic plates move.
+              longitude, hemispheres, oceans, and continents. A second lesson
+              sequence follows Earth's layers, drifting continents, seafloor
+              spreading, tectonic plates, earthquakes, volcanoes, and the
+              mountains and ocean floor those plates build.
             </p>
           </section>
 
@@ -249,7 +250,7 @@ function AboutPage() {
                   . The shapes were simplified for the classroom globe.
                 </li>
                 <li>
-                  The Tectonic Plates lesson uses plate outlines and boundary
+                  The Tectonic Plates lessons use plate outlines and boundary
                   steps from{" "}
                   <a
                     href="https://github.com/fraxen/tectonicplates"
@@ -284,7 +285,30 @@ function AboutPage() {
                     <ExternalLink aria-hidden className="size-3.5 shrink-0" />
                     <span className="sr-only">(opens in new tab)</span>
                   </a>
-                  , magnitude 6 and larger, from 2000 through 2025.
+                  , magnitude 6 and larger, from 2000 through 2025. Ocean-floor
+                  ages come from{" "}
+                  <a
+                    href="https://doi.org/10.1029/2007GC001743"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 underline"
+                  >
+                    Müller and colleagues, 2008
+                    <ExternalLink aria-hidden className="size-3.5 shrink-0" />
+                    <span className="sr-only">(opens in new tab)</span>
+                  </a>
+                  , using the 6-minute age grid from{" "}
+                  <a
+                    href="https://www.earthbyte.org/Resources/Agegrid/2008/grids/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 underline"
+                  >
+                    EarthByte
+                    <ExternalLink aria-hidden className="size-3.5 shrink-0" />
+                    <span className="sr-only">(opens in new tab)</span>
+                  </a>
+                  .
                 </li>
                 <li>
                   Icons on the site by{" "}

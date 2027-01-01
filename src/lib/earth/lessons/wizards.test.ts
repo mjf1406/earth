@@ -46,10 +46,35 @@ import {
   DRIFTING_CONTINENTS_WIZARD_STEP_COUNT,
 } from "./drifting-continents-wizard"
 import {
+  EARTH_LAYERS_SCREEN,
+  EARTH_LAYERS_STEPS,
+  EARTH_LAYERS_WIZARD_STEP_COUNT,
+} from "./earth-layers-wizard"
+import {
+  EARTHQUAKE_SCREEN,
+  EARTHQUAKE_STEPS,
+  EARTHQUAKES_WIZARD_STEP_COUNT,
+} from "./earthquakes-wizard"
+import {
+  MOUNTAIN_SCREEN,
+  MOUNTAIN_STEPS,
+  MOUNTAINS_OCEAN_FLOOR_WIZARD_STEP_COUNT,
+} from "./mountains-ocean-floor-wizard"
+import {
+  SEAFLOOR_SCREEN,
+  SEAFLOOR_SPREADING_WIZARD_STEP_COUNT,
+  SEAFLOOR_STEPS,
+} from "./seafloor-spreading-wizard"
+import {
   PLATE_SCREEN,
   PLATE_STEPS,
   TECTONIC_PLATES_WIZARD_STEP_COUNT,
 } from "./tectonic-plates-wizard"
+import {
+  VOLCANO_SCREEN,
+  VOLCANO_STEPS,
+  VOLCANOES_WIZARD_STEP_COUNT,
+} from "./volcanoes-wizard"
 import {
   REAL_EARTH_SCREEN,
   REAL_EARTH_STEPS,
@@ -74,7 +99,12 @@ const ALL_LESSONS: LessonStep[][] = [
   MAPS_STEPS,
   REAL_EARTH_STEPS,
   DRIFT_STEPS,
+  EARTH_LAYERS_STEPS,
+  SEAFLOOR_STEPS,
   PLATE_STEPS,
+  EARTHQUAKE_STEPS,
+  VOLCANO_STEPS,
+  MOUNTAIN_STEPS,
 ]
 
 function isQuizStep(step: LessonStep) {
@@ -102,7 +132,12 @@ describe("lesson wizards", () => {
     expect(MAPS_STEPS).toHaveLength(MAPS_WIZARD_STEP_COUNT)
     expect(REAL_EARTH_STEPS).toHaveLength(REAL_EARTH_WIZARD_STEP_COUNT)
     expect(DRIFT_STEPS).toHaveLength(DRIFTING_CONTINENTS_WIZARD_STEP_COUNT)
+    expect(EARTH_LAYERS_STEPS).toHaveLength(EARTH_LAYERS_WIZARD_STEP_COUNT)
+    expect(SEAFLOOR_STEPS).toHaveLength(SEAFLOOR_SPREADING_WIZARD_STEP_COUNT)
     expect(PLATE_STEPS).toHaveLength(TECTONIC_PLATES_WIZARD_STEP_COUNT)
+    expect(EARTHQUAKE_STEPS).toHaveLength(EARTHQUAKES_WIZARD_STEP_COUNT)
+    expect(VOLCANO_STEPS).toHaveLength(VOLCANOES_WIZARD_STEP_COUNT)
+    expect(MOUNTAIN_STEPS).toHaveLength(MOUNTAINS_OCEAN_FLOOR_WIZARD_STEP_COUNT)
     expect(CONTINENT_STEPS.map((step) => step.id)).toEqual([
       1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21,
       22, 23, 24, 25, 26,
@@ -147,16 +182,44 @@ describe("lesson wizards", () => {
       1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11,
     ])
     expect(DRIFT_STEPS.map((step) => step.id)).toEqual([
-      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12,
     ])
     expect(Object.keys(DRIFT_SCREEN).map(Number)).toEqual([
-      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12,
+    ])
+    expect(EARTH_LAYERS_STEPS.map((step) => step.id)).toEqual([
+      1, 2, 3, 4, 5, 6,
+    ])
+    expect(Object.keys(EARTH_LAYERS_SCREEN).map(Number)).toEqual([
+      1, 2, 3, 4, 5, 6,
+    ])
+    expect(SEAFLOOR_STEPS.map((step) => step.id)).toEqual([
+      1, 2, 3, 4, 5, 6, 7, 8,
+    ])
+    expect(Object.keys(SEAFLOOR_SCREEN).map(Number)).toEqual([
+      1, 2, 3, 4, 5, 6, 7, 8,
     ])
     expect(PLATE_STEPS.map((step) => step.id)).toEqual([
-      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16,
+      1, 2, 3, 4, 5, 6, 7, 8, 9,
     ])
     expect(Object.keys(PLATE_SCREEN).map(Number)).toEqual([
-      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16,
+      1, 2, 3, 4, 5, 6, 7, 8, 9,
+    ])
+    expect(EARTHQUAKE_STEPS.map((step) => step.id)).toEqual([
+      1, 2, 3, 4, 5, 6, 7,
+    ])
+    expect(Object.keys(EARTHQUAKE_SCREEN).map(Number)).toEqual([
+      1, 2, 3, 4, 5, 6, 7,
+    ])
+    expect(VOLCANO_STEPS.map((step) => step.id)).toEqual([
+      1, 2, 3, 4, 5, 6, 7, 8,
+    ])
+    expect(Object.keys(VOLCANO_SCREEN).map(Number)).toEqual([
+      1, 2, 3, 4, 5, 6, 7, 8,
+    ])
+    expect(MOUNTAIN_STEPS.map((step) => step.id)).toEqual([1, 2, 3, 4, 5, 6, 7])
+    expect(Object.keys(MOUNTAIN_SCREEN).map(Number)).toEqual([
+      1, 2, 3, 4, 5, 6, 7,
     ])
   })
 
@@ -643,19 +706,19 @@ describe("lesson wizards", () => {
     }
   })
 
-  it("teaches Pangaea, fossils, and tectonic plates as continents drift", () => {
+  it("teaches Pangaea, fossils, and why people doubted Wegener", () => {
     const lessonText = DRIFT_STEPS.map(textOf).join(" ")
     expect(lessonText).toContain("Pangaea")
     expect(lessonText).toContain("Alfred Wegener")
     expect(lessonText).toContain("Mesosaurus")
     expect(lessonText).toContain("Lystrosaurus")
-    expect(lessonText.toLowerCase()).toContain("tectonic plate")
     expect(lessonText).toContain("Atlantic Ocean")
-    expect(lessonText).toContain("Himalayas")
+    expect(lessonText.toLowerCase()).not.toContain("tectonic plate")
+    expect(lessonText).not.toContain("Himalayas")
     expect(DRIFT_SCREEN[4]?.ageMa).toBe(250)
-    expect(DRIFT_SCREEN[11]?.ageMa).toBe(150)
-    expect(DRIFT_SCREEN[12]?.ageMa).toBe(100)
-    expect(DRIFT_SCREEN[15]?.showSlider).toBe(true)
+    expect(DRIFT_SCREEN[9]?.ageMa).toBe(150)
+    expect(DRIFT_SCREEN[10]?.ageMa).toBe(100)
+    expect(DRIFT_SCREEN[11]?.showSlider).toBe(true)
     expect(DRIFT_STEPS[1]?.task).toMatchObject({
       type: "click",
       target: "africa",
@@ -664,49 +727,146 @@ describe("lesson wizards", () => {
       type: "click-all",
       targets: ["africa", "india", "antarctica"],
     })
+    expect(textOf(DRIFT_STEPS[11]!).toLowerCase()).toContain(
+      "could not explain"
+    )
     for (const step of DRIFT_STEPS) {
       if (step.task.type !== "choice") continue
       expect(step.task.options[0]).not.toBe(step.task.answer)
     }
   })
 
-  it("teaches tectonic plates, boundaries, earthquakes, and the Ring of Fire", () => {
-    const lessonText = PLATE_STEPS.map(textOf).join(" ")
-    expect(lessonText.toLowerCase()).toContain("tectonic plate")
+  it("teaches Earth's layers from crust to core", () => {
+    const lessonText = EARTH_LAYERS_STEPS.map(textOf).join(" ")
     expect(lessonText.toLowerCase()).toContain("crust")
     expect(lessonText.toLowerCase()).toContain("mantle")
+    expect(lessonText.toLowerCase()).toContain("core")
+    expect(lessonText.toLowerCase()).toContain("inner core")
+    expect(lessonText.toLowerCase()).not.toContain("tectonic plate")
+    expect(EARTH_LAYERS_SCREEN[1]).toEqual({
+      visual: "diagram",
+      diagram: "layers",
+    })
+    for (const step of EARTH_LAYERS_STEPS) {
+      if (step.task.type !== "choice") continue
+      expect(step.task.options[0]).not.toBe(step.task.answer)
+    }
+  })
+
+  it("teaches seafloor spreading as the evidence Wegener lacked", () => {
+    const lessonText = SEAFLOOR_STEPS.map(textOf).join(" ")
     expect(lessonText.toLowerCase()).toContain("mid-ocean ridge")
-    expect(lessonText).toContain("Pacific Plate")
-    expect(lessonText).toContain("Himalayas")
-    expect(lessonText).toContain("San Andreas Fault")
-    expect(lessonText).toContain("Ring of Fire")
-    expect(PLATE_SCREEN[2]).toEqual({ visual: "diagram", diagram: "layers" })
-    expect(PLATE_SCREEN[7]).toEqual({ visual: "diagram", diagram: "apart" })
-    expect(PLATE_SCREEN[13]).toMatchObject({
+    expect(lessonText).toContain("Wegener")
+    expect(lessonText.toLowerCase()).toContain("young")
+    expect(SEAFLOOR_SCREEN[1]).toEqual({ visual: "diagram", diagram: "apart" })
+    expect(SEAFLOOR_SCREEN[4]).toMatchObject({
       visual: "globe",
-      showEarthquakes: true,
+      showSeafloorAge: true,
     })
-    expect(PLATE_SCREEN[15]).toMatchObject({
-      visual: "globe",
-      showVolcanoes: true,
-    })
-    expect(PLATE_STEPS[3]?.task).toMatchObject({
-      type: "click",
-      target: "pacific",
-    })
-    expect(PLATE_STEPS[4]?.task).toMatchObject({
-      type: "click-all",
-      targets: ["south-america", "africa"],
-    })
-    expect(PLATE_STEPS[7]?.task).toMatchObject({
+    expect(SEAFLOOR_STEPS[2]?.task).toMatchObject({
       type: "click",
       target: "atlantic-ridge",
     })
-    expect(PLATE_STEPS[15]?.task).toMatchObject({
+    expect(SEAFLOOR_STEPS[4]?.task).toMatchObject({
+      type: "click",
+      target: "young-floor",
+    })
+    expect(SEAFLOOR_STEPS[5]?.task).toMatchObject({
+      type: "click",
+      target: "old-floor",
+    })
+    for (const step of SEAFLOOR_STEPS) {
+      if (step.task.type !== "choice") continue
+      expect(step.task.options[0]).not.toBe(step.task.answer)
+    }
+  })
+
+  it("teaches named plates and the three ways they meet", () => {
+    const lessonText = PLATE_STEPS.map(textOf).join(" ")
+    expect(lessonText.toLowerCase()).toContain("tectonic plate")
+    expect(lessonText).toContain("Pacific Plate")
+    expect(lessonText.toLowerCase()).not.toContain("ring of fire")
+    expect(lessonText).not.toContain("Himalayas")
+    expect(PLATE_SCREEN[6]).toEqual({ visual: "diagram", diagram: "meet" })
+    expect(PLATE_STEPS[2]?.task).toMatchObject({
+      type: "click",
+      target: "pacific",
+    })
+    expect(PLATE_STEPS[3]?.task).toMatchObject({
+      type: "click-all",
+      targets: ["south-america", "africa"],
+    })
+    expect(PLATE_STEPS[6]?.task).toMatchObject({
       type: "click-all",
       targets: ["apart", "together", "slide"],
     })
     for (const step of PLATE_STEPS) {
+      if (step.task.type !== "choice") continue
+      expect(step.task.options[0]).not.toBe(step.task.answer)
+    }
+  })
+
+  it("teaches earthquakes, faults, and the Ring of Fire", () => {
+    const lessonText = EARTHQUAKE_STEPS.map(textOf).join(" ")
+    expect(lessonText.toLowerCase()).toContain("earthquake")
+    expect(lessonText).toContain("San Andreas Fault")
+    expect(lessonText).toContain("Ring of Fire")
+    expect(EARTHQUAKE_SCREEN[1]).toMatchObject({
+      visual: "globe",
+      showEarthquakes: true,
+    })
+    expect(EARTHQUAKE_SCREEN[3]).toEqual({
+      visual: "diagram",
+      diagram: "slide",
+    })
+    expect(EARTHQUAKE_STEPS[6]?.task).toMatchObject({
+      type: "click",
+      target: "ring-of-fire",
+    })
+    for (const step of EARTHQUAKE_STEPS) {
+      if (step.task.type !== "choice") continue
+      expect(step.task.options[0]).not.toBe(step.task.answer)
+    }
+  })
+
+  it("teaches volcanoes at diving plates, ridges, and hotspots", () => {
+    const lessonText = VOLCANO_STEPS.map(textOf).join(" ")
+    expect(lessonText.toLowerCase()).toContain("volcano")
+    expect(lessonText).toContain("Hawaii")
+    expect(lessonText.toLowerCase()).toContain("hotspot")
+    expect(VOLCANO_SCREEN[2]).toEqual({ visual: "diagram", diagram: "dive" })
+    expect(VOLCANO_SCREEN[5]).toEqual({
+      visual: "diagram",
+      diagram: "hotspot",
+    })
+    expect(VOLCANO_STEPS[5]?.task).toMatchObject({
+      type: "click",
+      target: "hawaii",
+    })
+    for (const step of VOLCANO_STEPS) {
+      if (step.task.type !== "choice") continue
+      expect(step.task.options[0]).not.toBe(step.task.answer)
+    }
+  })
+
+  it("teaches mountains, trenches, and mid-ocean ridges", () => {
+    const lessonText = MOUNTAIN_STEPS.map(textOf).join(" ")
+    expect(lessonText).toContain("Himalayas")
+    expect(lessonText.toLowerCase()).toContain("trench")
+    expect(lessonText.toLowerCase()).toContain("mid-ocean ridge")
+    expect(MOUNTAIN_SCREEN[2]).toEqual({
+      visual: "diagram",
+      diagram: "collide",
+    })
+    expect(MOUNTAIN_STEPS[3]?.task).toMatchObject({
+      type: "click",
+      target: "mariana-trench",
+    })
+    expect(MOUNTAIN_STEPS[5]?.task).toMatchObject({
+      type: "click",
+      target: "atlantic-ridge",
+    })
+    for (const step of MOUNTAIN_STEPS) {
       if (step.task.type !== "choice") continue
       expect(step.task.options[0]).not.toBe(step.task.answer)
     }

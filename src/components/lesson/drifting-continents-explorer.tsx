@@ -356,7 +356,7 @@ export function DriftingContinentsExplorer() {
           </div>
           <Button asChild className="cursor-pointer self-start">
             <Link
-              to="/discoveries/drifting-continents"
+              to="/lessons/drifting-continents"
               search={LESSON_DEFAULT_LINK_SEARCH}
             >
               Open the lesson

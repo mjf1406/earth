@@ -6,8 +6,13 @@ export type LessonPath =
   | "/lessons/latitude-longitude"
   | "/lessons/maps"
   | "/lessons/real-earth"
-  | "/discoveries/drifting-continents"
-  | "/discoveries/tectonic-plates"
+  | "/lessons/earth-layers"
+  | "/lessons/drifting-continents"
+  | "/lessons/seafloor-spreading"
+  | "/lessons/tectonic-plates"
+  | "/lessons/earthquakes"
+  | "/lessons/volcanoes"
+  | "/lessons/mountains-ocean-floor"
 
 export type ConceptPath =
   | "/concepts/imaginary-lines"
@@ -16,6 +21,19 @@ export type ConceptPath =
   | "/concepts/continents"
   | "/concepts/projections"
   | "/concepts/drifting-continents"
+  | "/concepts/tectonic-plates"
+
+export type PlatesSandboxView =
+  | "layers"
+  | "seafloor"
+  | "plates"
+  | "earthquakes"
+  | "volcanoes"
+  | "mountains"
+
+export type ConceptSearch = {
+  view?: PlatesSandboxView
+}
 
 export type LessonTopic =
   | "lines"
@@ -25,19 +43,31 @@ export type LessonTopic =
   | "latitude and longitude"
   | "maps"
   | "the real Earth"
+  | "Earth's layers"
   | "drifting continents"
+  | "seafloor spreading"
   | "tectonic plates"
+  | "earthquakes"
+  | "volcanoes"
+  | "mountains and the ocean floor"
 
 export type LessonCatalogEntry = {
   to: LessonPath
   label: string
   sandboxTo: ConceptPath | null
+  sandboxSearch?: ConceptSearch
   topic: LessonTopic
   sandboxComingSoon?: boolean
   sandboxSoonLabel?: string
 }
 
-export const LESSON_SEQUENCE: LessonCatalogEntry[] = [
+export type LessonSequence = {
+  id: string
+  label: string
+  lessons: LessonCatalogEntry[]
+}
+
+export const READING_THE_GLOBE_LESSONS: LessonCatalogEntry[] = [
   {
     to: "/lessons/equator-prime-meridian",
     label: "The Equator and the Prime Meridian",
@@ -82,23 +112,77 @@ export const LESSON_SEQUENCE: LessonCatalogEntry[] = [
   },
 ]
 
-export const DISCOVERY_LESSONS: LessonCatalogEntry[] = [
+export const TECTONIC_PLATES_LESSONS: LessonCatalogEntry[] = [
   {
-    to: "/discoveries/drifting-continents",
+    to: "/lessons/earth-layers",
+    label: "Earth's Layers",
+    sandboxTo: "/concepts/tectonic-plates",
+    sandboxSearch: { view: "layers" },
+    topic: "Earth's layers",
+  },
+  {
+    to: "/lessons/drifting-continents",
     label: "Drifting Continents",
     sandboxTo: "/concepts/drifting-continents",
     topic: "drifting continents",
   },
   {
-    to: "/discoveries/tectonic-plates",
+    to: "/lessons/seafloor-spreading",
+    label: "Seafloor Spreading",
+    sandboxTo: "/concepts/tectonic-plates",
+    sandboxSearch: { view: "seafloor" },
+    topic: "seafloor spreading",
+  },
+  {
+    to: "/lessons/tectonic-plates",
     label: "Tectonic Plates",
-    sandboxTo: null,
+    sandboxTo: "/concepts/tectonic-plates",
+    sandboxSearch: { view: "plates" },
     topic: "tectonic plates",
+  },
+  {
+    to: "/lessons/earthquakes",
+    label: "Earthquakes",
+    sandboxTo: "/concepts/tectonic-plates",
+    sandboxSearch: { view: "earthquakes" },
+    topic: "earthquakes",
+  },
+  {
+    to: "/lessons/volcanoes",
+    label: "Volcanoes",
+    sandboxTo: "/concepts/tectonic-plates",
+    sandboxSearch: { view: "volcanoes" },
+    topic: "volcanoes",
+  },
+  {
+    to: "/lessons/mountains-ocean-floor",
+    label: "Mountains and the Ocean Floor",
+    sandboxTo: "/concepts/tectonic-plates",
+    sandboxSearch: { view: "mountains" },
+    topic: "mountains and the ocean floor",
   },
 ]
 
+export const LESSON_SEQUENCES: LessonSequence[] = [
+  {
+    id: "reading-the-globe",
+    label: "Reading the Globe",
+    lessons: READING_THE_GLOBE_LESSONS,
+  },
+  {
+    id: "tectonic-plates",
+    label: "Tectonic Plates",
+    lessons: TECTONIC_PLATES_LESSONS,
+  },
+]
+
+export const ALL_LESSONS: LessonCatalogEntry[] = LESSON_SEQUENCES.flatMap(
+  (sequence) => sequence.lessons
+)
+
 export type LessonFinishLinks = {
   sandboxTo: ConceptPath | null
+  sandboxSearch: ConceptSearch | undefined
   nextLessonTo: LessonPath | null
   homeTo: "/" | null
   topic: LessonTopic
@@ -108,33 +192,23 @@ export type LessonFinishLinks = {
 }
 
 export function lessonFinishLinks(to: LessonPath): LessonFinishLinks {
-  const discovery = DISCOVERY_LESSONS.find((lesson) => lesson.to === to)
-  if (discovery) {
+  for (const sequence of LESSON_SEQUENCES) {
+    const index = sequence.lessons.findIndex((lesson) => lesson.to === to)
+    const lesson = sequence.lessons[index]
+    if (!lesson) continue
+    const nextLesson = sequence.lessons[index + 1]
     return {
-      sandboxTo: discovery.sandboxTo,
-      nextLessonTo: null,
-      homeTo: "/",
-      topic: discovery.topic,
-      nextTopic: null,
-      sandboxComingSoon: Boolean(discovery.sandboxComingSoon),
-      sandboxSoonLabel: discovery.sandboxSoonLabel ?? null,
+      sandboxTo: lesson.sandboxTo,
+      sandboxSearch: lesson.sandboxSearch,
+      nextLessonTo: nextLesson?.to ?? null,
+      homeTo: nextLesson ? null : "/",
+      topic: lesson.topic,
+      nextTopic: nextLesson?.topic ?? null,
+      sandboxComingSoon: Boolean(lesson.sandboxComingSoon),
+      sandboxSoonLabel: lesson.sandboxSoonLabel ?? null,
     }
   }
-  const index = LESSON_SEQUENCE.findIndex((lesson) => lesson.to === to)
-  const lesson = LESSON_SEQUENCE[index]
-  if (!lesson) {
-    throw new Error(`Unknown lesson path: ${to}`)
-  }
-  const nextLesson = LESSON_SEQUENCE[index + 1]
-  return {
-    sandboxTo: lesson.sandboxTo,
-    nextLessonTo: nextLesson?.to ?? null,
-    homeTo: nextLesson ? null : "/",
-    topic: lesson.topic,
-    nextTopic: nextLesson?.topic ?? null,
-    sandboxComingSoon: Boolean(lesson.sandboxComingSoon),
-    sandboxSoonLabel: lesson.sandboxSoonLabel ?? null,
-  }
+  throw new Error(`Unknown lesson path: ${to}`)
 }
 
 export function sandboxButtonLabel(topic: LessonTopic): string {
@@ -147,4 +221,12 @@ export function nextLessonButtonLabel(topic: LessonTopic): string {
 
 export function homeButtonLabel(): string {
   return "Go home"
+}
+
+export function sequenceForPath(pathname: string): LessonSequence | null {
+  return (
+    LESSON_SEQUENCES.find((sequence) =>
+      sequence.lessons.some((lesson) => pathname.startsWith(lesson.to))
+    ) ?? null
+  )
 }

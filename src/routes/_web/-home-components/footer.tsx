@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router"
 import { EarthyLogo } from "@/components/earth/earthy-logo"
 import { Separator } from "@/components/ui/separator"
 import { APP_NAME } from "@/lib/constants"
-import { DISCOVERY_LINKS, LESSON_LINKS } from "@/lib/navigation/main-nav"
+import { LESSON_SECTIONS } from "@/lib/navigation/main-nav"
 import { cn } from "@/lib/utils"
 
 export function FooterSection({ className }: { className?: string }) {
@@ -20,32 +20,21 @@ export function FooterSection({ className }: { className?: string }) {
           </Link>
 
           <div className="flex flex-col gap-8 sm:flex-row sm:gap-12">
-            <div className="flex flex-col gap-2">
-              <h3 className="text-lg font-bold">Lessons</h3>
-              {LESSON_LINKS.map((item) => (
-                <Link
-                  key={item.to}
-                  to={item.to}
-                  search={item.search}
-                  className="font-medium text-muted-foreground hover:text-primary/90"
-                >
-                  {item.label}
-                </Link>
-              ))}
-            </div>
-            <div className="flex flex-col gap-2">
-              <h3 className="text-lg font-bold">Discoveries</h3>
-              {DISCOVERY_LINKS.map((item) => (
-                <Link
-                  key={item.to}
-                  to={item.to}
-                  search={item.search}
-                  className="font-medium text-muted-foreground hover:text-primary/90"
-                >
-                  {item.label}
-                </Link>
-              ))}
-            </div>
+            {LESSON_SECTIONS.map((section) => (
+              <div key={section.id} className="flex flex-col gap-2">
+                <h3 className="text-lg font-bold">{section.label}</h3>
+                {section.items.map((item) => (
+                  <Link
+                    key={item.to}
+                    to={item.to}
+                    search={item.search}
+                    className="font-medium text-muted-foreground hover:text-primary/90"
+                  >
+                    {item.label}
+                  </Link>
+                ))}
+              </div>
+            ))}
             <div className="flex flex-col gap-2">
               <h3 className="text-lg font-bold">Site</h3>
               <Link

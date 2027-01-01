@@ -1,11 +1,12 @@
 import { Pause, Play, RotateCcw } from "lucide-react"
 import { useEffect, useState } from "react"
 
-import type { PlateDiagramKind } from "@/lib/earth/lessons/tectonic-plates-wizard"
+import type { PlateDiagramKind } from "@/lib/earth/lessons/plate-screen"
 
 import { apartScene } from "./plate-scenes/apart"
 import { collideScene } from "./plate-scenes/collide"
 import { diveScene } from "./plate-scenes/dive"
+import { hotspotScene } from "./plate-scenes/hotspot"
 import { layersScene } from "./plate-scenes/layers"
 import { meetScene } from "./plate-scenes/meet"
 import {
@@ -24,6 +25,7 @@ const SCENES: Record<PlateDiagramKind, PlateScene> = {
   collide: collideScene,
   slide: slideScene,
   meet: meetScene,
+  hotspot: hotspotScene,
 }
 
 /** Seconds the finished picture stays up before the story starts over. */

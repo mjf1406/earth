@@ -10,10 +10,7 @@ import {
   DeferredHomeGlobePreview,
   DeferredHomeProjectionPreview,
 } from "@/components/earth/deferred-home-maps"
-import {
-  DISCOVERY_LESSONS,
-  LESSON_SEQUENCE,
-} from "@/lib/earth/lessons/sequence"
+import { LESSON_SEQUENCES } from "@/lib/earth/lessons/sequence"
 import { LESSON_DEFAULT_LINK_SEARCH } from "@/lib/earth/lessons/url-search"
 
 const conceptList = [
@@ -57,6 +54,13 @@ const conceptList = [
       "Watch the continents drift through Earth's history, and pick a period to see where the land was.",
     to: "/concepts/drifting-continents" as const,
     preview: "continents" as const,
+  },
+  {
+    title: "Tectonic Plates",
+    description:
+      "Turn plate layers on, click the globe, and open a cross-section of Earth's moving shell.",
+    to: "/concepts/tectonic-plates" as const,
+    preview: "plain" as const,
   },
 ]
 
@@ -102,31 +106,55 @@ const lessonCards = {
       "See that a globe is a map too, and that Earth is a slightly squished ball.",
     preview: "plain" as const,
   },
-}
-
-const lessonList = LESSON_SEQUENCE.map((lesson) => ({
-  to: lesson.to,
-  ...lessonCards[lesson.to as keyof typeof lessonCards],
-}))
-
-const discoveryCards = {
-  "/discoveries/drifting-continents": {
+  "/lessons/earth-layers": {
+    title: "Earth's Layers",
+    description:
+      "Look inside Earth and meet the crust, the mantle, and the core.",
+    preview: "plain" as const,
+  },
+  "/lessons/drifting-continents": {
     title: "Drifting Continents",
     description:
-      "Watch the continents move from Pangaea to today, and follow the clues that showed they drift.",
+      "Follow the clues that showed the continents were once joined, then drifted apart.",
     preview: "continents" as const,
   },
-  "/discoveries/tectonic-plates": {
-    title: "Tectonic Plates",
+  "/lessons/seafloor-spreading": {
+    title: "Seafloor Spreading",
     description:
-      "See how Earth's plates meet, and why earthquakes and volcanoes gather along those edges.",
+      "See the ocean floor grow at a ridge, with younger rock near the ridge and older rock farther away.",
+    preview: "plain" as const,
+  },
+  "/lessons/tectonic-plates": {
+    title: "Tectonic Plates",
+    description: "Find named plates and the three ways those plates meet.",
+    preview: "plain" as const,
+  },
+  "/lessons/earthquakes": {
+    title: "Earthquakes",
+    description:
+      "See where earthquakes cluster, why plates stick and slip, and the Ring of Fire.",
+    preview: "plain" as const,
+  },
+  "/lessons/volcanoes": {
+    title: "Volcanoes",
+    description:
+      "Find volcanoes at diving plates, spreading ridges, and hotspots like Hawaii.",
+    preview: "plain" as const,
+  },
+  "/lessons/mountains-ocean-floor": {
+    title: "Mountains and the Ocean Floor",
+    description: "Meet the Himalayas, ocean trenches, and mid-ocean ridges.",
     preview: "plain" as const,
   },
 }
 
-const discoveryList = DISCOVERY_LESSONS.map((lesson) => ({
-  to: lesson.to,
-  ...discoveryCards[lesson.to as keyof typeof discoveryCards],
+const lessonSections = LESSON_SEQUENCES.map((sequence) => ({
+  id: sequence.id,
+  label: sequence.label,
+  lessons: sequence.lessons.map((lesson) => ({
+    to: lesson.to,
+    ...lessonCards[lesson.to as keyof typeof lessonCards],
+  })),
 }))
 
 function CardPreview({
@@ -201,51 +229,32 @@ export function PagesSection() {
         ))}
       </div>
 
-      <h3 className="mt-12 mb-4 text-center font-heading text-xl font-semibold tracking-tight">
-        Guided lessons
-      </h3>
-      <div className="mx-auto grid w-full gap-4 sm:grid-cols-2 lg:w-[80%]">
-        {lessonList.map(({ title, description, to, preview }) => (
-          <Card
-            key={title}
-            asChild
-            className="h-full bg-muted/60 transition-all hover:-translate-y-0.5 hover:shadow-lg hover:ring-primary/25 dark:bg-card"
-          >
-            <Link to={to} search={LESSON_DEFAULT_LINK_SEARCH}>
-              <span className="block px-4 pt-4">
-                <CardPreview preview={preview} title={title} />
-              </span>
-              <CardHeader>
-                <CardTitle>{title}</CardTitle>
-                <CardDescription>{description}</CardDescription>
-              </CardHeader>
-            </Link>
-          </Card>
-        ))}
-      </div>
-
-      <h3 className="mt-12 mb-4 text-center font-heading text-xl font-semibold tracking-tight">
-        Discoveries
-      </h3>
-      <div className="mx-auto grid w-full gap-4 sm:grid-cols-2 lg:w-[80%]">
-        {discoveryList.map(({ title, description, to, preview }) => (
-          <Card
-            key={title}
-            asChild
-            className="h-full bg-muted/60 transition-all hover:-translate-y-0.5 hover:shadow-lg hover:ring-primary/25 dark:bg-card"
-          >
-            <Link to={to} search={LESSON_DEFAULT_LINK_SEARCH}>
-              <span className="block px-4 pt-4">
-                <CardPreview preview={preview} title={title} />
-              </span>
-              <CardHeader>
-                <CardTitle>{title}</CardTitle>
-                <CardDescription>{description}</CardDescription>
-              </CardHeader>
-            </Link>
-          </Card>
-        ))}
-      </div>
+      {lessonSections.map((section) => (
+        <div key={section.id}>
+          <h3 className="mt-12 mb-4 text-center font-heading text-xl font-semibold tracking-tight">
+            {section.label}
+          </h3>
+          <div className="mx-auto grid w-full gap-4 sm:grid-cols-2 lg:w-[80%]">
+            {section.lessons.map(({ title, description, to, preview }) => (
+              <Card
+                key={title}
+                asChild
+                className="h-full bg-muted/60 transition-all hover:-translate-y-0.5 hover:shadow-lg hover:ring-primary/25 dark:bg-card"
+              >
+                <Link to={to} search={LESSON_DEFAULT_LINK_SEARCH}>
+                  <span className="block px-4 pt-4">
+                    <CardPreview preview={preview} title={title} />
+                  </span>
+                  <CardHeader>
+                    <CardTitle>{title}</CardTitle>
+                    <CardDescription>{description}</CardDescription>
+                  </CardHeader>
+                </Link>
+              </Card>
+            ))}
+          </div>
+        </div>
+      ))}
     </section>
   )
 }

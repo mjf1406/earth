@@ -3,7 +3,7 @@ import type { FossilId } from "../pangaea/fossils"
 import type { PangaeaPieceId } from "../pangaea/pieces"
 import type { LessonStep } from "./types"
 
-export const DRIFTING_CONTINENTS_WIZARD_STEP_COUNT = 15
+export const DRIFTING_CONTINENTS_WIZARD_STEP_COUNT = 12
 
 export type DriftScreen = {
   ageMa: number
@@ -50,22 +50,19 @@ export const DRIFT_SCREEN: Record<number, DriftScreen> = {
     focusPoint: { lat: -28, lon: 30 },
   },
   8: PANGAEA,
-  9: TODAY,
-  10: TODAY,
-  11: {
+  9: {
     ...TODAY,
     ageMa: 150,
     focusPoint: { lat: -10, lon: -10 },
   },
-  12: {
+  10: {
     ...TODAY,
     ageMa: 100,
     showLabels: false,
     focusPoint: { lat: 5, lon: -25 },
   },
-  13: { ...TODAY, focusPoint: { lat: 28, lon: 84 } },
-  14: TODAY,
-  15: { ...TODAY, showSlider: true, showLabels: true },
+  11: { ...TODAY, showSlider: true, showLabels: true },
+  12: TODAY,
 }
 
 export const LYSTROSAURUS_LANDS: PangaeaPieceId[] = [
@@ -274,41 +271,6 @@ export const DRIFT_STEPS: LessonStep[] = [
   },
   {
     id: 9,
-    title: "Why people doubted him",
-    paragraphs: [
-      {
-        pieces: [
-          {
-            kind: "text",
-            text: "Wegener could not explain what moved the continents. Many scientists did not believe him. Later, new evidence showed that the ocean floor is spreading.",
-          },
-        ],
-      },
-    ],
-    task: { type: "none" },
-  },
-  {
-    id: 10,
-    title: "Tectonic plates",
-    paragraphs: [
-      {
-        pieces: [
-          {
-            kind: "text",
-            text: "Earth's outer shell is broken into pieces called ",
-          },
-          { kind: "keyword", word: "tectonic plate" },
-          {
-            kind: "text",
-            text: "s. The plates move, and the continents ride on them.",
-          },
-        ],
-      },
-    ],
-    task: { type: "none" },
-  },
-  {
-    id: 11,
     title: "Pangaea breaks apart",
     paragraphs: [
       {
@@ -323,7 +285,7 @@ export const DRIFT_STEPS: LessonStep[] = [
     task: { type: "none" },
   },
   {
-    id: 12,
+    id: 10,
     title: "A new ocean",
     paragraphs: [
       {
@@ -352,55 +314,7 @@ export const DRIFT_STEPS: LessonStep[] = [
     },
   },
   {
-    id: 13,
-    title: "India meets Asia",
-    paragraphs: [
-      {
-        pieces: [
-          {
-            kind: "text",
-            text: "India drifted north and crashed into Asia. The crash pushed up the Himalayas, the highest mountains on Earth.",
-          },
-        ],
-      },
-    ],
-    task: { type: "none" },
-  },
-  {
-    id: 14,
-    title: "How fast?",
-    paragraphs: [
-      {
-        pieces: [
-          {
-            kind: "text",
-            text: "How fast do tectonic plates move?",
-          },
-        ],
-      },
-      {
-        reveal: "on-success",
-        pieces: [
-          {
-            kind: "text",
-            text: "Yes. Plates move about as fast as fingernails grow. That is slow, but over millions of years the continents travel far.",
-          },
-        ],
-      },
-    ],
-    hints: ["The motion is slow enough that you cannot feel it."],
-    task: {
-      type: "choice",
-      answer: "About as fast as fingernails grow",
-      options: [
-        "As fast as a running person",
-        "About as fast as fingernails grow",
-        "As fast as a car",
-      ],
-    },
-  },
-  {
-    id: 15,
+    id: 11,
     title: "Time machine",
     paragraphs: [
       {
@@ -408,6 +322,21 @@ export const DRIFT_STEPS: LessonStep[] = [
           {
             kind: "text",
             text: "Use the slider to move through time. Watch the continents drift from Pangaea to the Earth we know today.",
+          },
+        ],
+      },
+    ],
+    task: { type: "none" },
+  },
+  {
+    id: 12,
+    title: "Why people doubted him",
+    paragraphs: [
+      {
+        pieces: [
+          {
+            kind: "text",
+            text: "Wegener could not explain what moved the continents. Many scientists did not believe him. Later, new evidence showed how the ocean floor itself can grow.",
           },
         ],
       },

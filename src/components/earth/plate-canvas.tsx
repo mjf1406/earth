@@ -9,6 +9,7 @@ import {
 
 import { useLand } from "@/hooks/use-land"
 import { usePlateData } from "@/hooks/use-plate-data"
+import { useSeafloorAge } from "@/hooks/use-seafloor-age"
 import { EARTH_ICE, EARTH_LAND, EARTH_OCEAN } from "@/lib/earth/earth-style"
 import {
   GLOBE_ORBIT_MAX_DISTANCE,
@@ -37,7 +38,19 @@ import {
   type BoundaryKind,
   type TectonicPlate,
 } from "@/lib/earth/plates/types"
+import {
+  SEAFLOOR_AGE_HEIGHT,
+  SEAFLOOR_AGE_STOPS,
+  SEAFLOOR_AGE_WIDTH,
+  seafloorAgeColor,
+  type SeafloorAgeGrid,
+} from "@/lib/earth/plates/seafloor-age"
 import { VOLCANOES } from "@/lib/earth/plates/volcanoes"
+
+export type PlateMarker = LatLon & {
+  id: string
+  label: string
+}
 
 export type PlateCanvasProps = {
   showFills?: boolean
@@ -45,13 +58,16 @@ export type PlateCanvasProps = {
   showBoundaries?: boolean
   showEarthquakes?: boolean
   showVolcanoes?: boolean
+  showSeafloorAge?: boolean
   foundPlates?: string[]
   highlightPlate?: string | null
   foundBoundaries?: BoundaryKind[]
   highlightBoundary?: BoundaryKind | null
+  highlightVolcano?: string | null
   canvasCursor?: "auto" | "pointer"
   focusPoint?: LatLon | null
   pins?: BoundaryPin[]
+  markers?: PlateMarker[]
   onPick?: (point: LatLon) => void
 }
 
@@ -83,14 +99,18 @@ function makeLabel(text: string, active: boolean) {
   return element
 }
 
-function makeVolcanoMark() {
+function makeVolcanoMark(active: boolean) {
   const element = document.createElement("div")
+  const half = active ? 8 : 5
+  const height = active ? 14 : 9
   element.style.width = "0"
   element.style.height = "0"
-  element.style.borderLeft = "5px solid transparent"
-  element.style.borderRight = "5px solid transparent"
-  element.style.borderBottom = "9px solid #fb7185"
-  element.style.filter = "drop-shadow(0 0 1px #0f172a)"
+  element.style.borderLeft = `${half}px solid transparent`
+  element.style.borderRight = `${half}px solid transparent`
+  element.style.borderBottom = `${height}px solid ${active ? "#fde047" : "#fb7185"}`
+  element.style.filter = active
+    ? "drop-shadow(0 0 3px #fde047)"
+    : "drop-shadow(0 0 1px #0f172a)"
   return element
 }
 
@@ -163,12 +183,42 @@ function splitAtAntimeridian(line: LonLat[]): LatLon[][] {
   return parts
 }
 
+function paintSeafloorAge(
+  context: CanvasRenderingContext2D,
+  grid: SeafloorAgeGrid
+) {
+  const image = context.getImageData(0, 0, TEXTURE_WIDTH, TEXTURE_HEIGHT)
+  for (let y = 0; y < TEXTURE_HEIGHT; y += 1) {
+    const row = Math.min(
+      SEAFLOOR_AGE_HEIGHT - 1,
+      Math.floor((y / TEXTURE_HEIGHT) * SEAFLOOR_AGE_HEIGHT)
+    )
+    for (let x = 0; x < TEXTURE_WIDTH; x += 1) {
+      const col = Math.min(
+        SEAFLOOR_AGE_WIDTH - 1,
+        Math.floor((x / TEXTURE_WIDTH) * SEAFLOOR_AGE_WIDTH)
+      )
+      const age = grid[row * SEAFLOOR_AGE_WIDTH + col]
+      if (age == null || age === 255) continue
+      const hex = seafloorAgeColor(age)
+      const offset = (y * TEXTURE_WIDTH + x) * 4
+      image.data[offset] = Number.parseInt(hex.slice(1, 3), 16)
+      image.data[offset + 1] = Number.parseInt(hex.slice(3, 5), 16)
+      image.data[offset + 2] = Number.parseInt(hex.slice(5, 7), 16)
+      image.data[offset + 3] = 255
+    }
+  }
+  context.putImageData(image, 0, 0)
+}
+
 function paintPlateTexture(
   plates: TectonicPlate[],
   land: ReturnType<typeof useLand>["land"],
   showFills: boolean,
   foundPlates: string[],
-  highlightPlate: string | null
+  highlightPlate: string | null,
+  seafloorAge: SeafloorAgeGrid | null,
+  showSeafloorAge: boolean
 ) {
   const canvas = document.createElement("canvas")
   canvas.width = TEXTURE_WIDTH
@@ -179,13 +229,17 @@ function paintPlateTexture(
   context.fillStyle = EARTH_OCEAN
   context.fillRect(0, 0, TEXTURE_WIDTH, TEXTURE_HEIGHT)
 
+  if (showSeafloorAge && seafloorAge) {
+    paintSeafloorAge(context, seafloorAge)
+  }
+
   const projection = geoEquirectangular()
     .translate([TEXTURE_WIDTH / 2, TEXTURE_HEIGHT / 2])
     .scale(TEXTURE_WIDTH / (2 * Math.PI))
   const path = geoPath(projection, context)
   const found = new Set(foundPlates)
 
-  if (showFills) {
+  if (showFills && !showSeafloorAge) {
     for (const plate of plates) {
       const active = found.has(plate.id) || highlightPlate === plate.id
       context.beginPath()
@@ -207,7 +261,7 @@ function paintPlateTexture(
         coordinates: [polygon.outer, ...polygon.holes],
       })
       context.fillStyle = polygonIsIce(polygon) ? EARTH_ICE : EARTH_LAND
-      context.globalAlpha = showFills ? 0.55 : 1
+      context.globalAlpha = showFills && !showSeafloorAge ? 0.55 : 1
       context.fill()
     }
     context.globalAlpha = 1
@@ -222,51 +276,63 @@ export function PlateCanvas({
   showBoundaries = true,
   showEarthquakes = false,
   showVolcanoes = false,
+  showSeafloorAge = false,
   foundPlates = [],
   highlightPlate = null,
   foundBoundaries = [],
   highlightBoundary = null,
+  highlightVolcano = null,
   canvasCursor = "auto",
   focusPoint = null,
   pins = [],
+  markers = [],
   onPick,
 }: PlateCanvasProps) {
   const mountRef = useRef<HTMLDivElement>(null)
   const { land, error: landError } = useLand()
   const { data, error: plateError } = usePlateData()
+  const { grid: seafloorAge, error: ageError } = useSeafloorAge()
   const [legendKinds, setLegendKinds] = useState(showBoundaries)
   const propsRef = useRef({
     land,
     data,
+    seafloorAge,
     showFills,
     showNames,
     showBoundaries,
     showEarthquakes,
     showVolcanoes,
+    showSeafloorAge,
     foundPlates,
     highlightPlate,
     foundBoundaries,
     highlightBoundary,
+    highlightVolcano,
     canvasCursor,
     focusPoint,
     pins,
+    markers,
     onPick,
   })
   propsRef.current = {
     land,
     data,
+    seafloorAge,
     showFills,
     showNames,
     showBoundaries,
     showEarthquakes,
     showVolcanoes,
+    showSeafloorAge,
     foundPlates,
     highlightPlate,
     foundBoundaries,
     highlightBoundary,
+    highlightVolcano,
     canvasCursor,
     focusPoint,
     pins,
+    markers,
     onPick,
   }
 
@@ -318,6 +384,15 @@ export function PlateCanvas({
     )
     scene.add(earth)
 
+    // Volcano marks sit slightly above the surface, so pick against a
+    // slightly larger sphere when a triangle click would miss Earth.
+    const pickMaterial = new THREE.MeshBasicMaterial({ visible: false })
+    const pickSphere = new THREE.Mesh(
+      new THREE.SphereGeometry(1.06, 32, 24),
+      pickMaterial
+    )
+    scene.add(pickSphere)
+
     const overlay = new THREE.Group()
     scene.add(overlay)
 
@@ -343,16 +418,20 @@ export function PlateCanvas({
       const key = [
         current.land?.length ?? 0,
         current.data.plates.length,
+        current.seafloorAge?.length ?? 0,
         current.showFills ? 1 : 0,
         current.showNames ? 1 : 0,
         current.showBoundaries ? 1 : 0,
         current.showEarthquakes ? 1 : 0,
         current.showVolcanoes ? 1 : 0,
+        current.showSeafloorAge ? 1 : 0,
         current.foundPlates.join(","),
         current.highlightPlate ?? "",
         current.foundBoundaries.join(","),
         current.highlightBoundary ?? "",
+        current.highlightVolcano ?? "",
         current.pins.map((pin) => `${pin.kind}:${pin.lat},${pin.lon}`).join(),
+        current.markers.map((marker) => marker.id).join(","),
       ].join("|")
       if (key === builtKey) return
       builtKey = key
@@ -363,7 +442,9 @@ export function PlateCanvas({
         current.land,
         current.showFills,
         current.foundPlates,
-        current.highlightPlate
+        current.highlightPlate,
+        current.seafloorAge,
+        current.showSeafloorAge
       )
       plateTexture?.dispose()
       plateTexture = new THREE.CanvasTexture(canvas)
@@ -446,7 +527,9 @@ export function PlateCanvas({
 
       if (current.showVolcanoes) {
         for (const volcano of VOLCANOES) {
-          const mark = new CSS2DObject(makeVolcanoMark())
+          const mark = new CSS2DObject(
+            makeVolcanoMark(current.highlightVolcano === volcano.name)
+          )
           const xyz = latLonToXyz(volcano.lat, volcano.lon, 1.03)
           mark.position.set(xyz.x, xyz.y, xyz.z)
           overlay.add(mark)
@@ -462,6 +545,14 @@ export function PlateCanvas({
         overlay.add(marker)
         labelObjects.push(marker)
       }
+
+      for (const place of current.markers) {
+        const label = new CSS2DObject(makeLabel(place.label, true))
+        const xyz = latLonToXyz(place.lat, place.lon, 1.05)
+        label.position.set(xyz.x, xyz.y, xyz.z)
+        overlay.add(label)
+        labelObjects.push(label)
+      }
     }
 
     const raycaster = new THREE.Raycaster()
@@ -474,9 +565,32 @@ export function PlateCanvas({
       pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1
       pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1
       raycaster.setFromCamera(pointer, camera)
-      const hit = raycaster.intersectObject(earth)[0]
+      const hit =
+        raycaster.intersectObject(earth)[0] ??
+        raycaster.intersectObject(pickSphere)[0]
       if (!hit) return null
       return xyzToLatLon(hit.point.x, hit.point.y, hit.point.z)
+    }
+
+    const volcanoAtScreen = (event: PointerEvent) => {
+      if (!propsRef.current.showVolcanoes) return null
+      const rect = renderer.domElement.getBoundingClientRect()
+      let nearest: (typeof VOLCANOES)[number] | null = null
+      let nearestPx = 18
+      for (const volcano of VOLCANOES) {
+        const xyz = latLonToXyz(volcano.lat, volcano.lon, 1.03)
+        const world = new THREE.Vector3(xyz.x, xyz.y, xyz.z)
+        if (!pinFacesCamera(world, camera.position)) continue
+        const projected = world.clone().project(camera)
+        const sx = (projected.x * 0.5 + 0.5) * rect.width + rect.left
+        const sy = (-projected.y * 0.5 + 0.5) * rect.height + rect.top
+        const distance = Math.hypot(event.clientX - sx, event.clientY - sy)
+        if (distance <= nearestPx) {
+          nearest = volcano
+          nearestPx = distance
+        }
+      }
+      return nearest
     }
 
     const handlePointerDown = (event: PointerEvent) => {
@@ -501,6 +615,11 @@ export function PlateCanvas({
       dragged = false
       renderer.domElement.style.cursor = propsRef.current.canvasCursor
       if (wasDrag || !propsRef.current.onPick) return
+      const volcano = volcanoAtScreen(event)
+      if (volcano) {
+        propsRef.current.onPick({ lat: volcano.lat, lon: volcano.lon })
+        return
+      }
       const point = pickPoint(event)
       if (!point) return
       propsRef.current.onPick(point)
@@ -565,13 +684,15 @@ export function PlateCanvas({
       plateTexture?.dispose()
       earth.geometry.dispose()
       earthMaterial.dispose()
+      pickSphere.geometry.dispose()
+      pickMaterial.dispose()
       controls.dispose()
       renderer.dispose()
       mount.replaceChildren()
     }
   }, [])
 
-  const message = plateError ?? landError
+  const message = plateError ?? landError ?? (showSeafloorAge ? ageError : null)
 
   return (
     <div className="relative h-full w-full">
@@ -596,8 +717,25 @@ export function PlateCanvas({
       ) : null}
       {showVolcanoes ? (
         <p className="pointer-events-none absolute top-3 right-3 z-10 max-w-[14rem] rounded-lg bg-black/55 px-2 py-1 text-xs text-white">
-          Triangles mark well-known volcanoes.
+          Triangles mark well-known volcanoes. Click one to learn more.
         </p>
+      ) : null}
+      {showSeafloorAge ? (
+        <div className="pointer-events-none absolute bottom-3 left-3 z-10 rounded-lg bg-black/55 px-2 py-1.5 text-xs text-white">
+          <p className="mb-1">Ocean floor age</p>
+          <div className="flex items-center gap-1">
+            <span>Young</span>
+            {SEAFLOOR_AGE_STOPS.map((stop) => (
+              <span
+                key={stop.age}
+                className="inline-block h-2.5 w-5 rounded-sm"
+                style={{ background: stop.color }}
+                title={`${stop.age} million years`}
+              />
+            ))}
+            <span>Old</span>
+          </div>
+        </div>
       ) : null}
       {!data && !message ? (
         <p className="absolute inset-0 z-10 flex items-center justify-center bg-[#07141f]/80 p-6 text-white">

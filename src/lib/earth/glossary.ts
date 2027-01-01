@@ -45,6 +45,9 @@ export const GLOSSARY = {
     "The thin outer layer of Earth. Continents and ocean floor are part of the crust.",
   mantle:
     "The thick layer of hot rock under the crust. Heat in the mantle helps plates move.",
+  core: "The center of Earth. The outer core is melted metal. The inner core is solid metal.",
+  hotspot:
+    "A hot place in the mantle that can melt rock and build volcanoes, even in the middle of a plate.",
   "mid-ocean ridge":
     "A long underwater mountain chain where plates pull apart and new ocean floor forms.",
   "plate boundary":

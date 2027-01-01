@@ -13,12 +13,11 @@ function groupByLabel(label: string) {
 }
 
 describe("mainNav", () => {
-  it("lists Home, Concepts, Lessons, Discoveries, About, and Teachers", () => {
+  it("lists Home, Concepts, Lessons, About, and Teachers", () => {
     expect(mainNav.map((entry) => entry.label)).toEqual([
       "Home",
       "Concepts",
       "Lessons",
-      "Discoveries",
       "About",
       "Teachers",
     ])
@@ -32,6 +31,7 @@ describe("mainNav", () => {
       "The Continents",
       "Map Projections",
       "Drifting Continents",
+      "Tectonic Plates",
     ])
     expect(
       groupByLabel("Concepts")?.items.find(
@@ -57,10 +57,23 @@ describe("mainNav", () => {
       to: "/concepts/drifting-continents",
       label: "Drifting Continents",
     })
+    expect(
+      groupByLabel("Concepts")?.items.find(
+        (item) => item.label === "Tectonic Plates"
+      )
+    ).toEqual({
+      to: "/concepts/tectonic-plates",
+      label: "Tectonic Plates",
+    })
   })
 
-  it("lists a Lessons group with default search on each lesson", () => {
-    expect(groupByLabel("Lessons")?.items.map((item) => item.label)).toEqual([
+  it("lists Lessons as two expandable sequences", () => {
+    const lessons = groupByLabel("Lessons")
+    expect(lessons?.sections?.map((section) => section.label)).toEqual([
+      "Reading the Globe",
+      "Tectonic Plates",
+    ])
+    expect(lessons?.sections?.[0]?.items.map((item) => item.label)).toEqual([
       "The Equator and the Prime Meridian",
       "The Four Hemispheres",
       "The Seven Continents",
@@ -69,31 +82,27 @@ describe("mainNav", () => {
       "Maps",
       "The Real Earth",
     ])
-    expect(
-      groupByLabel("Lessons")?.items.find(
-        (item) => item.label === "The Equator and the Prime Meridian"
-      )
-    ).toEqual({
+    expect(lessons?.sections?.[1]?.items.map((item) => item.label)).toEqual([
+      "Earth's Layers",
+      "Drifting Continents",
+      "Seafloor Spreading",
+      "Tectonic Plates",
+      "Earthquakes",
+      "Volcanoes",
+      "Mountains and the Ocean Floor",
+    ])
+    expect(lessons?.sections?.[0]?.items[0]).toEqual({
       to: "/lessons/equator-prime-meridian",
       label: "The Equator and the Prime Meridian",
+      number: 1,
       search: LESSON_DEFAULT_LINK_SEARCH,
     })
-  })
-
-  it("lists a Discoveries group with Drifting Continents and Tectonic Plates", () => {
-    expect(
-      groupByLabel("Discoveries")?.items.map((item) => item.label)
-    ).toEqual(["Drifting Continents", "Tectonic Plates"])
-    expect(groupByLabel("Discoveries")?.items[0]).toEqual({
-      to: "/discoveries/drifting-continents",
-      label: "Drifting Continents",
-      search: LESSON_DEFAULT_LINK_SEARCH,
-    })
-    expect(groupByLabel("Discoveries")?.items[1]).toEqual({
-      to: "/discoveries/tectonic-plates",
-      label: "Tectonic Plates",
-      search: LESSON_DEFAULT_LINK_SEARCH,
-    })
+    expect(lessons?.sections?.[0]?.items.map((item) => item.number)).toEqual([
+      1, 2, 3, 4, 5, 6, 7,
+    ])
+    expect(lessons?.sections?.[1]?.items.map((item) => item.number)).toEqual([
+      1, 2, 3, 4, 5, 6, 7,
+    ])
   })
 
   it("lists a Teachers group with Diagrams, Worksheets, and Activities", () => {

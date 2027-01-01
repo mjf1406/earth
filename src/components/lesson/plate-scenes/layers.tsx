@@ -58,7 +58,8 @@ function CutFace({ x, turn }: { x: number; turn: number }) {
     { scale: 0.91, fill: "#d9531e" },
     { scale: 0.72, fill: "#ea7424" },
     { scale: 0.53, fill: "#f59e0b" },
-    { scale: 0.28, fill: "#fde68a" },
+    { scale: 0.28, fill: "#fb923c" },
+    { scale: 0.14, fill: "#fde68a" },
   ]
   return (
     <g>
@@ -134,7 +135,8 @@ function LayersScene({ t }: SceneProps) {
         <g stroke="#f8fafc" strokeWidth="1.5" fill="none">
           <path d={`M${right + 44} ${CY - 81} L526 78`} />
           <path d={`M${right + 40} ${CY} H526`} />
-          <path d={`M${right + 6} ${CY + 14} L526 286`} />
+          <path d={`M${right + 10} ${CY + 8} L526 262`} />
+          <path d={`M${right + 4} ${CY + 18} L526 306`} />
         </g>
         <Label x={532} y={74} anchor="start" size={18} color="#fde047">
           Crust
@@ -148,8 +150,17 @@ function LayersScene({ t }: SceneProps) {
         <Label x={532} y={200} anchor="start" size={12}>
           thick, hot rock
         </Label>
-        <Label x={532} y={292} anchor="start" size={18} color="#fde68a">
-          Core
+        <Label x={532} y={268} anchor="start" size={16} color="#fdba74">
+          Outer core
+        </Label>
+        <Label x={532} y={286} anchor="start" size={12}>
+          melted metal
+        </Label>
+        <Label x={532} y={312} anchor="start" size={16} color="#fde68a">
+          Inner core
+        </Label>
+        <Label x={532} y={330} anchor="start" size={12}>
+          solid metal
         </Label>
         <ellipse
           cx={right}
@@ -173,7 +184,10 @@ export const layersScene: PlateScene = {
     { from: 0, text: "Here is Earth from the outside." },
     { from: 0.12, text: "Imagine cracking it down the middle." },
     { from: 0.4, text: "The two halves open up." },
-    { from: 0.74, text: "Inside are layers. The crust is only a thin skin." },
+    {
+      from: 0.74,
+      text: "Inside are layers: crust, mantle, and a core of metal.",
+    },
   ],
   Scene: LayersScene,
 }

@@ -20,16 +20,24 @@ import { Route as AppConceptsHemispheresIndexRouteImport } from './routes/_app/c
 import { Route as AppConceptsImaginaryLinesIndexRouteImport } from './routes/_app/concepts/imaginary-lines/index'
 import { Route as AppConceptsOceansIndexRouteImport } from './routes/_app/concepts/oceans/index'
 import { Route as AppConceptsProjectionsIndexRouteImport } from './routes/_app/concepts/projections/index'
+import { Route as AppConceptsTectonicPlatesIndexRouteImport } from './routes/_app/concepts/tectonic-plates/index'
 import { Route as AppDiscoveriesDriftingContinentsIndexRouteImport } from './routes/_app/discoveries/drifting-continents/index'
 import { Route as AppDiscoveriesTectonicPlatesIndexRouteImport } from './routes/_app/discoveries/tectonic-plates/index'
 import { Route as AppLessonsContinentsIndexRouteImport } from './routes/_app/lessons/continents/index'
+import { Route as AppLessonsDriftingContinentsIndexRouteImport } from './routes/_app/lessons/drifting-continents/index'
+import { Route as AppLessonsEarthLayersIndexRouteImport } from './routes/_app/lessons/earth-layers/index'
+import { Route as AppLessonsEarthquakesIndexRouteImport } from './routes/_app/lessons/earthquakes/index'
 import { Route as AppLessonsEquatorPrimeMeridianIndexRouteImport } from './routes/_app/lessons/equator-prime-meridian/index'
 import { Route as AppLessonsGridIndexRouteImport } from './routes/_app/lessons/grid/index'
 import { Route as AppLessonsHemispheresIndexRouteImport } from './routes/_app/lessons/hemispheres/index'
 import { Route as AppLessonsLatitudeLongitudeIndexRouteImport } from './routes/_app/lessons/latitude-longitude/index'
 import { Route as AppLessonsMapsIndexRouteImport } from './routes/_app/lessons/maps/index'
+import { Route as AppLessonsMountainsOceanFloorIndexRouteImport } from './routes/_app/lessons/mountains-ocean-floor/index'
 import { Route as AppLessonsOceansIndexRouteImport } from './routes/_app/lessons/oceans/index'
 import { Route as AppLessonsRealEarthIndexRouteImport } from './routes/_app/lessons/real-earth/index'
+import { Route as AppLessonsSeafloorSpreadingIndexRouteImport } from './routes/_app/lessons/seafloor-spreading/index'
+import { Route as AppLessonsTectonicPlatesIndexRouteImport } from './routes/_app/lessons/tectonic-plates/index'
+import { Route as AppLessonsVolcanoesIndexRouteImport } from './routes/_app/lessons/volcanoes/index'
 import { Route as WebTeachersActivitiesIndexRouteImport } from './routes/_web/teachers/activities/index'
 import { Route as WebTeachersDiagramsIndexRouteImport } from './routes/_web/teachers/diagrams/index'
 import { Route as WebTeachersDiagramsItemIdRouteImport } from './routes/_web/teachers/diagrams/$itemId'
@@ -109,6 +117,12 @@ const AppConceptsProjectionsIndexRoute =
     path: '/concepts/projections/',
     getParentRoute: () => AppRouteRoute,
   } as any)
+const AppConceptsTectonicPlatesIndexRoute =
+  AppConceptsTectonicPlatesIndexRouteImport.update({
+    id: '/concepts/tectonic-plates/',
+    path: '/concepts/tectonic-plates/',
+    getParentRoute: () => AppRouteRoute,
+  } as any)
 const AppDiscoveriesDriftingContinentsIndexRoute =
   AppDiscoveriesDriftingContinentsIndexRouteImport.update({
     id: '/discoveries/drifting-continents/',
@@ -125,6 +139,24 @@ const AppLessonsContinentsIndexRoute =
   AppLessonsContinentsIndexRouteImport.update({
     id: '/lessons/continents/',
     path: '/lessons/continents/',
+    getParentRoute: () => AppRouteRoute,
+  } as any)
+const AppLessonsDriftingContinentsIndexRoute =
+  AppLessonsDriftingContinentsIndexRouteImport.update({
+    id: '/lessons/drifting-continents/',
+    path: '/lessons/drifting-continents/',
+    getParentRoute: () => AppRouteRoute,
+  } as any)
+const AppLessonsEarthLayersIndexRoute =
+  AppLessonsEarthLayersIndexRouteImport.update({
+    id: '/lessons/earth-layers/',
+    path: '/lessons/earth-layers/',
+    getParentRoute: () => AppRouteRoute,
+  } as any)
+const AppLessonsEarthquakesIndexRoute =
+  AppLessonsEarthquakesIndexRouteImport.update({
+    id: '/lessons/earthquakes/',
+    path: '/lessons/earthquakes/',
     getParentRoute: () => AppRouteRoute,
   } as any)
 const AppLessonsEquatorPrimeMeridianIndexRoute =
@@ -155,6 +187,12 @@ const AppLessonsMapsIndexRoute = AppLessonsMapsIndexRouteImport.update({
   path: '/lessons/maps/',
   getParentRoute: () => AppRouteRoute,
 } as any)
+const AppLessonsMountainsOceanFloorIndexRoute =
+  AppLessonsMountainsOceanFloorIndexRouteImport.update({
+    id: '/lessons/mountains-ocean-floor/',
+    path: '/lessons/mountains-ocean-floor/',
+    getParentRoute: () => AppRouteRoute,
+  } as any)
 const AppLessonsOceansIndexRoute = AppLessonsOceansIndexRouteImport.update({
   id: '/lessons/oceans/',
   path: '/lessons/oceans/',
@@ -164,6 +202,24 @@ const AppLessonsRealEarthIndexRoute =
   AppLessonsRealEarthIndexRouteImport.update({
     id: '/lessons/real-earth/',
     path: '/lessons/real-earth/',
+    getParentRoute: () => AppRouteRoute,
+  } as any)
+const AppLessonsSeafloorSpreadingIndexRoute =
+  AppLessonsSeafloorSpreadingIndexRouteImport.update({
+    id: '/lessons/seafloor-spreading/',
+    path: '/lessons/seafloor-spreading/',
+    getParentRoute: () => AppRouteRoute,
+  } as any)
+const AppLessonsTectonicPlatesIndexRoute =
+  AppLessonsTectonicPlatesIndexRouteImport.update({
+    id: '/lessons/tectonic-plates/',
+    path: '/lessons/tectonic-plates/',
+    getParentRoute: () => AppRouteRoute,
+  } as any)
+const AppLessonsVolcanoesIndexRoute =
+  AppLessonsVolcanoesIndexRouteImport.update({
+    id: '/lessons/volcanoes/',
+    path: '/lessons/volcanoes/',
     getParentRoute: () => AppRouteRoute,
   } as any)
 const WebTeachersActivitiesIndexRoute =
@@ -298,16 +354,24 @@ export interface FileRoutesByFullPath {
   '/concepts/imaginary-lines/': typeof AppConceptsImaginaryLinesIndexRoute
   '/concepts/oceans/': typeof AppConceptsOceansIndexRoute
   '/concepts/projections/': typeof AppConceptsProjectionsIndexRoute
+  '/concepts/tectonic-plates/': typeof AppConceptsTectonicPlatesIndexRoute
   '/discoveries/drifting-continents/': typeof AppDiscoveriesDriftingContinentsIndexRoute
   '/discoveries/tectonic-plates/': typeof AppDiscoveriesTectonicPlatesIndexRoute
   '/lessons/continents/': typeof AppLessonsContinentsIndexRoute
+  '/lessons/drifting-continents/': typeof AppLessonsDriftingContinentsIndexRoute
+  '/lessons/earth-layers/': typeof AppLessonsEarthLayersIndexRoute
+  '/lessons/earthquakes/': typeof AppLessonsEarthquakesIndexRoute
   '/lessons/equator-prime-meridian/': typeof AppLessonsEquatorPrimeMeridianIndexRoute
   '/lessons/grid/': typeof AppLessonsGridIndexRoute
   '/lessons/hemispheres/': typeof AppLessonsHemispheresIndexRoute
   '/lessons/latitude-longitude/': typeof AppLessonsLatitudeLongitudeIndexRoute
   '/lessons/maps/': typeof AppLessonsMapsIndexRoute
+  '/lessons/mountains-ocean-floor/': typeof AppLessonsMountainsOceanFloorIndexRoute
   '/lessons/oceans/': typeof AppLessonsOceansIndexRoute
   '/lessons/real-earth/': typeof AppLessonsRealEarthIndexRoute
+  '/lessons/seafloor-spreading/': typeof AppLessonsSeafloorSpreadingIndexRoute
+  '/lessons/tectonic-plates/': typeof AppLessonsTectonicPlatesIndexRoute
+  '/lessons/volcanoes/': typeof AppLessonsVolcanoesIndexRoute
   '/teachers/activities/': typeof WebTeachersActivitiesIndexRoute
   '/teachers/diagrams/': typeof WebTeachersDiagramsIndexRoute
   '/teachers/worksheets/': typeof WebTeachersWorksheetsIndexRoute
@@ -339,16 +403,24 @@ export interface FileRoutesByTo {
   '/concepts/imaginary-lines': typeof AppConceptsImaginaryLinesIndexRoute
   '/concepts/oceans': typeof AppConceptsOceansIndexRoute
   '/concepts/projections': typeof AppConceptsProjectionsIndexRoute
+  '/concepts/tectonic-plates': typeof AppConceptsTectonicPlatesIndexRoute
   '/discoveries/drifting-continents': typeof AppDiscoveriesDriftingContinentsIndexRoute
   '/discoveries/tectonic-plates': typeof AppDiscoveriesTectonicPlatesIndexRoute
   '/lessons/continents': typeof AppLessonsContinentsIndexRoute
+  '/lessons/drifting-continents': typeof AppLessonsDriftingContinentsIndexRoute
+  '/lessons/earth-layers': typeof AppLessonsEarthLayersIndexRoute
+  '/lessons/earthquakes': typeof AppLessonsEarthquakesIndexRoute
   '/lessons/equator-prime-meridian': typeof AppLessonsEquatorPrimeMeridianIndexRoute
   '/lessons/grid': typeof AppLessonsGridIndexRoute
   '/lessons/hemispheres': typeof AppLessonsHemispheresIndexRoute
   '/lessons/latitude-longitude': typeof AppLessonsLatitudeLongitudeIndexRoute
   '/lessons/maps': typeof AppLessonsMapsIndexRoute
+  '/lessons/mountains-ocean-floor': typeof AppLessonsMountainsOceanFloorIndexRoute
   '/lessons/oceans': typeof AppLessonsOceansIndexRoute
   '/lessons/real-earth': typeof AppLessonsRealEarthIndexRoute
+  '/lessons/seafloor-spreading': typeof AppLessonsSeafloorSpreadingIndexRoute
+  '/lessons/tectonic-plates': typeof AppLessonsTectonicPlatesIndexRoute
+  '/lessons/volcanoes': typeof AppLessonsVolcanoesIndexRoute
   '/teachers/activities': typeof WebTeachersActivitiesIndexRoute
   '/teachers/diagrams': typeof WebTeachersDiagramsIndexRoute
   '/teachers/worksheets': typeof WebTeachersWorksheetsIndexRoute
@@ -383,16 +455,24 @@ export interface FileRoutesById {
   '/_app/concepts/imaginary-lines/': typeof AppConceptsImaginaryLinesIndexRoute
   '/_app/concepts/oceans/': typeof AppConceptsOceansIndexRoute
   '/_app/concepts/projections/': typeof AppConceptsProjectionsIndexRoute
+  '/_app/concepts/tectonic-plates/': typeof AppConceptsTectonicPlatesIndexRoute
   '/_app/discoveries/drifting-continents/': typeof AppDiscoveriesDriftingContinentsIndexRoute
   '/_app/discoveries/tectonic-plates/': typeof AppDiscoveriesTectonicPlatesIndexRoute
   '/_app/lessons/continents/': typeof AppLessonsContinentsIndexRoute
+  '/_app/lessons/drifting-continents/': typeof AppLessonsDriftingContinentsIndexRoute
+  '/_app/lessons/earth-layers/': typeof AppLessonsEarthLayersIndexRoute
+  '/_app/lessons/earthquakes/': typeof AppLessonsEarthquakesIndexRoute
   '/_app/lessons/equator-prime-meridian/': typeof AppLessonsEquatorPrimeMeridianIndexRoute
   '/_app/lessons/grid/': typeof AppLessonsGridIndexRoute
   '/_app/lessons/hemispheres/': typeof AppLessonsHemispheresIndexRoute
   '/_app/lessons/latitude-longitude/': typeof AppLessonsLatitudeLongitudeIndexRoute
   '/_app/lessons/maps/': typeof AppLessonsMapsIndexRoute
+  '/_app/lessons/mountains-ocean-floor/': typeof AppLessonsMountainsOceanFloorIndexRoute
   '/_app/lessons/oceans/': typeof AppLessonsOceansIndexRoute
   '/_app/lessons/real-earth/': typeof AppLessonsRealEarthIndexRoute
+  '/_app/lessons/seafloor-spreading/': typeof AppLessonsSeafloorSpreadingIndexRoute
+  '/_app/lessons/tectonic-plates/': typeof AppLessonsTectonicPlatesIndexRoute
+  '/_app/lessons/volcanoes/': typeof AppLessonsVolcanoesIndexRoute
   '/_web/teachers/activities/': typeof WebTeachersActivitiesIndexRoute
   '/_web/teachers/diagrams/': typeof WebTeachersDiagramsIndexRoute
   '/_web/teachers/worksheets/': typeof WebTeachersWorksheetsIndexRoute
@@ -426,16 +506,24 @@ export interface FileRouteTypes {
     | '/concepts/imaginary-lines/'
     | '/concepts/oceans/'
     | '/concepts/projections/'
+    | '/concepts/tectonic-plates/'
     | '/discoveries/drifting-continents/'
     | '/discoveries/tectonic-plates/'
     | '/lessons/continents/'
+    | '/lessons/drifting-continents/'
+    | '/lessons/earth-layers/'
+    | '/lessons/earthquakes/'
     | '/lessons/equator-prime-meridian/'
     | '/lessons/grid/'
     | '/lessons/hemispheres/'
     | '/lessons/latitude-longitude/'
     | '/lessons/maps/'
+    | '/lessons/mountains-ocean-floor/'
     | '/lessons/oceans/'
     | '/lessons/real-earth/'
+    | '/lessons/seafloor-spreading/'
+    | '/lessons/tectonic-plates/'
+    | '/lessons/volcanoes/'
     | '/teachers/activities/'
     | '/teachers/diagrams/'
     | '/teachers/worksheets/'
@@ -467,16 +555,24 @@ export interface FileRouteTypes {
     | '/concepts/imaginary-lines'
     | '/concepts/oceans'
     | '/concepts/projections'
+    | '/concepts/tectonic-plates'
     | '/discoveries/drifting-continents'
     | '/discoveries/tectonic-plates'
     | '/lessons/continents'
+    | '/lessons/drifting-continents'
+    | '/lessons/earth-layers'
+    | '/lessons/earthquakes'
     | '/lessons/equator-prime-meridian'
     | '/lessons/grid'
     | '/lessons/hemispheres'
     | '/lessons/latitude-longitude'
     | '/lessons/maps'
+    | '/lessons/mountains-ocean-floor'
     | '/lessons/oceans'
     | '/lessons/real-earth'
+    | '/lessons/seafloor-spreading'
+    | '/lessons/tectonic-plates'
+    | '/lessons/volcanoes'
     | '/teachers/activities'
     | '/teachers/diagrams'
     | '/teachers/worksheets'
@@ -510,16 +606,24 @@ export interface FileRouteTypes {
     | '/_app/concepts/imaginary-lines/'
     | '/_app/concepts/oceans/'
     | '/_app/concepts/projections/'
+    | '/_app/concepts/tectonic-plates/'
     | '/_app/discoveries/drifting-continents/'
     | '/_app/discoveries/tectonic-plates/'
     | '/_app/lessons/continents/'
+    | '/_app/lessons/drifting-continents/'
+    | '/_app/lessons/earth-layers/'
+    | '/_app/lessons/earthquakes/'
     | '/_app/lessons/equator-prime-meridian/'
     | '/_app/lessons/grid/'
     | '/_app/lessons/hemispheres/'
     | '/_app/lessons/latitude-longitude/'
     | '/_app/lessons/maps/'
+    | '/_app/lessons/mountains-ocean-floor/'
     | '/_app/lessons/oceans/'
     | '/_app/lessons/real-earth/'
+    | '/_app/lessons/seafloor-spreading/'
+    | '/_app/lessons/tectonic-plates/'
+    | '/_app/lessons/volcanoes/'
     | '/_web/teachers/activities/'
     | '/_web/teachers/diagrams/'
     | '/_web/teachers/worksheets/'
@@ -625,6 +729,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppConceptsProjectionsIndexRouteImport
       parentRoute: typeof AppRouteRoute
     }
+    '/_app/concepts/tectonic-plates/': {
+      id: '/_app/concepts/tectonic-plates/'
+      path: '/concepts/tectonic-plates'
+      fullPath: '/concepts/tectonic-plates/'
+      preLoaderRoute: typeof AppConceptsTectonicPlatesIndexRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
     '/_app/discoveries/drifting-continents/': {
       id: '/_app/discoveries/drifting-continents/'
       path: '/discoveries/drifting-continents'
@@ -644,6 +755,27 @@ declare module '@tanstack/react-router' {
       path: '/lessons/continents'
       fullPath: '/lessons/continents/'
       preLoaderRoute: typeof AppLessonsContinentsIndexRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
+    '/_app/lessons/drifting-continents/': {
+      id: '/_app/lessons/drifting-continents/'
+      path: '/lessons/drifting-continents'
+      fullPath: '/lessons/drifting-continents/'
+      preLoaderRoute: typeof AppLessonsDriftingContinentsIndexRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
+    '/_app/lessons/earth-layers/': {
+      id: '/_app/lessons/earth-layers/'
+      path: '/lessons/earth-layers'
+      fullPath: '/lessons/earth-layers/'
+      preLoaderRoute: typeof AppLessonsEarthLayersIndexRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
+    '/_app/lessons/earthquakes/': {
+      id: '/_app/lessons/earthquakes/'
+      path: '/lessons/earthquakes'
+      fullPath: '/lessons/earthquakes/'
+      preLoaderRoute: typeof AppLessonsEarthquakesIndexRouteImport
       parentRoute: typeof AppRouteRoute
     }
     '/_app/lessons/equator-prime-meridian/': {
@@ -681,6 +813,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppLessonsMapsIndexRouteImport
       parentRoute: typeof AppRouteRoute
     }
+    '/_app/lessons/mountains-ocean-floor/': {
+      id: '/_app/lessons/mountains-ocean-floor/'
+      path: '/lessons/mountains-ocean-floor'
+      fullPath: '/lessons/mountains-ocean-floor/'
+      preLoaderRoute: typeof AppLessonsMountainsOceanFloorIndexRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
     '/_app/lessons/oceans/': {
       id: '/_app/lessons/oceans/'
       path: '/lessons/oceans'
@@ -693,6 +832,27 @@ declare module '@tanstack/react-router' {
       path: '/lessons/real-earth'
       fullPath: '/lessons/real-earth/'
       preLoaderRoute: typeof AppLessonsRealEarthIndexRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
+    '/_app/lessons/seafloor-spreading/': {
+      id: '/_app/lessons/seafloor-spreading/'
+      path: '/lessons/seafloor-spreading'
+      fullPath: '/lessons/seafloor-spreading/'
+      preLoaderRoute: typeof AppLessonsSeafloorSpreadingIndexRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
+    '/_app/lessons/tectonic-plates/': {
+      id: '/_app/lessons/tectonic-plates/'
+      path: '/lessons/tectonic-plates'
+      fullPath: '/lessons/tectonic-plates/'
+      preLoaderRoute: typeof AppLessonsTectonicPlatesIndexRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
+    '/_app/lessons/volcanoes/': {
+      id: '/_app/lessons/volcanoes/'
+      path: '/lessons/volcanoes'
+      fullPath: '/lessons/volcanoes/'
+      preLoaderRoute: typeof AppLessonsVolcanoesIndexRouteImport
       parentRoute: typeof AppRouteRoute
     }
     '/_web/teachers/activities/': {
@@ -846,16 +1006,24 @@ interface AppRouteRouteChildren {
   AppConceptsImaginaryLinesIndexRoute: typeof AppConceptsImaginaryLinesIndexRoute
   AppConceptsOceansIndexRoute: typeof AppConceptsOceansIndexRoute
   AppConceptsProjectionsIndexRoute: typeof AppConceptsProjectionsIndexRoute
+  AppConceptsTectonicPlatesIndexRoute: typeof AppConceptsTectonicPlatesIndexRoute
   AppDiscoveriesDriftingContinentsIndexRoute: typeof AppDiscoveriesDriftingContinentsIndexRoute
   AppDiscoveriesTectonicPlatesIndexRoute: typeof AppDiscoveriesTectonicPlatesIndexRoute
   AppLessonsContinentsIndexRoute: typeof AppLessonsContinentsIndexRoute
+  AppLessonsDriftingContinentsIndexRoute: typeof AppLessonsDriftingContinentsIndexRoute
+  AppLessonsEarthLayersIndexRoute: typeof AppLessonsEarthLayersIndexRoute
+  AppLessonsEarthquakesIndexRoute: typeof AppLessonsEarthquakesIndexRoute
   AppLessonsEquatorPrimeMeridianIndexRoute: typeof AppLessonsEquatorPrimeMeridianIndexRoute
   AppLessonsGridIndexRoute: typeof AppLessonsGridIndexRoute
   AppLessonsHemispheresIndexRoute: typeof AppLessonsHemispheresIndexRoute
   AppLessonsLatitudeLongitudeIndexRoute: typeof AppLessonsLatitudeLongitudeIndexRoute
   AppLessonsMapsIndexRoute: typeof AppLessonsMapsIndexRoute
+  AppLessonsMountainsOceanFloorIndexRoute: typeof AppLessonsMountainsOceanFloorIndexRoute
   AppLessonsOceansIndexRoute: typeof AppLessonsOceansIndexRoute
   AppLessonsRealEarthIndexRoute: typeof AppLessonsRealEarthIndexRoute
+  AppLessonsSeafloorSpreadingIndexRoute: typeof AppLessonsSeafloorSpreadingIndexRoute
+  AppLessonsTectonicPlatesIndexRoute: typeof AppLessonsTectonicPlatesIndexRoute
+  AppLessonsVolcanoesIndexRoute: typeof AppLessonsVolcanoesIndexRoute
   AppTeachersActivitiesContinentsOceansIndexRoute: typeof AppTeachersActivitiesContinentsOceansIndexRoute
   AppTeachersActivitiesCoordinateBattleshipIndexRoute: typeof AppTeachersActivitiesCoordinateBattleshipIndexRoute
   AppTeachersActivitiesCoordinateHuntIndexRoute: typeof AppTeachersActivitiesCoordinateHuntIndexRoute
@@ -883,19 +1051,29 @@ const AppRouteRouteChildren: AppRouteRouteChildren = {
   AppConceptsImaginaryLinesIndexRoute: AppConceptsImaginaryLinesIndexRoute,
   AppConceptsOceansIndexRoute: AppConceptsOceansIndexRoute,
   AppConceptsProjectionsIndexRoute: AppConceptsProjectionsIndexRoute,
+  AppConceptsTectonicPlatesIndexRoute: AppConceptsTectonicPlatesIndexRoute,
   AppDiscoveriesDriftingContinentsIndexRoute:
     AppDiscoveriesDriftingContinentsIndexRoute,
   AppDiscoveriesTectonicPlatesIndexRoute:
     AppDiscoveriesTectonicPlatesIndexRoute,
   AppLessonsContinentsIndexRoute: AppLessonsContinentsIndexRoute,
+  AppLessonsDriftingContinentsIndexRoute:
+    AppLessonsDriftingContinentsIndexRoute,
+  AppLessonsEarthLayersIndexRoute: AppLessonsEarthLayersIndexRoute,
+  AppLessonsEarthquakesIndexRoute: AppLessonsEarthquakesIndexRoute,
   AppLessonsEquatorPrimeMeridianIndexRoute:
     AppLessonsEquatorPrimeMeridianIndexRoute,
   AppLessonsGridIndexRoute: AppLessonsGridIndexRoute,
   AppLessonsHemispheresIndexRoute: AppLessonsHemispheresIndexRoute,
   AppLessonsLatitudeLongitudeIndexRoute: AppLessonsLatitudeLongitudeIndexRoute,
   AppLessonsMapsIndexRoute: AppLessonsMapsIndexRoute,
+  AppLessonsMountainsOceanFloorIndexRoute:
+    AppLessonsMountainsOceanFloorIndexRoute,
   AppLessonsOceansIndexRoute: AppLessonsOceansIndexRoute,
   AppLessonsRealEarthIndexRoute: AppLessonsRealEarthIndexRoute,
+  AppLessonsSeafloorSpreadingIndexRoute: AppLessonsSeafloorSpreadingIndexRoute,
+  AppLessonsTectonicPlatesIndexRoute: AppLessonsTectonicPlatesIndexRoute,
+  AppLessonsVolcanoesIndexRoute: AppLessonsVolcanoesIndexRoute,
   AppTeachersActivitiesContinentsOceansIndexRoute:
     AppTeachersActivitiesContinentsOceansIndexRoute,
   AppTeachersActivitiesCoordinateBattleshipIndexRoute:
