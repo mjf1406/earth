@@ -36,6 +36,11 @@ export const GLOSSARY = {
     "A flat map of the round Earth. Every map projection has to stretch or squash something.",
   "oblate spheroid":
     "A ball that is slightly squished at the poles and a little wider around the middle. Earth is an oblate spheroid.",
+  Pangaea:
+    "The huge land where the continents were joined about 250 million years ago.",
+  fossil: "The remains or traces of a living thing, kept in rock.",
+  "tectonic plate":
+    "A large slab of Earth's outer shell. Plates move slowly, and continents ride on them.",
 } as const
 
 export type GlossaryWord = keyof typeof GLOSSARY

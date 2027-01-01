@@ -10,7 +10,10 @@ import {
   DeferredHomeGlobePreview,
   DeferredHomeProjectionPreview,
 } from "@/components/earth/deferred-home-maps"
-import { LESSON_SEQUENCE } from "@/lib/earth/lessons/sequence"
+import {
+  DISCOVERY_LESSONS,
+  LESSON_SEQUENCE,
+} from "@/lib/earth/lessons/sequence"
 import { LESSON_DEFAULT_LINK_SEARCH } from "@/lib/earth/lessons/url-search"
 
 const conceptList = [
@@ -47,6 +50,13 @@ const conceptList = [
       "See how a round Earth becomes a flat map, and why every flat map stretches something.",
     to: "/concepts/projections" as const,
     preview: "projections" as const,
+  },
+  {
+    title: "Drifting Continents",
+    description:
+      "Watch the continents drift through Earth's history, and pick a period to see where the land was.",
+    to: "/concepts/drifting-continents" as const,
+    preview: "continents" as const,
   },
 ]
 
@@ -96,7 +106,21 @@ const lessonCards = {
 
 const lessonList = LESSON_SEQUENCE.map((lesson) => ({
   to: lesson.to,
-  ...lessonCards[lesson.to],
+  ...lessonCards[lesson.to as keyof typeof lessonCards],
+}))
+
+const discoveryCards = {
+  "/discoveries/drifting-continents": {
+    title: "Drifting Continents",
+    description:
+      "Watch the continents move from Pangaea to today, and follow the clues that showed they drift.",
+    preview: "continents" as const,
+  },
+}
+
+const discoveryList = DISCOVERY_LESSONS.map((lesson) => ({
+  to: lesson.to,
+  ...discoveryCards[lesson.to as keyof typeof discoveryCards],
 }))
 
 function CardPreview({
@@ -176,6 +200,29 @@ export function PagesSection() {
       </h3>
       <div className="mx-auto grid w-full gap-4 sm:grid-cols-2 lg:w-[80%]">
         {lessonList.map(({ title, description, to, preview }) => (
+          <Card
+            key={title}
+            asChild
+            className="h-full bg-muted/60 transition-all hover:-translate-y-0.5 hover:shadow-lg hover:ring-primary/25 dark:bg-card"
+          >
+            <Link to={to} search={LESSON_DEFAULT_LINK_SEARCH}>
+              <span className="block px-4 pt-4">
+                <CardPreview preview={preview} title={title} />
+              </span>
+              <CardHeader>
+                <CardTitle>{title}</CardTitle>
+                <CardDescription>{description}</CardDescription>
+              </CardHeader>
+            </Link>
+          </Card>
+        ))}
+      </div>
+
+      <h3 className="mt-12 mb-4 text-center font-heading text-xl font-semibold tracking-tight">
+        Discoveries
+      </h3>
+      <div className="mx-auto grid w-full gap-4 sm:grid-cols-2 lg:w-[80%]">
+        {discoveryList.map(({ title, description, to, preview }) => (
           <Card
             key={title}
             asChild

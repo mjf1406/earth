@@ -6,6 +6,7 @@ export type LessonPath =
   | "/lessons/latitude-longitude"
   | "/lessons/maps"
   | "/lessons/real-earth"
+  | "/discoveries/drifting-continents"
 
 export type ConceptPath =
   | "/concepts/imaginary-lines"
@@ -13,6 +14,7 @@ export type ConceptPath =
   | "/concepts/oceans"
   | "/concepts/continents"
   | "/concepts/projections"
+  | "/concepts/drifting-continents"
 
 export type LessonTopic =
   | "lines"
@@ -22,6 +24,7 @@ export type LessonTopic =
   | "latitude and longitude"
   | "maps"
   | "the real Earth"
+  | "drifting continents"
 
 export type LessonCatalogEntry = {
   to: LessonPath
@@ -77,6 +80,15 @@ export const LESSON_SEQUENCE: LessonCatalogEntry[] = [
   },
 ]
 
+export const DISCOVERY_LESSONS: LessonCatalogEntry[] = [
+  {
+    to: "/discoveries/drifting-continents",
+    label: "Drifting Continents",
+    sandboxTo: "/concepts/drifting-continents",
+    topic: "drifting continents",
+  },
+]
+
 export type LessonFinishLinks = {
   sandboxTo: ConceptPath | null
   nextLessonTo: LessonPath | null
@@ -88,6 +100,18 @@ export type LessonFinishLinks = {
 }
 
 export function lessonFinishLinks(to: LessonPath): LessonFinishLinks {
+  const discovery = DISCOVERY_LESSONS.find((lesson) => lesson.to === to)
+  if (discovery) {
+    return {
+      sandboxTo: discovery.sandboxTo,
+      nextLessonTo: null,
+      homeTo: "/",
+      topic: discovery.topic,
+      nextTopic: null,
+      sandboxComingSoon: Boolean(discovery.sandboxComingSoon),
+      sandboxSoonLabel: discovery.sandboxSoonLabel ?? null,
+    }
+  }
   const index = LESSON_SEQUENCE.findIndex((lesson) => lesson.to === to)
   const lesson = LESSON_SEQUENCE[index]
   if (!lesson) {

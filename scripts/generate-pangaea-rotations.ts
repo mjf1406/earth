@@ -11,10 +11,8 @@ import { fileURLToPath } from "node:url"
 
 import { parseClassroomCountries } from "../src/lib/earth/countries"
 import { pointInPolygons } from "../src/lib/earth/land"
-import {
-  pangaeaPieces,
-  type PangaeaPieceId,
-} from "../src/lib/earth/pangaea/pieces"
+import { pangaeaPieces } from "../src/lib/earth/pangaea/pieces"
+import { REFERENCE_POINTS } from "../src/lib/earth/pangaea/reference-points"
 import {
   angularDistanceDeg,
   rotateLonLat,
@@ -26,49 +24,6 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
 const MODEL = "MATTHEWS2016_mantle_ref"
 const TIME_MA = 250
 const MAX_ERROR_DEG = 1
-
-const REFERENCE_POINTS: Record<PangaeaPieceId, Array<[number, number]>> = {
-  "north-america": [
-    [-100, 40],
-    [-110, 55],
-    [-85, 35],
-  ],
-  greenland: [
-    [-42, 72],
-    [-50, 68],
-    [-32, 74],
-  ],
-  "south-america": [
-    [-60, -10],
-    [-55, -5],
-    [-48, -15],
-  ],
-  africa: [
-    [20, 5],
-    [25, -20],
-    [22, -5],
-  ],
-  eurasia: [
-    [10, 50],
-    [8, 49],
-    [12, 51],
-  ],
-  india: [
-    [78, 22],
-    [76, 18],
-    [80, 26],
-  ],
-  antarctica: [
-    [0, -80],
-    [40, -78],
-    [120, -80],
-  ],
-  australia: [
-    [134, -25],
-    [145, -28],
-    [122, -22],
-  ],
-}
 
 type MultiPoint = {
   type: "MultiPoint"

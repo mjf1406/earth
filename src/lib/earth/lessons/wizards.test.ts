@@ -41,6 +41,11 @@ import {
   MAPS_WIZARD_STEP_COUNT,
 } from "./maps-wizard"
 import {
+  DRIFT_SCREEN,
+  DRIFT_STEPS,
+  DRIFTING_CONTINENTS_WIZARD_STEP_COUNT,
+} from "./drifting-continents-wizard"
+import {
   REAL_EARTH_SCREEN,
   REAL_EARTH_STEPS,
   REAL_EARTH_WIZARD_STEP_COUNT,
@@ -63,6 +68,7 @@ const ALL_LESSONS: LessonStep[][] = [
   LATITUDE_LONGITUDE_STEPS,
   MAPS_STEPS,
   REAL_EARTH_STEPS,
+  DRIFT_STEPS,
 ]
 
 function isQuizStep(step: LessonStep) {
@@ -89,6 +95,7 @@ describe("lesson wizards", () => {
     )
     expect(MAPS_STEPS).toHaveLength(MAPS_WIZARD_STEP_COUNT)
     expect(REAL_EARTH_STEPS).toHaveLength(REAL_EARTH_WIZARD_STEP_COUNT)
+    expect(DRIFT_STEPS).toHaveLength(DRIFTING_CONTINENTS_WIZARD_STEP_COUNT)
     expect(CONTINENT_STEPS.map((step) => step.id)).toEqual([
       1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21,
       22, 23, 24, 25, 26,
@@ -131,6 +138,12 @@ describe("lesson wizards", () => {
     ])
     expect(Object.keys(REAL_EARTH_SCREEN).map(Number)).toEqual([
       1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11,
+    ])
+    expect(DRIFT_STEPS.map((step) => step.id)).toEqual([
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
+    ])
+    expect(Object.keys(DRIFT_SCREEN).map(Number)).toEqual([
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
     ])
   })
 
@@ -612,6 +625,33 @@ describe("lesson wizards", () => {
       answer: "Around the equator",
     })
     for (const step of REAL_EARTH_STEPS) {
+      if (step.task.type !== "choice") continue
+      expect(step.task.options[0]).not.toBe(step.task.answer)
+    }
+  })
+
+  it("teaches Pangaea, fossils, and tectonic plates as continents drift", () => {
+    const lessonText = DRIFT_STEPS.map(textOf).join(" ")
+    expect(lessonText).toContain("Pangaea")
+    expect(lessonText).toContain("Alfred Wegener")
+    expect(lessonText).toContain("Mesosaurus")
+    expect(lessonText).toContain("Lystrosaurus")
+    expect(lessonText.toLowerCase()).toContain("tectonic plate")
+    expect(lessonText).toContain("Atlantic Ocean")
+    expect(lessonText).toContain("Himalayas")
+    expect(DRIFT_SCREEN[4]?.ageMa).toBe(250)
+    expect(DRIFT_SCREEN[11]?.ageMa).toBe(150)
+    expect(DRIFT_SCREEN[12]?.ageMa).toBe(100)
+    expect(DRIFT_SCREEN[15]?.showSlider).toBe(true)
+    expect(DRIFT_STEPS[1]?.task).toMatchObject({
+      type: "click",
+      target: "africa",
+    })
+    expect(DRIFT_STEPS[6]?.task).toMatchObject({
+      type: "click-all",
+      targets: ["africa", "india", "antarctica"],
+    })
+    for (const step of DRIFT_STEPS) {
       if (step.task.type !== "choice") continue
       expect(step.task.options[0]).not.toBe(step.task.answer)
     }

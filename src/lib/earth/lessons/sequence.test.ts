@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vite-plus/test"
 
 import {
+  DISCOVERY_LESSONS,
   LESSON_SEQUENCE,
   homeButtonLabel,
   lessonFinishLinks,
@@ -91,6 +92,24 @@ describe("lesson sequence", () => {
       homeTo: null,
       topic: "maps",
       nextTopic: "the real Earth",
+      sandboxComingSoon: false,
+      sandboxSoonLabel: null,
+    })
+  })
+
+  it("keeps discovery lessons off the sequenced path", () => {
+    expect(DISCOVERY_LESSONS.map((lesson) => lesson.to)).toEqual([
+      "/discoveries/drifting-continents",
+    ])
+    expect(DISCOVERY_LESSONS.map((lesson) => lesson.label)).toEqual([
+      "Drifting Continents",
+    ])
+    expect(lessonFinishLinks("/discoveries/drifting-continents")).toEqual({
+      sandboxTo: "/concepts/drifting-continents",
+      nextLessonTo: null,
+      homeTo: "/",
+      topic: "drifting continents",
+      nextTopic: null,
       sandboxComingSoon: false,
       sandboxSoonLabel: null,
     })

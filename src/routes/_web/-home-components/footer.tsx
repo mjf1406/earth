@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router"
 import { EarthyLogo } from "@/components/earth/earthy-logo"
 import { Separator } from "@/components/ui/separator"
 import { APP_NAME } from "@/lib/constants"
-import { LESSON_LINKS } from "@/lib/navigation/main-nav"
+import { DISCOVERY_LINKS, LESSON_LINKS } from "@/lib/navigation/main-nav"
 import { cn } from "@/lib/utils"
 
 export function FooterSection({ className }: { className?: string }) {
@@ -23,6 +23,19 @@ export function FooterSection({ className }: { className?: string }) {
             <div className="flex flex-col gap-2">
               <h3 className="text-lg font-bold">Lessons</h3>
               {LESSON_LINKS.map((item) => (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  search={item.search}
+                  className="font-medium text-muted-foreground hover:text-primary/90"
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </div>
+            <div className="flex flex-col gap-2">
+              <h3 className="text-lg font-bold">Discoveries</h3>
+              {DISCOVERY_LINKS.map((item) => (
                 <Link
                   key={item.to}
                   to={item.to}

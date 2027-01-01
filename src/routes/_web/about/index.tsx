@@ -30,7 +30,8 @@ function AboutPage() {
             <p className="leading-relaxed text-muted-foreground">
               {APP_NAME} helps elementary and middle school students learn how
               maps describe Earth: the equator, the prime meridian, latitude,
-              longitude, hemispheres, oceans, and continents.
+              longitude, hemispheres, oceans, and continents. Discoveries add
+              standalone topics such as how the continents drift.
             </p>
           </section>
 
@@ -136,6 +137,115 @@ function AboutPage() {
                   , astronaut photograph AS17-148-22727, taken by the Apollo 17
                   crew on December 7, 1972, courtesy of NASA Johnson Space
                   Center. NASA does not endorse this site.
+                </li>
+                <li>
+                  The Drifting Continents lesson and the Pangaea jigsaw use
+                  plate reconstructions from{" "}
+                  <a
+                    href="https://www.earthbyte.org/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 underline"
+                  >
+                    EarthByte
+                    <ExternalLink aria-hidden className="size-3.5 shrink-0" />
+                    <span className="sr-only">(opens in new tab)</span>
+                  </a>
+                  , based on Matthews and colleagues, 2016. That reconstruction
+                  data is licensed under{" "}
+                  <a
+                    href="https://creativecommons.org/licenses/by/3.0/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 underline"
+                  >
+                    CC BY 3.0
+                    <ExternalLink aria-hidden className="size-3.5 shrink-0" />
+                    <span className="sr-only">(opens in new tab)</span>
+                  </a>
+                  . Fossil clue sites follow the United States Geological Survey
+                  booklet{" "}
+                  <a
+                    href="https://pubs.usgs.gov/gip/dynamic/dynamic.html"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 underline"
+                  >
+                    This Dynamic Earth
+                    <ExternalLink aria-hidden className="size-3.5 shrink-0" />
+                    <span className="sr-only">(opens in new tab)</span>
+                  </a>
+                  .
+                </li>
+                <li>
+                  The Drifting Continents concept page uses plate motions and
+                  continental crust from{" "}
+                  <a
+                    href="https://doi.org/10.1016/j.gsf.2024.101922"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 underline"
+                  >
+                    Cao and colleagues, 2024
+                    <ExternalLink aria-hidden className="size-3.5 shrink-0" />
+                    <span className="sr-only">(opens in new tab)</span>
+                  </a>
+                  , data{" "}
+                  <a
+                    href="https://doi.org/10.5281/zenodo.13628813"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 underline"
+                  >
+                    version 2.4
+                    <ExternalLink aria-hidden className="size-3.5 shrink-0" />
+                    <span className="sr-only">(opens in new tab)</span>
+                  </a>
+                  , licensed under{" "}
+                  <a
+                    href="https://creativecommons.org/licenses/by/4.0/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 underline"
+                  >
+                    CC BY 4.0
+                    <ExternalLink aria-hidden className="size-3.5 shrink-0" />
+                    <span className="sr-only">(opens in new tab)</span>
+                  </a>
+                  . Ancient land, shallow seas, mountains, and ice come from{" "}
+                  <a
+                    href="https://doi.org/10.5194/bg-14-5425-2017"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 underline"
+                  >
+                    Cao and colleagues, 2017
+                    <ExternalLink aria-hidden className="size-3.5 shrink-0" />
+                    <span className="sr-only">(opens in new tab)</span>
+                  </a>
+                  , also{" "}
+                  <a
+                    href="https://creativecommons.org/licenses/by/4.0/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 underline"
+                  >
+                    CC BY 4.0
+                    <ExternalLink aria-hidden className="size-3.5 shrink-0" />
+                    <span className="sr-only">(opens in new tab)</span>
+                  </a>
+                  . Period dates follow the{" "}
+                  <a
+                    href="https://stratigraphy.org/chart"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 underline"
+                  >
+                    International Chronostratigraphic Chart
+                    <ExternalLink aria-hidden className="size-3.5 shrink-0" />
+                    <span className="sr-only">(opens in new tab)</span>
+                  </a>
+                  . The shapes were simplified for the classroom globe.
                 </li>
                 <li>
                   Icons on the site by{" "}

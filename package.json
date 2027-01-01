@@ -12,6 +12,7 @@
     "test": "vp test run",
     "preview": "vp preview",
     "generate:earthy": "bun scripts/generate-earthy-data.ts",
+    "generate:deep-time": "bun scripts/generate-deep-time.ts",
     "prepare": "vp config"
   },
   "dependencies": {
@@ -48,8 +49,11 @@
     "@types/node": "^24.12.0",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
+    "@types/shapefile": "^0.6.4",
     "@types/three": "0.187.0",
     "@vitejs/plugin-react": "^6.0.3",
+    "fast-xml-parser": "^5.12.2",
+    "shapefile": "^0.6.6",
     "typescript": "~5.9.3",
     "vite": "npm:@voidzero-dev/vite-plus-core@0.2.5",
     "vite-plus": "0.2.5",

@@ -27,7 +27,7 @@ export function HeroSection() {
             <h1 className="font-heading tracking-tight">
               {APP_NAME} is a place to explore{" "}
               <span className="bg-linear-to-r from-[#7DD3FC] to-[#86EFAC] bg-clip-text px-1 text-transparent">
-                Earth&apos;s geography
+                Earth sciences
               </span>
             </h1>
           </div>

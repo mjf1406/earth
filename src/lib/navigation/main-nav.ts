@@ -1,4 +1,7 @@
-import { LESSON_SEQUENCE } from "@/lib/earth/lessons/sequence"
+import {
+  DISCOVERY_LESSONS,
+  LESSON_SEQUENCE,
+} from "@/lib/earth/lessons/sequence"
 import {
   LESSON_DEFAULT_LINK_SEARCH,
   type LessonRouteSearch,
@@ -12,6 +15,7 @@ export type MainNavPath =
   | "/concepts/oceans"
   | "/concepts/continents"
   | "/concepts/projections"
+  | "/concepts/drifting-continents"
   | "/lessons/equator-prime-meridian"
   | "/lessons/hemispheres"
   | "/lessons/oceans"
@@ -19,6 +23,7 @@ export type MainNavPath =
   | "/lessons/latitude-longitude"
   | "/lessons/maps"
   | "/lessons/real-earth"
+  | "/discoveries/drifting-continents"
   | "/teachers/diagrams"
   | "/teachers/worksheets"
   | "/teachers/activities"
@@ -30,6 +35,7 @@ export type MainNavChildLink = {
     | "/concepts/oceans"
     | "/concepts/continents"
     | "/concepts/projections"
+    | "/concepts/drifting-continents"
     | "/lessons/equator-prime-meridian"
     | "/lessons/hemispheres"
     | "/lessons/oceans"
@@ -37,6 +43,7 @@ export type MainNavChildLink = {
     | "/lessons/latitude-longitude"
     | "/lessons/maps"
     | "/lessons/real-earth"
+    | "/discoveries/drifting-continents"
     | "/teachers/diagrams"
     | "/teachers/worksheets"
     | "/teachers/activities"
@@ -84,9 +91,21 @@ export const CONCEPT_LINKS: MainNavChildLink[] = [
     to: "/concepts/projections",
     label: "Map Projections",
   },
+  {
+    to: "/concepts/drifting-continents",
+    label: "Drifting Continents",
+  },
 ]
 
 export const LESSON_LINKS: MainNavChildLink[] = LESSON_SEQUENCE.map(
+  (lesson) => ({
+    to: lesson.to,
+    label: lesson.label,
+    search: LESSON_DEFAULT_LINK_SEARCH,
+  })
+)
+
+export const DISCOVERY_LINKS: MainNavChildLink[] = DISCOVERY_LESSONS.map(
   (lesson) => ({
     to: lesson.to,
     label: lesson.label,
@@ -113,6 +132,7 @@ export const mainNav: MainNavEntry[] = [
   { kind: "link", to: "/", label: "Home" },
   { kind: "group", label: "Concepts", items: CONCEPT_LINKS },
   { kind: "group", label: "Lessons", items: LESSON_LINKS },
+  { kind: "group", label: "Discoveries", items: DISCOVERY_LINKS },
   { kind: "link", to: "/about", label: "About" },
   { kind: "group", label: "Teachers", items: TEACHER_LINKS },
 ]

@@ -13,11 +13,12 @@ function groupByLabel(label: string) {
 }
 
 describe("mainNav", () => {
-  it("lists Home, Concepts, Lessons, About, and Teachers", () => {
+  it("lists Home, Concepts, Lessons, Discoveries, About, and Teachers", () => {
     expect(mainNav.map((entry) => entry.label)).toEqual([
       "Home",
       "Concepts",
       "Lessons",
+      "Discoveries",
       "About",
       "Teachers",
     ])
@@ -30,6 +31,7 @@ describe("mainNav", () => {
       "The Oceans",
       "The Continents",
       "Map Projections",
+      "Drifting Continents",
     ])
     expect(
       groupByLabel("Concepts")?.items.find(
@@ -46,6 +48,14 @@ describe("mainNav", () => {
     ).toEqual({
       to: "/concepts/projections",
       label: "Map Projections",
+    })
+    expect(
+      groupByLabel("Concepts")?.items.find(
+        (item) => item.label === "Drifting Continents"
+      )
+    ).toEqual({
+      to: "/concepts/drifting-continents",
+      label: "Drifting Continents",
     })
   })
 
@@ -66,6 +76,17 @@ describe("mainNav", () => {
     ).toEqual({
       to: "/lessons/equator-prime-meridian",
       label: "The Equator and the Prime Meridian",
+      search: LESSON_DEFAULT_LINK_SEARCH,
+    })
+  })
+
+  it("lists a Discoveries group with Drifting Continents", () => {
+    expect(
+      groupByLabel("Discoveries")?.items.map((item) => item.label)
+    ).toEqual(["Drifting Continents"])
+    expect(groupByLabel("Discoveries")?.items[0]).toEqual({
+      to: "/discoveries/drifting-continents",
+      label: "Drifting Continents",
       search: LESSON_DEFAULT_LINK_SEARCH,
     })
   })
