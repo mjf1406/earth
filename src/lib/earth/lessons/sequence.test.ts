@@ -84,8 +84,8 @@ describe("lesson sequence", () => {
       nextLessonTo: null,
       topic: "maps",
       nextTopic: null,
-      sandboxComingSoon: true,
-      sandboxSoonLabel: "Map projections sandbox (Soon)",
+      sandboxComingSoon: false,
+      sandboxSoonLabel: null,
     })
   })
 

@@ -10,6 +10,7 @@ import {
 } from "d3-geo"
 import {
   geoBoggs,
+  geoCylindricalEqualArea,
   geoPeirceQuincuncial,
   geoVanDerGrinten,
 } from "d3-geo-projection"
@@ -30,6 +31,7 @@ export const EQUAL_EARTH_UN_NOTE = {
 export type ProjectionId =
   | "gott-goldberg-vanderbei"
   | "equal-earth"
+  | "gall-peters"
   | "boggs-eumorphic"
   | "van-der-grinten"
   | "peirce-quincuncial"
@@ -72,6 +74,13 @@ export const CLASSROOM_PROJECTIONS: ClassroomProjection[] = [
     year: "2018",
     note: EQUAL_EARTH_UN_NOTE,
     create: () => geoEqualEarth(),
+    fitObject: SPHERE,
+  },
+  {
+    id: "gall-peters",
+    name: "Gall–Peters",
+    year: "1973",
+    create: () => geoCylindricalEqualArea().parallel(45),
     fitObject: SPHERE,
   },
   {

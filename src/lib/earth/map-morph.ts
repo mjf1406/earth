@@ -89,7 +89,7 @@ export function equalEarthMapPoint(lat: number, lon: number): MorphVec {
   return { x: projected[0], y: projected[1], z: 0 }
 }
 
-function cylinderPoint(lat: number, lon: number): MorphVec {
+export function cylinderPoint(lat: number, lon: number): MorphVec {
   const lonR = lon * DEG
   return {
     x: Math.cos(lonR),
@@ -98,7 +98,11 @@ function cylinderPoint(lat: number, lon: number): MorphVec {
   }
 }
 
-function unrolledTubePoint(lat: number, lon: number, unroll: number): MorphVec {
+export function unrolledTubePoint(
+  lat: number,
+  lon: number,
+  unroll: number
+): MorphVec {
   const lonR = lon * DEG
   const y = lat * DEG
   const k = Math.max(1e-5, 1 - unroll)
@@ -110,7 +114,7 @@ function unrolledTubePoint(lat: number, lon: number, unroll: number): MorphVec {
   }
 }
 
-function faceCamera(point: MorphVec, turn: number): MorphVec {
+export function faceCamera(point: MorphVec, turn: number): MorphVec {
   const angle = (-Math.PI / 2) * turn
   const cos = Math.cos(angle)
   const sin = Math.sin(angle)

@@ -7,10 +7,11 @@ import {
 } from "./projections"
 
 describe("home projections", () => {
-  it("lists the ten home projections with names and years in order", () => {
+  it("lists the eleven home projections with names and years in order", () => {
     expect(CLASSROOM_PROJECTIONS.map(projectionCaption)).toEqual([
       "Gott, Goldberg and Vanderbei’s, 2021",
       "Equal Earth, 2018",
+      "Gall–Peters, 1973",
       "Boggs eumorphic, 1929",
       "Van der Grinten, 1904",
       "Peirce quincuncial, 1879",

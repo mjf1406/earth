@@ -75,8 +75,6 @@ export const CONCEPT_LINKS: MainNavChildLink[] = [
   {
     to: "/concepts/projections",
     label: "Map Projections",
-    disabled: true,
-    badge: "Soon",
   },
 ]
 

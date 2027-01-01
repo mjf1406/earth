@@ -66,8 +66,6 @@ export const LESSON_SEQUENCE: LessonCatalogEntry[] = [
     label: "Maps",
     sandboxTo: "/concepts/projections",
     topic: "maps",
-    sandboxComingSoon: true,
-    sandboxSoonLabel: "Map projections sandbox (Soon)",
   },
 ]
 

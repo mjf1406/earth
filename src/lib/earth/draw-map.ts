@@ -228,7 +228,7 @@ export function drawEarthTexture(
   canvas: HTMLCanvasElement,
   land: LandPolygon[],
   lakes: LandPolygon[],
-  kind: "globe" | "mercator" | "equal-earth",
+  kind: string,
   options: DrawProjectedMapOptions = {}
 ) {
   const width = canvas.width

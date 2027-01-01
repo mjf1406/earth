@@ -10,7 +10,6 @@ import {
   type MapCircle,
   type MapHighlight,
 } from "@/lib/earth/draw-map"
-import { EARTH_OCEAN } from "@/lib/earth/earth-style"
 import {
   latLonToXyz,
   type ContinentId,
@@ -18,29 +17,21 @@ import {
 } from "@/lib/earth/geo-math"
 import type { LandPolygon } from "@/lib/earth/land"
 import {
-  MERCATOR_MAX_LAT,
-  MORPH_STRIP_COUNT,
-  latLonFromUv,
-  morphAtmosphere,
-  morphCutTrace,
-  morphFraming,
-  morphPoint,
-  morphShowsCuts,
-  morphShowsTube,
-  morphStageCaption,
-  morphTubeUnroll,
-  stripLonRange,
-  type MorphKind,
-} from "@/lib/earth/map-morph"
+  clipCenterVector,
+  getStory,
+  storyFraming,
+  storyLatLonFromUv,
+  type ProjectionStory,
+  type StoryKind,
+  type StoryPatch,
+} from "@/lib/earth/projection-stories"
 
 const PLAY_MS = 7800
 const FOLD_MS = 1600
-const LON_SEGMENTS = 10
-const LAT_SEGMENTS = 48
 const TEXTURE_WIDTH = 2048
 
 export type MapMorphCanvasProps = {
-  kind: MorphKind
+  kind: StoryKind
   playKey: number
   circles?: MapCircle[]
   highlights?: MapHighlight[]
@@ -51,48 +42,86 @@ export type MapMorphCanvasProps = {
   onPick?: (point: LatLon) => void
 }
 
-type StripMesh = THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>
+type PatchMesh = THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>
 
-function textureHeight(kind: MorphKind) {
-  const { min, max } = latRange(kind)
-  return Math.round((TEXTURE_WIDTH * (max - min)) / 360)
+const EARTH_VERTEX = `
+attribute float lat;
+attribute float lon;
+varying float vLat;
+varying float vLon;
+varying vec3 vSphere;
+void main() {
+  vLat = lat;
+  vLon = lon;
+  float phi = radians(90.0 - lat);
+  float theta = radians(lon + 180.0);
+  vSphere = vec3(
+    -sin(phi) * cos(theta),
+    cos(phi),
+    sin(phi) * sin(theta)
+  );
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+}
+`
+
+const EARTH_FRAGMENT = `
+uniform sampler2D map;
+uniform vec3 clipCenter;
+uniform float clipCos;
+uniform float latMin;
+uniform float latMax;
+varying float vLat;
+varying float vLon;
+varying vec3 vSphere;
+void main() {
+  if (clipCos > -0.999 && dot(normalize(vSphere), clipCenter) < clipCos) discard;
+  float u = (vLon + 180.0) / 360.0;
+  float v = (vLat - latMin) / max(0.0001, latMax - latMin);
+  gl_FragColor = texture2D(map, vec2(u, v));
+}
+`
+
+function textureHeight(story: ProjectionStory) {
+  return Math.round((TEXTURE_WIDTH * (story.latMax - story.latMin)) / 360)
 }
 
-function latRange(kind: MorphKind) {
-  if (kind === "mercator") {
-    return { min: -MERCATOR_MAX_LAT, max: MERCATOR_MAX_LAT }
-  }
-  return { min: -90, max: 90 }
-}
-
-function makeStripGeometry(strip: number, kind: MorphKind) {
-  const { west, east } = stripLonRange(strip)
-  const { min: latMin, max: latMax } = latRange(kind)
-  const cols = LON_SEGMENTS + 1
-  const rows = LAT_SEGMENTS + 1
+function makePatchGeometry(
+  patch: StoryPatch,
+  patchIndex: number,
+  story: ProjectionStory
+) {
+  const cols = patch.lonSteps + 1
+  const rows = patch.latSteps + 1
   const positions = new Float32Array(cols * rows * 3)
   const uvs = new Float32Array(cols * rows * 2)
   const latLon = new Float32Array(cols * rows * 2)
+  const lats = new Float32Array(cols * rows)
+  const lons = new Float32Array(cols * rows)
   const indices: number[] = []
 
   for (let row = 0; row < rows; row += 1) {
-    const lat = latMax - (row / LAT_SEGMENTS) * (latMax - latMin)
+    const lat =
+      patch.latMax - (row / patch.latSteps) * (patch.latMax - patch.latMin)
     for (let col = 0; col < cols; col += 1) {
-      const lon = west + (col / LON_SEGMENTS) * (east - west)
+      const lon =
+        patch.lonMin + (col / patch.lonSteps) * (patch.lonMax - patch.lonMin)
       const index = row * cols + col
-      const point = morphPoint(kind, lat, lon, 0, strip)
+      const point = story.point(lat, lon, 0, patchIndex)
       positions[index * 3] = point.x
       positions[index * 3 + 1] = point.y
       positions[index * 3 + 2] = point.z
       uvs[index * 2] = (lon + 180) / 360
-      uvs[index * 2 + 1] = (lat - latMin) / (latMax - latMin)
+      uvs[index * 2 + 1] =
+        (lat - story.latMin) / Math.max(0.0001, story.latMax - story.latMin)
       latLon[index * 2] = lat
       latLon[index * 2 + 1] = lon
+      lats[index] = lat
+      lons[index] = lon
     }
   }
 
-  for (let row = 0; row < LAT_SEGMENTS; row += 1) {
-    for (let col = 0; col < LON_SEGMENTS; col += 1) {
+  for (let row = 0; row < patch.latSteps; row += 1) {
+    for (let col = 0; col < patch.lonSteps; col += 1) {
       const a = row * cols + col
       const b = a + 1
       const c = a + cols
@@ -104,30 +133,29 @@ function makeStripGeometry(strip: number, kind: MorphKind) {
   const geometry = new THREE.BufferGeometry()
   geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3))
   geometry.setAttribute("uv", new THREE.BufferAttribute(uvs, 2))
+  geometry.setAttribute("lat", new THREE.BufferAttribute(lats, 1))
+  geometry.setAttribute("lon", new THREE.BufferAttribute(lons, 1))
   geometry.setIndex(indices)
   geometry.userData.latLon = latLon
-  geometry.userData.strip = strip
-  geometry.userData.cols = cols
-  geometry.userData.rows = rows
+  geometry.userData.patchIndex = patchIndex
   return geometry
 }
 
-function updateStripGeometry(
+function updatePatchGeometry(
   geometry: THREE.BufferGeometry,
-  kind: MorphKind,
+  story: ProjectionStory,
   t: number
 ) {
   const positions = geometry.getAttribute("position")
   const latLon = geometry.userData.latLon as Float32Array
-  const strip = geometry.userData.strip as number
+  const patchIndex = geometry.userData.patchIndex as number
   for (let index = 0; index < positions.count; index += 1) {
     const lat = latLon[index * 2]!
     const lon = latLon[index * 2 + 1]!
-    const point = morphPoint(kind, lat, lon, t, strip)
+    const point = story.point(lat, lon, t, patchIndex)
     positions.setXYZ(index, point.x, point.y, point.z)
   }
   positions.needsUpdate = true
-  geometry.computeVertexNormals()
   geometry.computeBoundingSphere()
   geometry.computeBoundingBox()
 }
@@ -167,7 +195,7 @@ function makeAtmosphere() {
   return new THREE.Mesh(geometry, material)
 }
 
-function makeTube() {
+function makeTube(axis: "polar" | "side") {
   const geometry = new THREE.CylinderGeometry(1.03, 1.03, 2.15, 64, 1, true)
   const material = new THREE.MeshBasicMaterial({
     color: 0xbae6fd,
@@ -176,17 +204,48 @@ function makeTube() {
     side: THREE.DoubleSide,
     depthWrite: false,
   })
+  const mesh = new THREE.Mesh(geometry, material)
+  if (axis === "side") mesh.rotation.z = Math.PI / 2
+  return mesh
+}
+
+function makeLamp() {
+  const geometry = new THREE.SphereGeometry(0.07, 16, 12)
+  const material = new THREE.MeshBasicMaterial({
+    color: 0xfde68a,
+    transparent: true,
+    opacity: 1,
+  })
   return new THREE.Mesh(geometry, material)
 }
 
-function makeCutLines() {
+function makeCard() {
+  const geometry = new THREE.CircleGeometry(1, 48)
+  const material = new THREE.MeshBasicMaterial({
+    color: 0xe0f2fe,
+    transparent: true,
+    opacity: 0.28,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+  })
+  return new THREE.Mesh(geometry, material)
+}
+
+function makeCutLines(meridians: number[]) {
   const group = new THREE.Group()
-  for (let strip = 0; strip < MORPH_STRIP_COUNT; strip += 1) {
-    const lon = stripLonRange(strip).west
+  const lines = meridians.length > 0 ? meridians : [0]
+  for (const lon of lines) {
     const points: THREE.Vector3[] = []
-    for (let lat = -90; lat <= 90; lat += 3) {
-      const point = latLonToXyz(lat, lon, 1.012)
-      points.push(new THREE.Vector3(point.x, point.y, point.z))
+    if (meridians.length === 0) {
+      for (let sampleLon = -180; sampleLon <= 180; sampleLon += 3) {
+        const point = latLonToXyz(0, sampleLon, 1.012)
+        points.push(new THREE.Vector3(point.x, point.y, point.z))
+      }
+    } else {
+      for (let lat = -90; lat <= 90; lat += 3) {
+        const point = latLonToXyz(lat, lon, 1.012)
+        points.push(new THREE.Vector3(point.x, point.y, point.z))
+      }
     }
     const geometry = new THREE.BufferGeometry().setFromPoints(points)
     const material = new THREE.LineBasicMaterial({
@@ -202,7 +261,7 @@ function makeCutLines() {
 }
 
 function paintTexture(
-  kind: MorphKind,
+  story: ProjectionStory,
   land: LandPolygon[],
   lakes: LandPolygon[],
   countries: CountryFeature[] | null,
@@ -213,8 +272,8 @@ function paintTexture(
 ) {
   const canvas = document.createElement("canvas")
   canvas.width = TEXTURE_WIDTH
-  canvas.height = textureHeight(kind)
-  drawEarthTexture(canvas, land, lakes, kind, {
+  canvas.height = textureHeight(story)
+  drawEarthTexture(canvas, land, lakes, story.kind, {
     countries,
     circles,
     highlights,
@@ -227,6 +286,21 @@ function paintTexture(
   texture.anisotropy = 4
   texture.needsUpdate = true
   return texture
+}
+
+function makeEarthMaterial() {
+  return new THREE.ShaderMaterial({
+    uniforms: {
+      map: { value: null },
+      clipCenter: { value: new THREE.Vector3(0, 0, 1) },
+      clipCos: { value: -1 },
+      latMin: { value: -90 },
+      latMax: { value: 90 },
+    },
+    vertexShader: EARTH_VERTEX,
+    fragmentShader: EARTH_FRAGMENT,
+    side: THREE.DoubleSide,
+  })
 }
 
 export function MapMorphCanvas({
@@ -302,13 +376,20 @@ export function MapMorphCanvas({
     scene.add(stars)
     const atmosphere = makeAtmosphere()
     earth.add(atmosphere)
-    const tube = makeTube()
-    earth.add(tube)
-    const cuts = makeCutLines()
+    const polarTube = makeTube("polar")
+    earth.add(polarTube)
+    const sideTube = makeTube("side")
+    earth.add(sideTube)
+    const lamp = makeLamp()
+    earth.add(lamp)
+    const card = makeCard()
+    earth.add(card)
+    let cuts = makeCutLines([])
     earth.add(cuts)
 
-    const strips: StripMesh[] = []
-    let currentKind: MorphKind = propsRef.current.kind
+    const patches: PatchMesh[] = []
+    let currentKind: StoryKind = propsRef.current.kind
+    let currentStory = getStory(currentKind)
     let texture: THREE.CanvasTexture | null = null
     let t = currentKind === "globe" ? 0 : 1
     let playFrom = t
@@ -318,27 +399,49 @@ export function MapMorphCanvas({
     let lastPlayKey = -1
     let lastKind = currentKind
     let folding = false
-    let pendingKind: MorphKind | null = null
+    let pendingKind: StoryKind | null = null
+    let lastT = Number.NaN
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)")
+    const material = makeEarthMaterial()
 
-    const material = new THREE.MeshBasicMaterial({
-      color: EARTH_OCEAN,
-      side: THREE.DoubleSide,
-    })
-
-    const rebuildStrips = (kindNow: MorphKind) => {
-      for (const strip of strips) {
-        earth.remove(strip)
-        strip.geometry.dispose()
+    const rebuildPatches = (kindNow: StoryKind) => {
+      currentStory = getStory(kindNow)
+      for (const patch of patches) {
+        earth.remove(patch)
+        patch.geometry.dispose()
       }
-      strips.length = 0
-      for (let strip = 0; strip < MORPH_STRIP_COUNT; strip += 1) {
-        const geometry = makeStripGeometry(strip, kindNow)
+      patches.length = 0
+      currentStory.patches.forEach((patch, patchIndex) => {
+        const geometry = makePatchGeometry(patch, patchIndex, currentStory)
         const mesh = new THREE.Mesh(geometry, material)
-        mesh.userData.strip = strip
         earth.add(mesh)
-        strips.push(mesh)
+        patches.push(mesh)
+      })
+      material.uniforms.latMin.value = currentStory.latMin
+      material.uniforms.latMax.value = currentStory.latMax
+      if (currentStory.clip) {
+        const center = clipCenterVector(currentStory.clip)
+        material.uniforms.clipCenter.value.set(center.x, center.y, center.z)
+        material.uniforms.clipCos.value = Math.cos(
+          (currentStory.clip.angleDeg * Math.PI) / 180
+        )
+      } else {
+        material.uniforms.clipCos.value = -1
       }
+      earth.remove(cuts)
+      cuts.traverse((child) => {
+        if (child instanceof THREE.Line) {
+          child.geometry.dispose()
+          child.material.dispose()
+        }
+      })
+      const meridians =
+        currentStory.visuals(0.2).cuts?.meridians ??
+        currentStory.visuals(0.5).cuts?.meridians ??
+        []
+      cuts = makeCutLines(meridians)
+      earth.add(cuts)
+      lastT = Number.NaN
     }
 
     const applyTexture = () => {
@@ -346,7 +449,7 @@ export function MapMorphCanvas({
       if (!current.land) return
       texture?.dispose()
       texture = paintTexture(
-        currentKind,
+        currentStory,
         current.land,
         current.lakes ?? [],
         current.countries,
@@ -355,13 +458,12 @@ export function MapMorphCanvas({
         current.highlightContinents,
         current.showReferenceLines
       )
-      material.map = texture
-      material.color.set("#ffffff")
+      material.uniforms.map.value = texture
       material.needsUpdate = true
       setReady(true)
     }
 
-    rebuildStrips(currentKind)
+    rebuildPatches(currentKind)
 
     const resize = () => {
       const width = mount.clientWidth || 1
@@ -405,10 +507,12 @@ export function MapMorphCanvas({
       pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1
       pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1
       raycaster.setFromCamera(pointer, camera)
-      const hits = raycaster.intersectObjects(strips, false)
+      const hits = raycaster.intersectObjects(patches, false)
       const hit = hits[0]
       if (!hit?.uv) return
-      propsRef.current.onPick(latLonFromUv(currentKind, hit.uv.x, hit.uv.y))
+      propsRef.current.onPick(
+        storyLatLonFromUv(currentKind, hit.uv.x, hit.uv.y)
+      )
     }
 
     renderer.domElement.addEventListener("pointerdown", handlePointerDown)
@@ -485,7 +589,7 @@ export function MapMorphCanvas({
           startPlay(t, 0, FOLD_MS)
         } else {
           currentKind = current.kind
-          rebuildStrips(currentKind)
+          rebuildPatches(currentKind)
           lastTextureKey = ""
           if (currentKind === "globe") {
             jumpTo(0)
@@ -512,7 +616,7 @@ export function MapMorphCanvas({
             folding = false
             currentKind = pendingKind
             pendingKind = null
-            rebuildStrips(currentKind)
+            rebuildPatches(currentKind)
             lastTextureKey = ""
             if (currentKind === "globe") {
               jumpTo(0)
@@ -525,30 +629,65 @@ export function MapMorphCanvas({
         }
       }
 
-      for (const strip of strips) {
-        updateStripGeometry(strip.geometry, currentKind, t)
+      if (t !== lastT) {
+        lastT = t
+        for (const patch of patches) {
+          updatePatchGeometry(patch.geometry, currentStory, t)
+        }
       }
 
-      const atmosphereOpacity = morphAtmosphere(currentKind, t)
+      const atmosphereOpacity = currentKind === "globe" ? 1 : 1 - t
       atmosphere.visible = atmosphereOpacity > 0.02
       atmosphere.material.opacity = 0.16 * atmosphereOpacity
 
-      const showTube = morphShowsTube(currentKind, t)
-      tube.visible = showTube
-      if (showTube) {
-        const unroll = morphTubeUnroll(t)
-        tube.material.opacity = 0.22 * (1 - unroll)
-        tube.scale.set(1 + unroll * 0.8, 1, 1 + unroll * 0.15)
+      const visuals = currentStory.visuals(t)
+      polarTube.visible = visuals.tube?.axis === "polar"
+      sideTube.visible = visuals.tube?.axis === "side"
+      if (visuals.tube) {
+        const tube = visuals.tube.axis === "polar" ? polarTube : sideTube
+        tube.material.opacity = visuals.tube.opacity
+        const unroll = visuals.tube.unroll
+        if (visuals.tube.axis === "polar") {
+          tube.scale.set(1 + unroll * 0.8, 1, 1 + unroll * 0.15)
+        } else {
+          tube.scale.set(1, 1 + unroll * 0.8, 1 + unroll * 0.15)
+        }
       }
 
-      const showCuts = morphShowsCuts(currentKind, t)
+      lamp.visible = Boolean(visuals.lamp && visuals.lamp.opacity > 0.02)
+      if (visuals.lamp) {
+        lamp.position.set(visuals.lamp.x, visuals.lamp.y, visuals.lamp.z)
+        lamp.material.opacity = visuals.lamp.opacity
+      }
+
+      card.visible = Boolean(visuals.card && visuals.card.opacity > 0.02)
+      if (visuals.card) {
+        card.position.set(
+          visuals.card.origin.x,
+          visuals.card.origin.y,
+          visuals.card.origin.z
+        )
+        card.lookAt(
+          visuals.card.origin.x + visuals.card.normal.x,
+          visuals.card.origin.y + visuals.card.normal.y,
+          visuals.card.origin.z + visuals.card.normal.z
+        )
+        card.scale.setScalar(visuals.card.radius)
+        card.material.opacity = visuals.card.opacity
+      }
+
+      const showCuts = Boolean(visuals.cuts && visuals.cuts.opacity > 0.02)
       cuts.visible = showCuts
-      if (showCuts) {
-        const trace = morphCutTrace(t)
+      if (visuals.cuts) {
         for (const child of cuts.children) {
           const line = child as THREE.Line
           const full = Number(line.userData.fullCount) || 2
-          line.geometry.setDrawRange(0, Math.max(2, Math.round(full * trace)))
+          line.geometry.setDrawRange(
+            0,
+            Math.max(2, Math.round(full * visuals.cuts.trace))
+          )
+          const lineMaterial = line.material as THREE.LineBasicMaterial
+          lineMaterial.opacity = visuals.cuts.opacity
         }
       }
 
@@ -558,7 +697,7 @@ export function MapMorphCanvas({
         earth.rotation.y = 0
       }
 
-      const framing = morphFraming(currentKind, t, camera.aspect)
+      const framing = storyFraming(currentKind, t, camera.aspect)
       const globeCam = latLonToXyz(12, 18, framing.distance)
       const mapCam = {
         x: framing.lookAt.x,
@@ -575,7 +714,7 @@ export function MapMorphCanvas({
 
       renderer.domElement.style.cursor = current.canvasCursor
       renderer.render(scene, camera)
-      const nextCaption = morphStageCaption(currentKind, t)
+      const nextCaption = currentStory.caption(t)
       if (nextCaption !== lastCaption) {
         lastCaption = nextCaption
         setCaption(nextCaption)
@@ -593,15 +732,21 @@ export function MapMorphCanvas({
       renderer.domElement.removeEventListener("pointerdown", handlePointerDown)
       renderer.domElement.removeEventListener("pointermove", handlePointerMove)
       renderer.domElement.removeEventListener("pointerup", handlePointerUp)
-      for (const strip of strips) {
-        strip.geometry.dispose()
+      for (const patch of patches) {
+        patch.geometry.dispose()
       }
       material.dispose()
       texture?.dispose()
       atmosphere.geometry.dispose()
       atmosphere.material.dispose()
-      tube.geometry.dispose()
-      tube.material.dispose()
+      polarTube.geometry.dispose()
+      polarTube.material.dispose()
+      sideTube.geometry.dispose()
+      sideTube.material.dispose()
+      lamp.geometry.dispose()
+      lamp.material.dispose()
+      card.geometry.dispose()
+      card.material.dispose()
       cuts.traverse((child) => {
         if (child instanceof THREE.Line) {
           child.geometry.dispose()
