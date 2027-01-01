@@ -287,6 +287,25 @@
   }
 }
 
+.paper-globe-print {
+  display: none;
+}
+
+@media print {
+  #root {
+    display: none !important;
+  }
+
+  .paper-globe-print {
+    display: block;
+  }
+
+  .paper-globe-sheet {
+    display: block;
+    break-after: page;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .lesson-page-shake {
     animation: none !important;

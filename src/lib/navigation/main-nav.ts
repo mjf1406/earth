@@ -20,6 +20,7 @@ export type MainNavPath =
   | "/lessons/maps"
   | "/lessons/real-earth"
   | "/teachers/diagrams"
+  | "/teachers/activities"
 
 export type MainNavChildLink = {
   to:
@@ -36,6 +37,7 @@ export type MainNavChildLink = {
     | "/lessons/maps"
     | "/lessons/real-earth"
     | "/teachers/diagrams"
+    | "/teachers/activities"
   label: string
   search?: LessonRouteSearch
   /** Shown in the menu, but not a link. */
@@ -94,6 +96,10 @@ export const TEACHER_LINKS: MainNavChildLink[] = [
   {
     to: "/teachers/diagrams",
     label: "Diagrams",
+  },
+  {
+    to: "/teachers/activities",
+    label: "Activities",
   },
 ]
 
