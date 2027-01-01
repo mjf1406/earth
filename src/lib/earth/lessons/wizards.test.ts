@@ -35,6 +35,12 @@ import {
   wrongClickPinLabel,
 } from "./latitude-longitude-wizard"
 import {
+  mapsClickTarget,
+  MAPS_SCREEN,
+  MAPS_STEPS,
+  MAPS_WIZARD_STEP_COUNT,
+} from "./maps-wizard"
+import {
   nextOceanInOrder,
   oceanIdFromLabel,
   OCEAN_STEPS,
@@ -50,6 +56,7 @@ const ALL_LESSONS: LessonStep[][] = [
   CONTINENT_STEPS,
   OCEAN_STEPS,
   LATITUDE_LONGITUDE_STEPS,
+  MAPS_STEPS,
 ]
 
 function isQuizStep(step: LessonStep) {
@@ -74,6 +81,7 @@ describe("lesson wizards", () => {
     expect(LATITUDE_LONGITUDE_STEPS).toHaveLength(
       LATITUDE_LONGITUDE_WIZARD_STEP_COUNT
     )
+    expect(MAPS_STEPS).toHaveLength(MAPS_WIZARD_STEP_COUNT)
     expect(CONTINENT_STEPS.map((step) => step.id)).toEqual([
       1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21,
       22, 23, 24, 25, 26,
@@ -104,6 +112,12 @@ describe("lesson wizards", () => {
     expect(Object.keys(LATITUDE_LONGITUDE_GLOBE).map(Number)).toEqual([
       1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21,
       22, 23, 24,
+    ])
+    expect(MAPS_STEPS.map((step) => step.id)).toEqual([
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
+    ])
+    expect(Object.keys(MAPS_SCREEN).map(Number)).toEqual([
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
     ])
   })
 
@@ -498,6 +512,43 @@ describe("lesson wizards", () => {
     expect(
       foundAccentLines(["lat-30n"], { latitudes: [], longitudes: [] })
     ).toEqual({ latitudes: [30], longitudes: [] })
+  })
+
+  it("teaches Mercator and Equal Earth as two map projections", () => {
+    const lessonText = MAPS_STEPS.map(textOf).join(" ")
+    expect(lessonText.toLowerCase()).toContain("globe")
+    expect(lessonText.toLowerCase()).toContain("map projection")
+    expect(lessonText).toContain("Mercator")
+    expect(lessonText).toContain("Equal Earth")
+    expect(lessonText).toContain("1569")
+    expect(lessonText).toContain("2018")
+    expect(lessonText.toLowerCase()).toContain("paper")
+    expect(MAPS_SCREEN[1]?.kind).toBe("globe")
+    expect(MAPS_SCREEN[4]?.kind).toBe("mercator")
+    expect(MAPS_SCREEN[9]?.kind).toBe("equal-earth")
+    expect(MAPS_SCREEN[6]?.circles).toBe(true)
+    expect(MAPS_SCREEN[12]?.circles).toBe(true)
+    expect(MAPS_STEPS[6]?.task).toEqual({ type: "click", target: "greenland" })
+    expect(MAPS_STEPS[10]?.task).toEqual({ type: "click", target: "africa" })
+    expect(
+      mapsClickTarget("greenland", {
+        countryName: "Greenland",
+        continent: "north-america",
+      })
+    ).toBe(true)
+    expect(
+      mapsClickTarget("africa", { countryName: "Egypt", continent: "africa" })
+    ).toBe(true)
+    expect(
+      mapsClickTarget("africa", {
+        countryName: "Greenland",
+        continent: "north-america",
+      })
+    ).toBe(false)
+    for (const step of MAPS_STEPS) {
+      if (step.task.type !== "choice") continue
+      expect(step.task.options[0]).not.toBe(step.task.answer)
+    }
   })
 
   it("hides taught oceans on quiz steps and never lists a choice answer first", () => {

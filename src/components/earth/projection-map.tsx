@@ -1,4 +1,3 @@
-import { geoGraticule10, geoPath, type GeoProjection } from "d3-geo"
 import Autoplay from "embla-carousel-autoplay"
 import { ExternalLink } from "lucide-react"
 import { useEffect, useMemo, useRef, useState } from "react"
@@ -12,15 +11,8 @@ import {
   CarouselPrevious,
   type CarouselApi,
 } from "@/components/ui/carousel"
-import {
-  EARTH_COAST,
-  EARTH_ICE,
-  EARTH_ICE_COAST,
-  EARTH_LAND,
-  EARTH_OCEAN,
-} from "@/lib/earth/earth-style"
-import { geoGottGoldbergVanderbeiHemispheres } from "@/lib/earth/projection-raw"
-import { landFeatureCollection, type LandPolygon } from "@/lib/earth/land"
+import { drawHemisphereMaps, drawProjectedMap } from "@/lib/earth/draw-map"
+import { type LandPolygon } from "@/lib/earth/land"
 import {
   CLASSROOM_PROJECTIONS,
   MAP_PROJECTIONS_LEARN_MORE_URL,
@@ -30,72 +22,6 @@ import {
 import { cn } from "@/lib/utils"
 
 const CYCLE_MS = 5000
-
-function drawProjectedMap(
-  context: CanvasRenderingContext2D,
-  land: LandPolygon[],
-  lakes: LandPolygon[],
-  projection: GeoProjection,
-  fitObject: ClassroomProjection["fitObject"],
-  polarRings: boolean,
-  extent: [[number, number], [number, number]]
-) {
-  projection.fitExtent(extent, fitObject)
-  const path = geoPath(projection, context)
-  const features = landFeatureCollection(land, { polarRings })
-  const sphereArea = path.area({ type: "Sphere" })
-
-  context.beginPath()
-  path({ type: "Sphere" })
-  context.fillStyle = EARTH_OCEAN
-  context.fill()
-
-  context.beginPath()
-  path(geoGraticule10())
-  context.strokeStyle = "rgba(215, 243, 255, 0.35)"
-  context.lineWidth = 1
-  context.stroke()
-
-  for (const feature of features.features) {
-    const drawnFeature =
-      path.area(feature) > sphereArea / 2
-        ? {
-            ...feature,
-            geometry: {
-              ...feature.geometry,
-              coordinates: feature.geometry.coordinates.map((ring) =>
-                [...ring].reverse()
-              ),
-            },
-          }
-        : feature
-    const ice = drawnFeature.properties.ice
-    context.beginPath()
-    path(drawnFeature)
-    context.fillStyle = ice ? EARTH_ICE : EARTH_LAND
-    context.fill()
-    context.strokeStyle = ice ? EARTH_ICE_COAST : EARTH_COAST
-    context.lineWidth = 0.8
-    context.stroke()
-  }
-
-  const lakeFeatures = landFeatureCollection(lakes, { polarRings: false })
-  for (const feature of lakeFeatures.features) {
-    context.beginPath()
-    path(feature)
-    context.fillStyle = EARTH_OCEAN
-    context.fill()
-    context.strokeStyle = EARTH_COAST
-    context.lineWidth = 0.7
-    context.stroke()
-  }
-
-  context.beginPath()
-  path({ type: "Sphere" })
-  context.strokeStyle = "rgba(10, 75, 205, 0.55)"
-  context.lineWidth = 1.5
-  context.stroke()
-}
 
 function drawProjection(
   canvas: HTMLCanvasElement,
@@ -114,23 +40,14 @@ function drawProjection(
   context.clearRect(0, 0, width, height)
 
   if (projection.layout === "hemispheres") {
-    const pad = 18
-    const gap = 16
-    const diameter = Math.min((width - pad * 2 - gap) / 2, height - pad * 2)
-    const total = diameter * 2 + gap
-    const left = (width - total) / 2
-    const top = (height - diameter) / 2
-    const [north, south] = geoGottGoldbergVanderbeiHemispheres()
-    const hemisphere = projection.fitObject
-
-    drawProjectedMap(context, land, lakes, north, hemisphere, false, [
-      [left, top],
-      [left + diameter, top + diameter],
-    ])
-    drawProjectedMap(context, land, lakes, south, hemisphere, false, [
-      [left + diameter + gap, top],
-      [left + diameter + gap + diameter, top + diameter],
-    ])
+    drawHemisphereMaps(
+      context,
+      land,
+      lakes,
+      projection.fitObject,
+      width,
+      height
+    )
     return
   }
 

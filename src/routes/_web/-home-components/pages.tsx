@@ -82,6 +82,12 @@ const lessonCards = {
       "Read the globe grid and name a place with latitude and longitude.",
     preview: "grid" as const,
   },
+  "/lessons/maps": {
+    title: "Maps",
+    description:
+      "See a globe turn into a flat map, and compare Mercator with Equal Earth.",
+    preview: "projections" as const,
+  },
 }
 
 const lessonList = LESSON_SEQUENCE.map((lesson) => ({

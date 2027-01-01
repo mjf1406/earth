@@ -4,12 +4,14 @@ export type LessonPath =
   | "/lessons/continents"
   | "/lessons/oceans"
   | "/lessons/latitude-longitude"
+  | "/lessons/maps"
 
 export type ConceptPath =
   | "/concepts/imaginary-lines"
   | "/concepts/hemispheres"
   | "/concepts/oceans"
   | "/concepts/continents"
+  | "/concepts/projections"
 
 export type LessonTopic =
   | "lines"
@@ -17,12 +19,15 @@ export type LessonTopic =
   | "continents"
   | "oceans"
   | "latitude and longitude"
+  | "maps"
 
 export type LessonCatalogEntry = {
   to: LessonPath
   label: string
   sandboxTo: ConceptPath
   topic: LessonTopic
+  sandboxComingSoon?: boolean
+  sandboxSoonLabel?: string
 }
 
 export const LESSON_SEQUENCE: LessonCatalogEntry[] = [
@@ -56,6 +61,14 @@ export const LESSON_SEQUENCE: LessonCatalogEntry[] = [
     sandboxTo: "/concepts/imaginary-lines",
     topic: "latitude and longitude",
   },
+  {
+    to: "/lessons/maps",
+    label: "Maps",
+    sandboxTo: "/concepts/projections",
+    topic: "maps",
+    sandboxComingSoon: true,
+    sandboxSoonLabel: "Map projections sandbox (Soon)",
+  },
 ]
 
 export type LessonFinishLinks = {
@@ -63,6 +76,8 @@ export type LessonFinishLinks = {
   nextLessonTo: LessonPath | null
   topic: LessonTopic
   nextTopic: LessonTopic | null
+  sandboxComingSoon: boolean
+  sandboxSoonLabel: string | null
 }
 
 export function lessonFinishLinks(to: LessonPath): LessonFinishLinks {
@@ -77,6 +92,8 @@ export function lessonFinishLinks(to: LessonPath): LessonFinishLinks {
     nextLessonTo: nextLesson?.to ?? null,
     topic: lesson.topic,
     nextTopic: nextLesson?.topic ?? null,
+    sandboxComingSoon: Boolean(lesson.sandboxComingSoon),
+    sandboxSoonLabel: lesson.sandboxSoonLabel ?? null,
   }
 }
 

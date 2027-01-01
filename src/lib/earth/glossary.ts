@@ -32,6 +32,8 @@ export const GLOSSARY = {
     "A line people agreed to draw on maps and globes. You cannot see it on real Earth.",
   trench:
     "A long, narrow, very deep valley on the ocean floor. The deepest places in the oceans are in trenches.",
+  "map projection":
+    "A flat map of the round Earth. Every map projection has to stretch or squash something.",
 } as const
 
 export type GlossaryWord = keyof typeof GLOSSARY

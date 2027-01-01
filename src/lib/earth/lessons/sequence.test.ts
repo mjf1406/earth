@@ -8,13 +8,14 @@ import {
 } from "./sequence"
 
 describe("lesson sequence", () => {
-  it("orders lessons as equator, hemispheres, continents, oceans, then latitude and longitude", () => {
+  it("orders lessons as equator, hemispheres, continents, oceans, latitude and longitude, then maps", () => {
     expect(LESSON_SEQUENCE.map((lesson) => lesson.to)).toEqual([
       "/lessons/equator-prime-meridian",
       "/lessons/hemispheres",
       "/lessons/continents",
       "/lessons/oceans",
       "/lessons/latitude-longitude",
+      "/lessons/maps",
     ])
     expect(LESSON_SEQUENCE.map((lesson) => lesson.label)).toEqual([
       "The Equator and the Prime Meridian",
@@ -22,6 +23,7 @@ describe("lesson sequence", () => {
       "The Seven Continents",
       "The Five Oceans",
       "Latitude and Longitude",
+      "Maps",
     ])
     expect(LESSON_SEQUENCE.map((lesson) => lesson.topic)).toEqual([
       "lines",
@@ -29,6 +31,7 @@ describe("lesson sequence", () => {
       "continents",
       "oceans",
       "latitude and longitude",
+      "maps",
     ])
   })
 
@@ -38,33 +41,51 @@ describe("lesson sequence", () => {
       nextLessonTo: "/lessons/hemispheres",
       topic: "lines",
       nextTopic: "hemispheres",
+      sandboxComingSoon: false,
+      sandboxSoonLabel: null,
     })
     expect(lessonFinishLinks("/lessons/hemispheres")).toEqual({
       sandboxTo: "/concepts/hemispheres",
       nextLessonTo: "/lessons/continents",
       topic: "hemispheres",
       nextTopic: "continents",
+      sandboxComingSoon: false,
+      sandboxSoonLabel: null,
     })
     expect(lessonFinishLinks("/lessons/continents")).toEqual({
       sandboxTo: "/concepts/continents",
       nextLessonTo: "/lessons/oceans",
       topic: "continents",
       nextTopic: "oceans",
+      sandboxComingSoon: false,
+      sandboxSoonLabel: null,
     })
     expect(lessonFinishLinks("/lessons/oceans")).toEqual({
       sandboxTo: "/concepts/oceans",
       nextLessonTo: "/lessons/latitude-longitude",
       topic: "oceans",
       nextTopic: "latitude and longitude",
+      sandboxComingSoon: false,
+      sandboxSoonLabel: null,
+    })
+    expect(lessonFinishLinks("/lessons/latitude-longitude")).toEqual({
+      sandboxTo: "/concepts/imaginary-lines",
+      nextLessonTo: "/lessons/maps",
+      topic: "latitude and longitude",
+      nextTopic: "maps",
+      sandboxComingSoon: false,
+      sandboxSoonLabel: null,
     })
   })
 
   it("omits Next lesson on the last lesson", () => {
-    expect(lessonFinishLinks("/lessons/latitude-longitude")).toEqual({
-      sandboxTo: "/concepts/imaginary-lines",
+    expect(lessonFinishLinks("/lessons/maps")).toEqual({
+      sandboxTo: "/concepts/projections",
       nextLessonTo: null,
-      topic: "latitude and longitude",
+      topic: "maps",
       nextTopic: null,
+      sandboxComingSoon: true,
+      sandboxSoonLabel: "Map projections sandbox (Soon)",
     })
   })
 
@@ -79,5 +100,7 @@ describe("lesson sequence", () => {
     expect(nextLessonButtonLabel("latitude and longitude")).toBe(
       "Learn about latitude and longitude"
     )
+    expect(sandboxButtonLabel("maps")).toBe("Maps sandbox")
+    expect(nextLessonButtonLabel("maps")).toBe("Learn about maps")
   })
 })

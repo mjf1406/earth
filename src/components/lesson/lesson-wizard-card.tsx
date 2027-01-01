@@ -120,7 +120,9 @@ export function LessonWizardCard({
   const isLastStep = step.id >= stepCount
   const hintsRemain = hintsShown < hints.length
   const sandboxIsPrimary = finish.nextLessonTo == null
-  const sandboxLabel = sandboxButtonLabel(finish.topic)
+  const sandboxLabel = finish.sandboxComingSoon
+    ? (finish.sandboxSoonLabel ?? `${sandboxButtonLabel(finish.topic)} (Soon)`)
+    : sandboxButtonLabel(finish.topic)
   const nextLessonLabel = finish.nextTopic
     ? nextLessonButtonLabel(finish.nextTopic)
     : null
@@ -302,6 +304,15 @@ export function LessonWizardCard({
         ) : (
           <>
             {nextLocked ? (
+              <Button
+                type="button"
+                variant={sandboxIsPrimary ? "default" : "outline"}
+                className={sandboxButtonClass}
+                disabled
+              >
+                {sandboxLabel}
+              </Button>
+            ) : finish.sandboxComingSoon ? (
               <Button
                 type="button"
                 variant={sandboxIsPrimary ? "default" : "outline"}

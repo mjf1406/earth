@@ -17,6 +17,7 @@ export type MainNavPath =
   | "/lessons/oceans"
   | "/lessons/continents"
   | "/lessons/latitude-longitude"
+  | "/lessons/maps"
 
 export type MainNavChildLink = {
   to:
@@ -30,6 +31,7 @@ export type MainNavChildLink = {
     | "/lessons/oceans"
     | "/lessons/continents"
     | "/lessons/latitude-longitude"
+    | "/lessons/maps"
   label: string
   search?: LessonRouteSearch
   /** Shown in the menu, but not a link. */
