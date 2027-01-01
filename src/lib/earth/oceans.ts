@@ -107,7 +107,7 @@ export const SOUTHERN_OCEAN_MAX_LAT = -60
 type DividerPoint = { lat: number; lon: number }
 
 /** Pacific is west of this line; Atlantic is east of it, through the Americas. */
-const AMERICAS_DIVIDER: DividerPoint[] = [
+export const AMERICAS_DIVIDER: DividerPoint[] = [
   { lat: 66, lon: -168 },
   { lat: 60, lon: -140 },
   { lat: 55, lon: -132 },
@@ -131,7 +131,7 @@ const AMERICAS_DIVIDER: DividerPoint[] = [
  * Indian Ocean is west of this line; Pacific is east of it, along Indonesia
  * and Australia. North of 30° the Indian Ocean is not used.
  */
-const INDONESIA_AUSTRALIA_DIVIDER: DividerPoint[] = [
+export const INDONESIA_AUSTRALIA_DIVIDER: DividerPoint[] = [
   { lat: 30, lon: 100 },
   { lat: 20, lon: 102 },
   { lat: 10, lon: 100 },
@@ -146,8 +146,155 @@ const INDONESIA_AUSTRALIA_DIVIDER: DividerPoint[] = [
   { lat: -60, lon: 147 },
 ]
 
-const AFRICA_INDIAN_DIVIDER_LON = 20
-const INDIAN_OCEAN_MAX_LAT = 30
+export const AFRICA_INDIAN_DIVIDER_LON = 20
+export const INDIAN_OCEAN_MAX_LAT = 30
+
+export type OceanLonLat = [number, number]
+
+export type ClassroomOceanBox = {
+  south: number
+  north: number
+  west: number
+  east: number
+}
+
+/** Named seas that classroom clicks assign to a nearby ocean. */
+export const CLASSROOM_OCEAN_BOXES: Array<{
+  ocean: OceanId
+  box: ClassroomOceanBox
+}> = [
+  { ocean: "arctic", box: { south: 51, north: 66, west: -95, east: -77 } },
+  { ocean: "atlantic", box: { south: 30, north: 46, west: -6, east: 36.5 } },
+  {
+    ocean: "atlantic",
+    box: { south: 40.8, north: 47.3, west: 27.3, east: 41.8 },
+  },
+  {
+    ocean: "indian",
+    box: { south: 12.4, north: 30.1, west: 32.2, east: 43.6 },
+  },
+]
+
+function dividerLonLat(points: DividerPoint[]): OceanLonLat[] {
+  return points.map((point) => [point.lon, point.lat])
+}
+
+function parallelLine(lat: number, stepDeg = 2): OceanLonLat[] {
+  const points: OceanLonLat[] = []
+  for (let lon = -180; lon <= 180; lon += stepDeg) points.push([lon, lat])
+  return points
+}
+
+function boxRing(box: ClassroomOceanBox): OceanLonLat[] {
+  return [
+    [box.west, box.south],
+    [box.east, box.south],
+    [box.east, box.north],
+    [box.west, box.north],
+    [box.west, box.south],
+  ]
+}
+
+function closeRing(points: OceanLonLat[]): OceanLonLat[] {
+  const first = points[0]
+  const last = points[points.length - 1]
+  if (!first || !last) return points
+  if (first[0] === last[0] && first[1] === last[1]) return points
+  return [...points, first]
+}
+
+/** Lines students can follow when coloring classroom oceans. */
+export function classroomOceanDividerLines(): OceanLonLat[][] {
+  return [
+    parallelLine(ARCTIC_OCEAN_MIN_LAT),
+    parallelLine(SOUTHERN_OCEAN_MAX_LAT),
+    dividerLonLat(AMERICAS_DIVIDER),
+    dividerLonLat(INDONESIA_AUSTRALIA_DIVIDER),
+    [
+      [AFRICA_INDIAN_DIVIDER_LON, INDIAN_OCEAN_MAX_LAT],
+      [AFRICA_INDIAN_DIVIDER_LON, SOUTHERN_OCEAN_MAX_LAT],
+    ],
+    ...CLASSROOM_OCEAN_BOXES.map(({ box }) => boxRing(box)),
+  ]
+}
+
+function americasRing(fromLat: number, toLat: number): OceanLonLat[] {
+  const points: OceanLonLat[] = []
+  const start = Math.max(fromLat, toLat)
+  const end = Math.min(fromLat, toLat)
+  for (let lat = start; lat >= end; lat -= 1) {
+    points.push([interpolateDivider(AMERICAS_DIVIDER, lat), lat])
+  }
+  return points
+}
+
+function indonesiaRing(fromLat: number, toLat: number): OceanLonLat[] {
+  const points: OceanLonLat[] = []
+  const start = Math.max(fromLat, toLat)
+  const end = Math.min(fromLat, toLat)
+  for (let lat = start; lat >= end; lat -= 1) {
+    points.push([interpolateDivider(INDONESIA_AUSTRALIA_DIVIDER, lat), lat])
+  }
+  return points
+}
+
+/**
+ * Approximate classroom ocean fills for answer keys. Land is drawn on top,
+ * so these rings only need to cover water.
+ */
+export function classroomOceanRings(): Record<OceanId, OceanLonLat[][]> {
+  const arctic: OceanLonLat[] = [
+    [-180, ARCTIC_OCEAN_MIN_LAT],
+    [180, ARCTIC_OCEAN_MIN_LAT],
+    [180, 90],
+    [-180, 90],
+    [-180, ARCTIC_OCEAN_MIN_LAT],
+  ]
+  const southern: OceanLonLat[] = [
+    [-180, -90],
+    [180, -90],
+    [180, SOUTHERN_OCEAN_MAX_LAT],
+    [-180, SOUTHERN_OCEAN_MAX_LAT],
+    [-180, -90],
+  ]
+  const indian = closeRing([
+    [AFRICA_INDIAN_DIVIDER_LON, SOUTHERN_OCEAN_MAX_LAT],
+    [AFRICA_INDIAN_DIVIDER_LON, INDIAN_OCEAN_MAX_LAT],
+    [
+      interpolateDivider(INDONESIA_AUSTRALIA_DIVIDER, INDIAN_OCEAN_MAX_LAT),
+      INDIAN_OCEAN_MAX_LAT,
+    ],
+    ...indonesiaRing(INDIAN_OCEAN_MAX_LAT, SOUTHERN_OCEAN_MAX_LAT).slice(1),
+  ])
+  const atlantic = closeRing([
+    ...americasRing(ARCTIC_OCEAN_MIN_LAT, SOUTHERN_OCEAN_MAX_LAT),
+    [AFRICA_INDIAN_DIVIDER_LON, SOUTHERN_OCEAN_MAX_LAT],
+    [AFRICA_INDIAN_DIVIDER_LON, ARCTIC_OCEAN_MIN_LAT],
+  ])
+  const pacificWest = closeRing([
+    [-180, ARCTIC_OCEAN_MIN_LAT],
+    ...americasRing(ARCTIC_OCEAN_MIN_LAT, SOUTHERN_OCEAN_MAX_LAT),
+    [-180, SOUTHERN_OCEAN_MAX_LAT],
+  ])
+  const pacificEast = closeRing([
+    [AFRICA_INDIAN_DIVIDER_LON, ARCTIC_OCEAN_MIN_LAT],
+    [180, ARCTIC_OCEAN_MIN_LAT],
+    [180, SOUTHERN_OCEAN_MAX_LAT],
+    ...indonesiaRing(INDIAN_OCEAN_MAX_LAT, SOUTHERN_OCEAN_MAX_LAT).reverse(),
+    [AFRICA_INDIAN_DIVIDER_LON, INDIAN_OCEAN_MAX_LAT],
+  ])
+  return {
+    arctic: [arctic, boxRing(CLASSROOM_OCEAN_BOXES[0]!.box)],
+    southern: [southern],
+    indian: [indian, boxRing(CLASSROOM_OCEAN_BOXES[3]!.box)],
+    atlantic: [
+      atlantic,
+      boxRing(CLASSROOM_OCEAN_BOXES[1]!.box),
+      boxRing(CLASSROOM_OCEAN_BOXES[2]!.box),
+    ],
+    pacific: [pacificWest, pacificEast],
+  }
+}
 
 function interpolateDivider(points: DividerPoint[], lat: number): number {
   const first = points[0]!
@@ -178,16 +325,38 @@ function inBox(
 }
 
 function inHudsonBay(lat: number, lon: number): boolean {
-  return inBox(lat, lon, 51, 66, -95, -77)
+  const box = CLASSROOM_OCEAN_BOXES[0]!.box
+  return inBox(lat, lon, box.south, box.north, box.west, box.east)
 }
 
 function inMediterraneanOrBlackSea(lat: number, lon: number): boolean {
-  if (inBox(lat, lon, 30, 46, -6, 36.5)) return true
-  return inBox(lat, lon, 40.8, 47.3, 27.3, 41.8)
+  const mediterranean = CLASSROOM_OCEAN_BOXES[1]!.box
+  const blackSea = CLASSROOM_OCEAN_BOXES[2]!.box
+  if (
+    inBox(
+      lat,
+      lon,
+      mediterranean.south,
+      mediterranean.north,
+      mediterranean.west,
+      mediterranean.east
+    )
+  ) {
+    return true
+  }
+  return inBox(
+    lat,
+    lon,
+    blackSea.south,
+    blackSea.north,
+    blackSea.west,
+    blackSea.east
+  )
 }
 
 function inRedSea(lat: number, lon: number): boolean {
-  return inBox(lat, lon, 12.4, 30.1, 32.2, 43.6)
+  const box = CLASSROOM_OCEAN_BOXES[3]!.box
+  return inBox(lat, lon, box.south, box.north, box.west, box.east)
 }
 
 /**

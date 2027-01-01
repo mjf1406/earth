@@ -54,3 +54,15 @@ export function svgLinePath(
     }) ?? ""
   )
 }
+
+export function svgPolygonPath(
+  projection: GeoProjection,
+  rings: Array<Array<[number, number]>>
+): string {
+  return (
+    geoPath(projection)({
+      type: "Polygon",
+      coordinates: rings,
+    }) ?? ""
+  )
+}

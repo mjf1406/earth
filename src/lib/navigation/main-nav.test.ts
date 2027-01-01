@@ -70,9 +70,10 @@ describe("mainNav", () => {
     })
   })
 
-  it("lists a Teachers group with Diagrams and Activities", () => {
+  it("lists a Teachers group with Diagrams, Worksheets, and Activities", () => {
     expect(groupByLabel("Teachers")?.items.map((item) => item.label)).toEqual([
       "Diagrams",
+      "Worksheets",
       "Activities",
     ])
     expect(groupByLabel("Teachers")?.items[0]).toEqual({
@@ -80,6 +81,10 @@ describe("mainNav", () => {
       label: "Diagrams",
     })
     expect(groupByLabel("Teachers")?.items[1]).toEqual({
+      to: "/teachers/worksheets",
+      label: "Worksheets",
+    })
+    expect(groupByLabel("Teachers")?.items[2]).toEqual({
       to: "/teachers/activities",
       label: "Activities",
     })

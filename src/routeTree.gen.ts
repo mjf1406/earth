@@ -30,9 +30,16 @@ import { Route as AppLessonsRealEarthIndexRouteImport } from './routes/_app/less
 import { Route as WebTeachersActivitiesIndexRouteImport } from './routes/_web/teachers/activities/index'
 import { Route as WebTeachersDiagramsIndexRouteImport } from './routes/_web/teachers/diagrams/index'
 import { Route as WebTeachersDiagramsItemIdRouteImport } from './routes/_web/teachers/diagrams/$itemId'
+import { Route as WebTeachersWorksheetsIndexRouteImport } from './routes/_web/teachers/worksheets/index'
+import { Route as AppTeachersActivitiesContinentsOceansIndexRouteImport } from './routes/_app/teachers/activities/continents-oceans/index'
 import { Route as AppTeachersActivitiesCoordinateBattleshipIndexRouteImport } from './routes/_app/teachers/activities/coordinate-battleship/index'
+import { Route as AppTeachersActivitiesCoordinateHuntIndexRouteImport } from './routes/_app/teachers/activities/coordinate-hunt/index'
+import { Route as AppTeachersActivitiesImaginaryLinesIndexRouteImport } from './routes/_app/teachers/activities/imaginary-lines/index'
 import { Route as AppTeachersActivitiesPaperGlobeIndexRouteImport } from './routes/_app/teachers/activities/paper-globe/index'
 import { Route as AppTeachersActivitiesTrueSizeIndexRouteImport } from './routes/_app/teachers/activities/true-size/index'
+import { Route as AppTeachersWorksheetsContinentsOceansIndexRouteImport } from './routes/_app/teachers/worksheets/continents-oceans/index'
+import { Route as AppTeachersWorksheetsCoordinateHuntIndexRouteImport } from './routes/_app/teachers/worksheets/coordinate-hunt/index'
+import { Route as AppTeachersWorksheetsImaginaryLinesIndexRouteImport } from './routes/_app/teachers/worksheets/imaginary-lines/index'
 
 const AppRouteRoute = AppRouteRouteImport.update({
   id: '/_app',
@@ -149,10 +156,34 @@ const WebTeachersDiagramsItemIdRoute =
     path: '/teachers/diagrams/$itemId',
     getParentRoute: () => WebRouteRoute,
   } as any)
+const WebTeachersWorksheetsIndexRoute =
+  WebTeachersWorksheetsIndexRouteImport.update({
+    id: '/teachers/worksheets/',
+    path: '/teachers/worksheets/',
+    getParentRoute: () => WebRouteRoute,
+  } as any)
+const AppTeachersActivitiesContinentsOceansIndexRoute =
+  AppTeachersActivitiesContinentsOceansIndexRouteImport.update({
+    id: '/teachers/activities/continents-oceans/',
+    path: '/teachers/activities/continents-oceans/',
+    getParentRoute: () => AppRouteRoute,
+  } as any)
 const AppTeachersActivitiesCoordinateBattleshipIndexRoute =
   AppTeachersActivitiesCoordinateBattleshipIndexRouteImport.update({
     id: '/teachers/activities/coordinate-battleship/',
     path: '/teachers/activities/coordinate-battleship/',
+    getParentRoute: () => AppRouteRoute,
+  } as any)
+const AppTeachersActivitiesCoordinateHuntIndexRoute =
+  AppTeachersActivitiesCoordinateHuntIndexRouteImport.update({
+    id: '/teachers/activities/coordinate-hunt/',
+    path: '/teachers/activities/coordinate-hunt/',
+    getParentRoute: () => AppRouteRoute,
+  } as any)
+const AppTeachersActivitiesImaginaryLinesIndexRoute =
+  AppTeachersActivitiesImaginaryLinesIndexRouteImport.update({
+    id: '/teachers/activities/imaginary-lines/',
+    path: '/teachers/activities/imaginary-lines/',
     getParentRoute: () => AppRouteRoute,
   } as any)
 const AppTeachersActivitiesPaperGlobeIndexRoute =
@@ -165,6 +196,24 @@ const AppTeachersActivitiesTrueSizeIndexRoute =
   AppTeachersActivitiesTrueSizeIndexRouteImport.update({
     id: '/teachers/activities/true-size/',
     path: '/teachers/activities/true-size/',
+    getParentRoute: () => AppRouteRoute,
+  } as any)
+const AppTeachersWorksheetsContinentsOceansIndexRoute =
+  AppTeachersWorksheetsContinentsOceansIndexRouteImport.update({
+    id: '/teachers/worksheets/continents-oceans/',
+    path: '/teachers/worksheets/continents-oceans/',
+    getParentRoute: () => AppRouteRoute,
+  } as any)
+const AppTeachersWorksheetsCoordinateHuntIndexRoute =
+  AppTeachersWorksheetsCoordinateHuntIndexRouteImport.update({
+    id: '/teachers/worksheets/coordinate-hunt/',
+    path: '/teachers/worksheets/coordinate-hunt/',
+    getParentRoute: () => AppRouteRoute,
+  } as any)
+const AppTeachersWorksheetsImaginaryLinesIndexRoute =
+  AppTeachersWorksheetsImaginaryLinesIndexRouteImport.update({
+    id: '/teachers/worksheets/imaginary-lines/',
+    path: '/teachers/worksheets/imaginary-lines/',
     getParentRoute: () => AppRouteRoute,
   } as any)
 
@@ -188,9 +237,16 @@ export interface FileRoutesByFullPath {
   '/lessons/real-earth/': typeof AppLessonsRealEarthIndexRoute
   '/teachers/activities/': typeof WebTeachersActivitiesIndexRoute
   '/teachers/diagrams/': typeof WebTeachersDiagramsIndexRoute
+  '/teachers/worksheets/': typeof WebTeachersWorksheetsIndexRoute
+  '/teachers/activities/continents-oceans/': typeof AppTeachersActivitiesContinentsOceansIndexRoute
   '/teachers/activities/coordinate-battleship/': typeof AppTeachersActivitiesCoordinateBattleshipIndexRoute
+  '/teachers/activities/coordinate-hunt/': typeof AppTeachersActivitiesCoordinateHuntIndexRoute
+  '/teachers/activities/imaginary-lines/': typeof AppTeachersActivitiesImaginaryLinesIndexRoute
   '/teachers/activities/paper-globe/': typeof AppTeachersActivitiesPaperGlobeIndexRoute
   '/teachers/activities/true-size/': typeof AppTeachersActivitiesTrueSizeIndexRoute
+  '/teachers/worksheets/continents-oceans/': typeof AppTeachersWorksheetsContinentsOceansIndexRoute
+  '/teachers/worksheets/coordinate-hunt/': typeof AppTeachersWorksheetsCoordinateHuntIndexRoute
+  '/teachers/worksheets/imaginary-lines/': typeof AppTeachersWorksheetsImaginaryLinesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof WebIndexRoute
@@ -212,9 +268,16 @@ export interface FileRoutesByTo {
   '/lessons/real-earth': typeof AppLessonsRealEarthIndexRoute
   '/teachers/activities': typeof WebTeachersActivitiesIndexRoute
   '/teachers/diagrams': typeof WebTeachersDiagramsIndexRoute
+  '/teachers/worksheets': typeof WebTeachersWorksheetsIndexRoute
+  '/teachers/activities/continents-oceans': typeof AppTeachersActivitiesContinentsOceansIndexRoute
   '/teachers/activities/coordinate-battleship': typeof AppTeachersActivitiesCoordinateBattleshipIndexRoute
+  '/teachers/activities/coordinate-hunt': typeof AppTeachersActivitiesCoordinateHuntIndexRoute
+  '/teachers/activities/imaginary-lines': typeof AppTeachersActivitiesImaginaryLinesIndexRoute
   '/teachers/activities/paper-globe': typeof AppTeachersActivitiesPaperGlobeIndexRoute
   '/teachers/activities/true-size': typeof AppTeachersActivitiesTrueSizeIndexRoute
+  '/teachers/worksheets/continents-oceans': typeof AppTeachersWorksheetsContinentsOceansIndexRoute
+  '/teachers/worksheets/coordinate-hunt': typeof AppTeachersWorksheetsCoordinateHuntIndexRoute
+  '/teachers/worksheets/imaginary-lines': typeof AppTeachersWorksheetsImaginaryLinesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -239,9 +302,16 @@ export interface FileRoutesById {
   '/_app/lessons/real-earth/': typeof AppLessonsRealEarthIndexRoute
   '/_web/teachers/activities/': typeof WebTeachersActivitiesIndexRoute
   '/_web/teachers/diagrams/': typeof WebTeachersDiagramsIndexRoute
+  '/_web/teachers/worksheets/': typeof WebTeachersWorksheetsIndexRoute
+  '/_app/teachers/activities/continents-oceans/': typeof AppTeachersActivitiesContinentsOceansIndexRoute
   '/_app/teachers/activities/coordinate-battleship/': typeof AppTeachersActivitiesCoordinateBattleshipIndexRoute
+  '/_app/teachers/activities/coordinate-hunt/': typeof AppTeachersActivitiesCoordinateHuntIndexRoute
+  '/_app/teachers/activities/imaginary-lines/': typeof AppTeachersActivitiesImaginaryLinesIndexRoute
   '/_app/teachers/activities/paper-globe/': typeof AppTeachersActivitiesPaperGlobeIndexRoute
   '/_app/teachers/activities/true-size/': typeof AppTeachersActivitiesTrueSizeIndexRoute
+  '/_app/teachers/worksheets/continents-oceans/': typeof AppTeachersWorksheetsContinentsOceansIndexRoute
+  '/_app/teachers/worksheets/coordinate-hunt/': typeof AppTeachersWorksheetsCoordinateHuntIndexRoute
+  '/_app/teachers/worksheets/imaginary-lines/': typeof AppTeachersWorksheetsImaginaryLinesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -265,9 +335,16 @@ export interface FileRouteTypes {
     | '/lessons/real-earth/'
     | '/teachers/activities/'
     | '/teachers/diagrams/'
+    | '/teachers/worksheets/'
+    | '/teachers/activities/continents-oceans/'
     | '/teachers/activities/coordinate-battleship/'
+    | '/teachers/activities/coordinate-hunt/'
+    | '/teachers/activities/imaginary-lines/'
     | '/teachers/activities/paper-globe/'
     | '/teachers/activities/true-size/'
+    | '/teachers/worksheets/continents-oceans/'
+    | '/teachers/worksheets/coordinate-hunt/'
+    | '/teachers/worksheets/imaginary-lines/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -289,9 +366,16 @@ export interface FileRouteTypes {
     | '/lessons/real-earth'
     | '/teachers/activities'
     | '/teachers/diagrams'
+    | '/teachers/worksheets'
+    | '/teachers/activities/continents-oceans'
     | '/teachers/activities/coordinate-battleship'
+    | '/teachers/activities/coordinate-hunt'
+    | '/teachers/activities/imaginary-lines'
     | '/teachers/activities/paper-globe'
     | '/teachers/activities/true-size'
+    | '/teachers/worksheets/continents-oceans'
+    | '/teachers/worksheets/coordinate-hunt'
+    | '/teachers/worksheets/imaginary-lines'
   id:
     | '__root__'
     | '/_app'
@@ -315,9 +399,16 @@ export interface FileRouteTypes {
     | '/_app/lessons/real-earth/'
     | '/_web/teachers/activities/'
     | '/_web/teachers/diagrams/'
+    | '/_web/teachers/worksheets/'
+    | '/_app/teachers/activities/continents-oceans/'
     | '/_app/teachers/activities/coordinate-battleship/'
+    | '/_app/teachers/activities/coordinate-hunt/'
+    | '/_app/teachers/activities/imaginary-lines/'
     | '/_app/teachers/activities/paper-globe/'
     | '/_app/teachers/activities/true-size/'
+    | '/_app/teachers/worksheets/continents-oceans/'
+    | '/_app/teachers/worksheets/coordinate-hunt/'
+    | '/_app/teachers/worksheets/imaginary-lines/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -474,11 +565,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WebTeachersDiagramsItemIdRouteImport
       parentRoute: typeof WebRouteRoute
     }
+    '/_web/teachers/worksheets/': {
+      id: '/_web/teachers/worksheets/'
+      path: '/teachers/worksheets'
+      fullPath: '/teachers/worksheets/'
+      preLoaderRoute: typeof WebTeachersWorksheetsIndexRouteImport
+      parentRoute: typeof WebRouteRoute
+    }
+    '/_app/teachers/activities/continents-oceans/': {
+      id: '/_app/teachers/activities/continents-oceans/'
+      path: '/teachers/activities/continents-oceans'
+      fullPath: '/teachers/activities/continents-oceans/'
+      preLoaderRoute: typeof AppTeachersActivitiesContinentsOceansIndexRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
     '/_app/teachers/activities/coordinate-battleship/': {
       id: '/_app/teachers/activities/coordinate-battleship/'
       path: '/teachers/activities/coordinate-battleship'
       fullPath: '/teachers/activities/coordinate-battleship/'
       preLoaderRoute: typeof AppTeachersActivitiesCoordinateBattleshipIndexRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
+    '/_app/teachers/activities/coordinate-hunt/': {
+      id: '/_app/teachers/activities/coordinate-hunt/'
+      path: '/teachers/activities/coordinate-hunt'
+      fullPath: '/teachers/activities/coordinate-hunt/'
+      preLoaderRoute: typeof AppTeachersActivitiesCoordinateHuntIndexRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
+    '/_app/teachers/activities/imaginary-lines/': {
+      id: '/_app/teachers/activities/imaginary-lines/'
+      path: '/teachers/activities/imaginary-lines'
+      fullPath: '/teachers/activities/imaginary-lines/'
+      preLoaderRoute: typeof AppTeachersActivitiesImaginaryLinesIndexRouteImport
       parentRoute: typeof AppRouteRoute
     }
     '/_app/teachers/activities/paper-globe/': {
@@ -493,6 +612,27 @@ declare module '@tanstack/react-router' {
       path: '/teachers/activities/true-size'
       fullPath: '/teachers/activities/true-size/'
       preLoaderRoute: typeof AppTeachersActivitiesTrueSizeIndexRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
+    '/_app/teachers/worksheets/continents-oceans/': {
+      id: '/_app/teachers/worksheets/continents-oceans/'
+      path: '/teachers/worksheets/continents-oceans'
+      fullPath: '/teachers/worksheets/continents-oceans/'
+      preLoaderRoute: typeof AppTeachersWorksheetsContinentsOceansIndexRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
+    '/_app/teachers/worksheets/coordinate-hunt/': {
+      id: '/_app/teachers/worksheets/coordinate-hunt/'
+      path: '/teachers/worksheets/coordinate-hunt'
+      fullPath: '/teachers/worksheets/coordinate-hunt/'
+      preLoaderRoute: typeof AppTeachersWorksheetsCoordinateHuntIndexRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
+    '/_app/teachers/worksheets/imaginary-lines/': {
+      id: '/_app/teachers/worksheets/imaginary-lines/'
+      path: '/teachers/worksheets/imaginary-lines'
+      fullPath: '/teachers/worksheets/imaginary-lines/'
+      preLoaderRoute: typeof AppTeachersWorksheetsImaginaryLinesIndexRouteImport
       parentRoute: typeof AppRouteRoute
     }
   }
@@ -513,9 +653,15 @@ interface AppRouteRouteChildren {
   AppLessonsMapsIndexRoute: typeof AppLessonsMapsIndexRoute
   AppLessonsOceansIndexRoute: typeof AppLessonsOceansIndexRoute
   AppLessonsRealEarthIndexRoute: typeof AppLessonsRealEarthIndexRoute
+  AppTeachersActivitiesContinentsOceansIndexRoute: typeof AppTeachersActivitiesContinentsOceansIndexRoute
   AppTeachersActivitiesCoordinateBattleshipIndexRoute: typeof AppTeachersActivitiesCoordinateBattleshipIndexRoute
+  AppTeachersActivitiesCoordinateHuntIndexRoute: typeof AppTeachersActivitiesCoordinateHuntIndexRoute
+  AppTeachersActivitiesImaginaryLinesIndexRoute: typeof AppTeachersActivitiesImaginaryLinesIndexRoute
   AppTeachersActivitiesPaperGlobeIndexRoute: typeof AppTeachersActivitiesPaperGlobeIndexRoute
   AppTeachersActivitiesTrueSizeIndexRoute: typeof AppTeachersActivitiesTrueSizeIndexRoute
+  AppTeachersWorksheetsContinentsOceansIndexRoute: typeof AppTeachersWorksheetsContinentsOceansIndexRoute
+  AppTeachersWorksheetsCoordinateHuntIndexRoute: typeof AppTeachersWorksheetsCoordinateHuntIndexRoute
+  AppTeachersWorksheetsImaginaryLinesIndexRoute: typeof AppTeachersWorksheetsImaginaryLinesIndexRoute
 }
 
 const AppRouteRouteChildren: AppRouteRouteChildren = {
@@ -534,12 +680,24 @@ const AppRouteRouteChildren: AppRouteRouteChildren = {
   AppLessonsMapsIndexRoute: AppLessonsMapsIndexRoute,
   AppLessonsOceansIndexRoute: AppLessonsOceansIndexRoute,
   AppLessonsRealEarthIndexRoute: AppLessonsRealEarthIndexRoute,
+  AppTeachersActivitiesContinentsOceansIndexRoute:
+    AppTeachersActivitiesContinentsOceansIndexRoute,
   AppTeachersActivitiesCoordinateBattleshipIndexRoute:
     AppTeachersActivitiesCoordinateBattleshipIndexRoute,
+  AppTeachersActivitiesCoordinateHuntIndexRoute:
+    AppTeachersActivitiesCoordinateHuntIndexRoute,
+  AppTeachersActivitiesImaginaryLinesIndexRoute:
+    AppTeachersActivitiesImaginaryLinesIndexRoute,
   AppTeachersActivitiesPaperGlobeIndexRoute:
     AppTeachersActivitiesPaperGlobeIndexRoute,
   AppTeachersActivitiesTrueSizeIndexRoute:
     AppTeachersActivitiesTrueSizeIndexRoute,
+  AppTeachersWorksheetsContinentsOceansIndexRoute:
+    AppTeachersWorksheetsContinentsOceansIndexRoute,
+  AppTeachersWorksheetsCoordinateHuntIndexRoute:
+    AppTeachersWorksheetsCoordinateHuntIndexRoute,
+  AppTeachersWorksheetsImaginaryLinesIndexRoute:
+    AppTeachersWorksheetsImaginaryLinesIndexRoute,
 }
 
 const AppRouteRouteWithChildren = AppRouteRoute._addFileChildren(
@@ -552,6 +710,7 @@ interface WebRouteRouteChildren {
   WebTeachersDiagramsItemIdRoute: typeof WebTeachersDiagramsItemIdRoute
   WebTeachersActivitiesIndexRoute: typeof WebTeachersActivitiesIndexRoute
   WebTeachersDiagramsIndexRoute: typeof WebTeachersDiagramsIndexRoute
+  WebTeachersWorksheetsIndexRoute: typeof WebTeachersWorksheetsIndexRoute
 }
 
 const WebRouteRouteChildren: WebRouteRouteChildren = {
@@ -560,6 +719,7 @@ const WebRouteRouteChildren: WebRouteRouteChildren = {
   WebTeachersDiagramsItemIdRoute: WebTeachersDiagramsItemIdRoute,
   WebTeachersActivitiesIndexRoute: WebTeachersActivitiesIndexRoute,
   WebTeachersDiagramsIndexRoute: WebTeachersDiagramsIndexRoute,
+  WebTeachersWorksheetsIndexRoute: WebTeachersWorksheetsIndexRoute,
 }
 
 const WebRouteRouteWithChildren = WebRouteRoute._addFileChildren(

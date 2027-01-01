@@ -20,6 +20,7 @@ export type MainNavPath =
   | "/lessons/maps"
   | "/lessons/real-earth"
   | "/teachers/diagrams"
+  | "/teachers/worksheets"
   | "/teachers/activities"
 
 export type MainNavChildLink = {
@@ -37,6 +38,7 @@ export type MainNavChildLink = {
     | "/lessons/maps"
     | "/lessons/real-earth"
     | "/teachers/diagrams"
+    | "/teachers/worksheets"
     | "/teachers/activities"
   label: string
   search?: LessonRouteSearch
@@ -96,6 +98,10 @@ export const TEACHER_LINKS: MainNavChildLink[] = [
   {
     to: "/teachers/diagrams",
     label: "Diagrams",
+  },
+  {
+    to: "/teachers/worksheets",
+    label: "Worksheets",
   },
   {
     to: "/teachers/activities",
