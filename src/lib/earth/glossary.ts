@@ -41,6 +41,12 @@ export const GLOSSARY = {
   fossil: "The remains or traces of a living thing, kept in rock.",
   "tectonic plate":
     "A large slab of Earth's outer shell. Plates move slowly, and continents ride on them.",
+  crust:
+    "The thin outer layer of Earth. Continents and ocean floor are part of the crust.",
+  mantle:
+    "The thick layer of hot rock under the crust. Heat in the mantle helps plates move.",
+  "mid-ocean ridge":
+    "A long underwater mountain chain where plates pull apart and new ocean floor forms.",
 } as const
 
 export type GlossaryWord = keyof typeof GLOSSARY

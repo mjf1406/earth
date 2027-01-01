@@ -31,7 +31,8 @@ function AboutPage() {
               {APP_NAME} helps elementary and middle school students learn how
               maps describe Earth: the equator, the prime meridian, latitude,
               longitude, hemispheres, oceans, and continents. Discoveries add
-              standalone topics such as how the continents drift.
+              standalone topics such as how the continents drift and how
+              tectonic plates move.
             </p>
           </section>
 
@@ -246,6 +247,44 @@ function AboutPage() {
                     <span className="sr-only">(opens in new tab)</span>
                   </a>
                   . The shapes were simplified for the classroom globe.
+                </li>
+                <li>
+                  The Tectonic Plates lesson uses plate outlines and boundary
+                  steps from{" "}
+                  <a
+                    href="https://github.com/fraxen/tectonicplates"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 underline"
+                  >
+                    Bird, 2003, PB2002
+                    <ExternalLink aria-hidden className="size-3.5 shrink-0" />
+                    <span className="sr-only">(opens in new tab)</span>
+                  </a>
+                  , in the GeoJSON edition by Hugo Ahlenius, Nordpil and Peter
+                  Bird. That plate data is licensed under the{" "}
+                  <a
+                    href="https://opendatacommons.org/licenses/by/1-0/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 underline"
+                  >
+                    Open Data Commons Attribution License
+                    <ExternalLink aria-hidden className="size-3.5 shrink-0" />
+                    <span className="sr-only">(opens in new tab)</span>
+                  </a>
+                  . Earthquake dots come from the{" "}
+                  <a
+                    href="https://earthquake.usgs.gov/earthquakes/search/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 underline"
+                  >
+                    USGS earthquake catalog
+                    <ExternalLink aria-hidden className="size-3.5 shrink-0" />
+                    <span className="sr-only">(opens in new tab)</span>
+                  </a>
+                  , magnitude 6 and larger, from 2000 through 2025.
                 </li>
                 <li>
                   Icons on the site by{" "}

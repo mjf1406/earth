@@ -7,6 +7,7 @@ export type LessonPath =
   | "/lessons/maps"
   | "/lessons/real-earth"
   | "/discoveries/drifting-continents"
+  | "/discoveries/tectonic-plates"
 
 export type ConceptPath =
   | "/concepts/imaginary-lines"
@@ -25,6 +26,7 @@ export type LessonTopic =
   | "maps"
   | "the real Earth"
   | "drifting continents"
+  | "tectonic plates"
 
 export type LessonCatalogEntry = {
   to: LessonPath
@@ -86,6 +88,12 @@ export const DISCOVERY_LESSONS: LessonCatalogEntry[] = [
     label: "Drifting Continents",
     sandboxTo: "/concepts/drifting-continents",
     topic: "drifting continents",
+  },
+  {
+    to: "/discoveries/tectonic-plates",
+    label: "Tectonic Plates",
+    sandboxTo: null,
+    topic: "tectonic plates",
   },
 ]
 

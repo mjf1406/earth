@@ -21,6 +21,7 @@ import { Route as AppConceptsImaginaryLinesIndexRouteImport } from './routes/_ap
 import { Route as AppConceptsOceansIndexRouteImport } from './routes/_app/concepts/oceans/index'
 import { Route as AppConceptsProjectionsIndexRouteImport } from './routes/_app/concepts/projections/index'
 import { Route as AppDiscoveriesDriftingContinentsIndexRouteImport } from './routes/_app/discoveries/drifting-continents/index'
+import { Route as AppDiscoveriesTectonicPlatesIndexRouteImport } from './routes/_app/discoveries/tectonic-plates/index'
 import { Route as AppLessonsContinentsIndexRouteImport } from './routes/_app/lessons/continents/index'
 import { Route as AppLessonsEquatorPrimeMeridianIndexRouteImport } from './routes/_app/lessons/equator-prime-meridian/index'
 import { Route as AppLessonsGridIndexRouteImport } from './routes/_app/lessons/grid/index'
@@ -112,6 +113,12 @@ const AppDiscoveriesDriftingContinentsIndexRoute =
   AppDiscoveriesDriftingContinentsIndexRouteImport.update({
     id: '/discoveries/drifting-continents/',
     path: '/discoveries/drifting-continents/',
+    getParentRoute: () => AppRouteRoute,
+  } as any)
+const AppDiscoveriesTectonicPlatesIndexRoute =
+  AppDiscoveriesTectonicPlatesIndexRouteImport.update({
+    id: '/discoveries/tectonic-plates/',
+    path: '/discoveries/tectonic-plates/',
     getParentRoute: () => AppRouteRoute,
   } as any)
 const AppLessonsContinentsIndexRoute =
@@ -292,6 +299,7 @@ export interface FileRoutesByFullPath {
   '/concepts/oceans/': typeof AppConceptsOceansIndexRoute
   '/concepts/projections/': typeof AppConceptsProjectionsIndexRoute
   '/discoveries/drifting-continents/': typeof AppDiscoveriesDriftingContinentsIndexRoute
+  '/discoveries/tectonic-plates/': typeof AppDiscoveriesTectonicPlatesIndexRoute
   '/lessons/continents/': typeof AppLessonsContinentsIndexRoute
   '/lessons/equator-prime-meridian/': typeof AppLessonsEquatorPrimeMeridianIndexRoute
   '/lessons/grid/': typeof AppLessonsGridIndexRoute
@@ -332,6 +340,7 @@ export interface FileRoutesByTo {
   '/concepts/oceans': typeof AppConceptsOceansIndexRoute
   '/concepts/projections': typeof AppConceptsProjectionsIndexRoute
   '/discoveries/drifting-continents': typeof AppDiscoveriesDriftingContinentsIndexRoute
+  '/discoveries/tectonic-plates': typeof AppDiscoveriesTectonicPlatesIndexRoute
   '/lessons/continents': typeof AppLessonsContinentsIndexRoute
   '/lessons/equator-prime-meridian': typeof AppLessonsEquatorPrimeMeridianIndexRoute
   '/lessons/grid': typeof AppLessonsGridIndexRoute
@@ -375,6 +384,7 @@ export interface FileRoutesById {
   '/_app/concepts/oceans/': typeof AppConceptsOceansIndexRoute
   '/_app/concepts/projections/': typeof AppConceptsProjectionsIndexRoute
   '/_app/discoveries/drifting-continents/': typeof AppDiscoveriesDriftingContinentsIndexRoute
+  '/_app/discoveries/tectonic-plates/': typeof AppDiscoveriesTectonicPlatesIndexRoute
   '/_app/lessons/continents/': typeof AppLessonsContinentsIndexRoute
   '/_app/lessons/equator-prime-meridian/': typeof AppLessonsEquatorPrimeMeridianIndexRoute
   '/_app/lessons/grid/': typeof AppLessonsGridIndexRoute
@@ -417,6 +427,7 @@ export interface FileRouteTypes {
     | '/concepts/oceans/'
     | '/concepts/projections/'
     | '/discoveries/drifting-continents/'
+    | '/discoveries/tectonic-plates/'
     | '/lessons/continents/'
     | '/lessons/equator-prime-meridian/'
     | '/lessons/grid/'
@@ -457,6 +468,7 @@ export interface FileRouteTypes {
     | '/concepts/oceans'
     | '/concepts/projections'
     | '/discoveries/drifting-continents'
+    | '/discoveries/tectonic-plates'
     | '/lessons/continents'
     | '/lessons/equator-prime-meridian'
     | '/lessons/grid'
@@ -499,6 +511,7 @@ export interface FileRouteTypes {
     | '/_app/concepts/oceans/'
     | '/_app/concepts/projections/'
     | '/_app/discoveries/drifting-continents/'
+    | '/_app/discoveries/tectonic-plates/'
     | '/_app/lessons/continents/'
     | '/_app/lessons/equator-prime-meridian/'
     | '/_app/lessons/grid/'
@@ -617,6 +630,13 @@ declare module '@tanstack/react-router' {
       path: '/discoveries/drifting-continents'
       fullPath: '/discoveries/drifting-continents/'
       preLoaderRoute: typeof AppDiscoveriesDriftingContinentsIndexRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
+    '/_app/discoveries/tectonic-plates/': {
+      id: '/_app/discoveries/tectonic-plates/'
+      path: '/discoveries/tectonic-plates'
+      fullPath: '/discoveries/tectonic-plates/'
+      preLoaderRoute: typeof AppDiscoveriesTectonicPlatesIndexRouteImport
       parentRoute: typeof AppRouteRoute
     }
     '/_app/lessons/continents/': {
@@ -827,6 +847,7 @@ interface AppRouteRouteChildren {
   AppConceptsOceansIndexRoute: typeof AppConceptsOceansIndexRoute
   AppConceptsProjectionsIndexRoute: typeof AppConceptsProjectionsIndexRoute
   AppDiscoveriesDriftingContinentsIndexRoute: typeof AppDiscoveriesDriftingContinentsIndexRoute
+  AppDiscoveriesTectonicPlatesIndexRoute: typeof AppDiscoveriesTectonicPlatesIndexRoute
   AppLessonsContinentsIndexRoute: typeof AppLessonsContinentsIndexRoute
   AppLessonsEquatorPrimeMeridianIndexRoute: typeof AppLessonsEquatorPrimeMeridianIndexRoute
   AppLessonsGridIndexRoute: typeof AppLessonsGridIndexRoute
@@ -864,6 +885,8 @@ const AppRouteRouteChildren: AppRouteRouteChildren = {
   AppConceptsProjectionsIndexRoute: AppConceptsProjectionsIndexRoute,
   AppDiscoveriesDriftingContinentsIndexRoute:
     AppDiscoveriesDriftingContinentsIndexRoute,
+  AppDiscoveriesTectonicPlatesIndexRoute:
+    AppDiscoveriesTectonicPlatesIndexRoute,
   AppLessonsContinentsIndexRoute: AppLessonsContinentsIndexRoute,
   AppLessonsEquatorPrimeMeridianIndexRoute:
     AppLessonsEquatorPrimeMeridianIndexRoute,

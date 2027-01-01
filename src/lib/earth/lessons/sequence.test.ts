@@ -100,15 +100,26 @@ describe("lesson sequence", () => {
   it("keeps discovery lessons off the sequenced path", () => {
     expect(DISCOVERY_LESSONS.map((lesson) => lesson.to)).toEqual([
       "/discoveries/drifting-continents",
+      "/discoveries/tectonic-plates",
     ])
     expect(DISCOVERY_LESSONS.map((lesson) => lesson.label)).toEqual([
       "Drifting Continents",
+      "Tectonic Plates",
     ])
     expect(lessonFinishLinks("/discoveries/drifting-continents")).toEqual({
       sandboxTo: "/concepts/drifting-continents",
       nextLessonTo: null,
       homeTo: "/",
       topic: "drifting continents",
+      nextTopic: null,
+      sandboxComingSoon: false,
+      sandboxSoonLabel: null,
+    })
+    expect(lessonFinishLinks("/discoveries/tectonic-plates")).toEqual({
+      sandboxTo: null,
+      nextLessonTo: null,
+      homeTo: "/",
+      topic: "tectonic plates",
       nextTopic: null,
       sandboxComingSoon: false,
       sandboxSoonLabel: null,

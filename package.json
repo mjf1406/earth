@@ -13,6 +13,7 @@
     "preview": "vp preview",
     "generate:earthy": "bun scripts/generate-earthy-data.ts",
     "generate:deep-time": "bun scripts/generate-deep-time.ts",
+    "generate:plates": "bun scripts/generate-plate-data.ts",
     "prepare": "vp config"
   },
   "dependencies": {

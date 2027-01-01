@@ -46,6 +46,11 @@ import {
   DRIFTING_CONTINENTS_WIZARD_STEP_COUNT,
 } from "./drifting-continents-wizard"
 import {
+  PLATE_SCREEN,
+  PLATE_STEPS,
+  TECTONIC_PLATES_WIZARD_STEP_COUNT,
+} from "./tectonic-plates-wizard"
+import {
   REAL_EARTH_SCREEN,
   REAL_EARTH_STEPS,
   REAL_EARTH_WIZARD_STEP_COUNT,
@@ -69,6 +74,7 @@ const ALL_LESSONS: LessonStep[][] = [
   MAPS_STEPS,
   REAL_EARTH_STEPS,
   DRIFT_STEPS,
+  PLATE_STEPS,
 ]
 
 function isQuizStep(step: LessonStep) {
@@ -96,6 +102,7 @@ describe("lesson wizards", () => {
     expect(MAPS_STEPS).toHaveLength(MAPS_WIZARD_STEP_COUNT)
     expect(REAL_EARTH_STEPS).toHaveLength(REAL_EARTH_WIZARD_STEP_COUNT)
     expect(DRIFT_STEPS).toHaveLength(DRIFTING_CONTINENTS_WIZARD_STEP_COUNT)
+    expect(PLATE_STEPS).toHaveLength(TECTONIC_PLATES_WIZARD_STEP_COUNT)
     expect(CONTINENT_STEPS.map((step) => step.id)).toEqual([
       1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21,
       22, 23, 24, 25, 26,
@@ -144,6 +151,12 @@ describe("lesson wizards", () => {
     ])
     expect(Object.keys(DRIFT_SCREEN).map(Number)).toEqual([
       1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
+    ])
+    expect(PLATE_STEPS.map((step) => step.id)).toEqual([
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16,
+    ])
+    expect(Object.keys(PLATE_SCREEN).map(Number)).toEqual([
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16,
     ])
   })
 
@@ -652,6 +665,48 @@ describe("lesson wizards", () => {
       targets: ["africa", "india", "antarctica"],
     })
     for (const step of DRIFT_STEPS) {
+      if (step.task.type !== "choice") continue
+      expect(step.task.options[0]).not.toBe(step.task.answer)
+    }
+  })
+
+  it("teaches tectonic plates, boundaries, earthquakes, and the Ring of Fire", () => {
+    const lessonText = PLATE_STEPS.map(textOf).join(" ")
+    expect(lessonText.toLowerCase()).toContain("tectonic plate")
+    expect(lessonText.toLowerCase()).toContain("crust")
+    expect(lessonText.toLowerCase()).toContain("mantle")
+    expect(lessonText.toLowerCase()).toContain("mid-ocean ridge")
+    expect(lessonText).toContain("Pacific Plate")
+    expect(lessonText).toContain("Himalayas")
+    expect(lessonText).toContain("San Andreas Fault")
+    expect(lessonText).toContain("Ring of Fire")
+    expect(PLATE_SCREEN[2]).toEqual({ visual: "diagram", diagram: "layers" })
+    expect(PLATE_SCREEN[7]).toEqual({ visual: "diagram", diagram: "apart" })
+    expect(PLATE_SCREEN[13]).toMatchObject({
+      visual: "globe",
+      showEarthquakes: true,
+    })
+    expect(PLATE_SCREEN[15]).toMatchObject({
+      visual: "globe",
+      showVolcanoes: true,
+    })
+    expect(PLATE_STEPS[3]?.task).toMatchObject({
+      type: "click",
+      target: "pacific",
+    })
+    expect(PLATE_STEPS[4]?.task).toMatchObject({
+      type: "click-all",
+      targets: ["south-america", "africa"],
+    })
+    expect(PLATE_STEPS[7]?.task).toMatchObject({
+      type: "click",
+      target: "atlantic-ridge",
+    })
+    expect(PLATE_STEPS[15]?.task).toMatchObject({
+      type: "click-all",
+      targets: ["apart", "together", "slide"],
+    })
+    for (const step of PLATE_STEPS) {
       if (step.task.type !== "choice") continue
       expect(step.task.options[0]).not.toBe(step.task.answer)
     }

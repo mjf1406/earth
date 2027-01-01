@@ -116,6 +116,12 @@ const discoveryCards = {
       "Watch the continents move from Pangaea to today, and follow the clues that showed they drift.",
     preview: "continents" as const,
   },
+  "/discoveries/tectonic-plates": {
+    title: "Tectonic Plates",
+    description:
+      "See how Earth's plates meet, and why earthquakes and volcanoes gather along those edges.",
+    preview: "plain" as const,
+  },
 }
 
 const discoveryList = DISCOVERY_LESSONS.map((lesson) => ({

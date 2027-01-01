@@ -80,13 +80,18 @@ describe("mainNav", () => {
     })
   })
 
-  it("lists a Discoveries group with Drifting Continents", () => {
+  it("lists a Discoveries group with Drifting Continents and Tectonic Plates", () => {
     expect(
       groupByLabel("Discoveries")?.items.map((item) => item.label)
-    ).toEqual(["Drifting Continents"])
+    ).toEqual(["Drifting Continents", "Tectonic Plates"])
     expect(groupByLabel("Discoveries")?.items[0]).toEqual({
       to: "/discoveries/drifting-continents",
       label: "Drifting Continents",
+      search: LESSON_DEFAULT_LINK_SEARCH,
+    })
+    expect(groupByLabel("Discoveries")?.items[1]).toEqual({
+      to: "/discoveries/tectonic-plates",
+      label: "Tectonic Plates",
       search: LESSON_DEFAULT_LINK_SEARCH,
     })
   })

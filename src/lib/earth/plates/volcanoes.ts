@@ -1,0 +1,52 @@
+import type { LatLon } from "@/lib/earth/geo-math"
+
+export type Volcano = LatLon & {
+  name: string
+}
+
+/** Well-known volcanoes used as classroom markers, not a complete catalog. */
+export const VOLCANOES: Volcano[] = [
+  { name: "Mauna Loa", lat: 19.48, lon: -155.61 },
+  { name: "Kilauea", lat: 19.42, lon: -155.29 },
+  { name: "Mount Fuji", lat: 35.36, lon: 138.73 },
+  { name: "Mount St. Helens", lat: 46.2, lon: -122.18 },
+  { name: "Mount Rainier", lat: 46.85, lon: -121.76 },
+  { name: "Krakatoa", lat: -6.1, lon: 105.42 },
+  { name: "Mount Pinatubo", lat: 15.13, lon: 120.35 },
+  { name: "Mayon", lat: 13.26, lon: 123.69 },
+  { name: "Taal", lat: 14.0, lon: 120.99 },
+  { name: "Sakurajima", lat: 31.59, lon: 130.66 },
+  { name: "Mount Unzen", lat: 32.76, lon: 130.3 },
+  { name: "Mount Merapi", lat: -7.54, lon: 110.45 },
+  { name: "Tambora", lat: -8.25, lon: 118.0 },
+  { name: "Ruapehu", lat: -39.28, lon: 175.57 },
+  { name: "White Island", lat: -37.52, lon: 177.18 },
+  { name: "Erebus", lat: -77.53, lon: 167.17 },
+  { name: "Vesuvius", lat: 40.82, lon: 14.43 },
+  { name: "Etna", lat: 37.75, lon: 14.99 },
+  { name: "Stromboli", lat: 38.79, lon: 15.21 },
+  { name: "Santorini", lat: 36.4, lon: 25.4 },
+  { name: "Eyjafjallajökull", lat: 63.63, lon: -19.62 },
+  { name: "Hekla", lat: 63.98, lon: -19.7 },
+  { name: "Teide", lat: 28.27, lon: -16.64 },
+  { name: "Pico", lat: 38.47, lon: -28.4 },
+  { name: "Popocatépetl", lat: 19.02, lon: -98.62 },
+  { name: "Colima", lat: 19.51, lon: -103.62 },
+  { name: "Santa María", lat: 14.76, lon: -91.55 },
+  { name: "Fuego", lat: 14.47, lon: -90.88 },
+  { name: "Arenal", lat: 10.46, lon: -84.7 },
+  { name: "Cotopaxi", lat: -0.68, lon: -78.44 },
+  { name: "Chimborazo", lat: -1.47, lon: -78.82 },
+  { name: "Galeras", lat: 1.22, lon: -77.37 },
+  { name: "Nevado del Ruiz", lat: 4.89, lon: -75.32 },
+  { name: "Villarrica", lat: -39.42, lon: -71.93 },
+  { name: "Osorno", lat: -41.1, lon: -72.49 },
+  { name: "Kilimanjaro", lat: -3.07, lon: 37.35 },
+  { name: "Nyiragongo", lat: -1.52, lon: 29.25 },
+  { name: "Ol Doinyo Lengai", lat: -2.76, lon: 35.91 },
+  { name: "Erta Ale", lat: 13.6, lon: 40.67 },
+  { name: "Yellowstone", lat: 44.43, lon: -110.67 },
+  { name: "Klyuchevskaya Sopka", lat: 56.06, lon: 160.64 },
+  { name: "Bezymianny", lat: 55.98, lon: 160.59 },
+  { name: "Soufrière Hills", lat: 16.72, lon: -62.18 },
+]
