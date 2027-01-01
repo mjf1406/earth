@@ -1,5 +1,6 @@
 import { useId } from "react"
 
+import { WorksheetBrand } from "@/components/teachers/worksheet-brand"
 import { BY_NC_ATTRIBUTION } from "@/lib/export/license"
 import type { NamedLineId } from "@/lib/earth/geo-math"
 import type { PaperGlobeDrawing } from "@/lib/earth/paper-globe/drawing"
@@ -9,6 +10,7 @@ import {
   scaleBar,
 } from "@/lib/earth/paper-globe/page-size"
 import { PRINT_LINES } from "@/lib/earth/paper-globe/print-lines"
+import { WORKSHEET_BRAND_WIDTH_MM } from "@/lib/teachers/worksheet-brand"
 import type { UnitSystem } from "@/lib/units"
 
 export type LabelStyle = "numbers" | "write"
@@ -81,6 +83,10 @@ export function PaperGlobeSheet({
       >
         Name ____________________ Date ____________
       </text>
+      <WorksheetBrand
+        x={page.widthMm - PAGE_MARGIN_MM - WORKSHEET_BRAND_WIDTH_MM}
+        y={PAGE_MARGIN_MM}
+      />
 
       {drawing.faces.map((face) => {
         const clipId = `${clipPrefix}-face-${face.faceIndex}`
