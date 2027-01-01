@@ -13,12 +13,13 @@ function groupByLabel(label: string) {
 }
 
 describe("mainNav", () => {
-  it("lists Home, Concepts, Lessons, and About", () => {
+  it("lists Home, Concepts, Lessons, About, and Teachers", () => {
     expect(mainNav.map((entry) => entry.label)).toEqual([
       "Home",
       "Concepts",
       "Lessons",
       "About",
+      "Teachers",
     ])
   })
 
@@ -66,6 +67,16 @@ describe("mainNav", () => {
       to: "/lessons/equator-prime-meridian",
       label: "The Equator and the Prime Meridian",
       search: LESSON_DEFAULT_LINK_SEARCH,
+    })
+  })
+
+  it("lists a Teachers group with Diagrams", () => {
+    expect(groupByLabel("Teachers")?.items.map((item) => item.label)).toEqual([
+      "Diagrams",
+    ])
+    expect(groupByLabel("Teachers")?.items[0]).toEqual({
+      to: "/teachers/diagrams",
+      label: "Diagrams",
     })
   })
 })

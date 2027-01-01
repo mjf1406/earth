@@ -27,6 +27,8 @@ import { Route as AppLessonsLatitudeLongitudeIndexRouteImport } from './routes/_
 import { Route as AppLessonsMapsIndexRouteImport } from './routes/_app/lessons/maps/index'
 import { Route as AppLessonsOceansIndexRouteImport } from './routes/_app/lessons/oceans/index'
 import { Route as AppLessonsRealEarthIndexRouteImport } from './routes/_app/lessons/real-earth/index'
+import { Route as WebTeachersDiagramsIndexRouteImport } from './routes/_web/teachers/diagrams/index'
+import { Route as WebTeachersDiagramsItemIdRouteImport } from './routes/_web/teachers/diagrams/$itemId'
 
 const AppRouteRoute = AppRouteRouteImport.update({
   id: '/_app',
@@ -125,10 +127,23 @@ const AppLessonsRealEarthIndexRoute =
     path: '/lessons/real-earth/',
     getParentRoute: () => AppRouteRoute,
   } as any)
+const WebTeachersDiagramsIndexRoute =
+  WebTeachersDiagramsIndexRouteImport.update({
+    id: '/teachers/diagrams/',
+    path: '/teachers/diagrams/',
+    getParentRoute: () => WebRouteRoute,
+  } as any)
+const WebTeachersDiagramsItemIdRoute =
+  WebTeachersDiagramsItemIdRouteImport.update({
+    id: '/teachers/diagrams/$itemId',
+    path: '/teachers/diagrams/$itemId',
+    getParentRoute: () => WebRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof WebIndexRoute
   '/about/': typeof WebAboutIndexRoute
+  '/teachers/diagrams/$itemId': typeof WebTeachersDiagramsItemIdRoute
   '/concepts/continents/': typeof AppConceptsContinentsIndexRoute
   '/concepts/grid/': typeof AppConceptsGridIndexRoute
   '/concepts/hemispheres/': typeof AppConceptsHemispheresIndexRoute
@@ -143,10 +158,12 @@ export interface FileRoutesByFullPath {
   '/lessons/maps/': typeof AppLessonsMapsIndexRoute
   '/lessons/oceans/': typeof AppLessonsOceansIndexRoute
   '/lessons/real-earth/': typeof AppLessonsRealEarthIndexRoute
+  '/teachers/diagrams/': typeof WebTeachersDiagramsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof WebIndexRoute
   '/about': typeof WebAboutIndexRoute
+  '/teachers/diagrams/$itemId': typeof WebTeachersDiagramsItemIdRoute
   '/concepts/continents': typeof AppConceptsContinentsIndexRoute
   '/concepts/grid': typeof AppConceptsGridIndexRoute
   '/concepts/hemispheres': typeof AppConceptsHemispheresIndexRoute
@@ -161,6 +178,7 @@ export interface FileRoutesByTo {
   '/lessons/maps': typeof AppLessonsMapsIndexRoute
   '/lessons/oceans': typeof AppLessonsOceansIndexRoute
   '/lessons/real-earth': typeof AppLessonsRealEarthIndexRoute
+  '/teachers/diagrams': typeof WebTeachersDiagramsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -168,6 +186,7 @@ export interface FileRoutesById {
   '/_web': typeof WebRouteRouteWithChildren
   '/_web/': typeof WebIndexRoute
   '/_web/about/': typeof WebAboutIndexRoute
+  '/_web/teachers/diagrams/$itemId': typeof WebTeachersDiagramsItemIdRoute
   '/_app/concepts/continents/': typeof AppConceptsContinentsIndexRoute
   '/_app/concepts/grid/': typeof AppConceptsGridIndexRoute
   '/_app/concepts/hemispheres/': typeof AppConceptsHemispheresIndexRoute
@@ -182,12 +201,14 @@ export interface FileRoutesById {
   '/_app/lessons/maps/': typeof AppLessonsMapsIndexRoute
   '/_app/lessons/oceans/': typeof AppLessonsOceansIndexRoute
   '/_app/lessons/real-earth/': typeof AppLessonsRealEarthIndexRoute
+  '/_web/teachers/diagrams/': typeof WebTeachersDiagramsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/about/'
+    | '/teachers/diagrams/$itemId'
     | '/concepts/continents/'
     | '/concepts/grid/'
     | '/concepts/hemispheres/'
@@ -202,10 +223,12 @@ export interface FileRouteTypes {
     | '/lessons/maps/'
     | '/lessons/oceans/'
     | '/lessons/real-earth/'
+    | '/teachers/diagrams/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/about'
+    | '/teachers/diagrams/$itemId'
     | '/concepts/continents'
     | '/concepts/grid'
     | '/concepts/hemispheres'
@@ -220,12 +243,14 @@ export interface FileRouteTypes {
     | '/lessons/maps'
     | '/lessons/oceans'
     | '/lessons/real-earth'
+    | '/teachers/diagrams'
   id:
     | '__root__'
     | '/_app'
     | '/_web'
     | '/_web/'
     | '/_web/about/'
+    | '/_web/teachers/diagrams/$itemId'
     | '/_app/concepts/continents/'
     | '/_app/concepts/grid/'
     | '/_app/concepts/hemispheres/'
@@ -240,6 +265,7 @@ export interface FileRouteTypes {
     | '/_app/lessons/maps/'
     | '/_app/lessons/oceans/'
     | '/_app/lessons/real-earth/'
+    | '/_web/teachers/diagrams/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -375,6 +401,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppLessonsRealEarthIndexRouteImport
       parentRoute: typeof AppRouteRoute
     }
+    '/_web/teachers/diagrams/': {
+      id: '/_web/teachers/diagrams/'
+      path: '/teachers/diagrams'
+      fullPath: '/teachers/diagrams/'
+      preLoaderRoute: typeof WebTeachersDiagramsIndexRouteImport
+      parentRoute: typeof WebRouteRoute
+    }
+    '/_web/teachers/diagrams/$itemId': {
+      id: '/_web/teachers/diagrams/$itemId'
+      path: '/teachers/diagrams/$itemId'
+      fullPath: '/teachers/diagrams/$itemId'
+      preLoaderRoute: typeof WebTeachersDiagramsItemIdRouteImport
+      parentRoute: typeof WebRouteRoute
+    }
   }
 }
 
@@ -420,11 +460,15 @@ const AppRouteRouteWithChildren = AppRouteRoute._addFileChildren(
 interface WebRouteRouteChildren {
   WebIndexRoute: typeof WebIndexRoute
   WebAboutIndexRoute: typeof WebAboutIndexRoute
+  WebTeachersDiagramsItemIdRoute: typeof WebTeachersDiagramsItemIdRoute
+  WebTeachersDiagramsIndexRoute: typeof WebTeachersDiagramsIndexRoute
 }
 
 const WebRouteRouteChildren: WebRouteRouteChildren = {
   WebIndexRoute: WebIndexRoute,
   WebAboutIndexRoute: WebAboutIndexRoute,
+  WebTeachersDiagramsItemIdRoute: WebTeachersDiagramsItemIdRoute,
+  WebTeachersDiagramsIndexRoute: WebTeachersDiagramsIndexRoute,
 }
 
 const WebRouteRouteWithChildren = WebRouteRoute._addFileChildren(

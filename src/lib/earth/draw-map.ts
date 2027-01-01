@@ -45,6 +45,8 @@ export type DrawProjectedMapOptions = {
   latMax?: number
   /** Land and water only, with no grid or outline. Used for a globe texture. */
   plain?: boolean
+  /** Draw the 10° graticule. Defaults to true unless `plain` is set. */
+  showGraticule?: boolean
 }
 
 const DEFAULT_LINE_SCALE = 1
@@ -159,7 +161,8 @@ export function drawProjectedMap(
   context.fillStyle = EARTH_OCEAN
   context.fill()
 
-  if (!plain) {
+  const showGraticule = options.showGraticule ?? !plain
+  if (showGraticule) {
     context.beginPath()
     path(geoGraticule10())
     context.strokeStyle = "rgba(215, 243, 255, 0.35)"

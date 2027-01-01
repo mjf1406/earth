@@ -19,6 +19,7 @@ export type MainNavPath =
   | "/lessons/latitude-longitude"
   | "/lessons/maps"
   | "/lessons/real-earth"
+  | "/teachers/diagrams"
 
 export type MainNavChildLink = {
   to:
@@ -34,6 +35,7 @@ export type MainNavChildLink = {
     | "/lessons/latitude-longitude"
     | "/lessons/maps"
     | "/lessons/real-earth"
+    | "/teachers/diagrams"
   label: string
   search?: LessonRouteSearch
   /** Shown in the menu, but not a link. */
@@ -88,9 +90,17 @@ export const LESSON_LINKS: MainNavChildLink[] = LESSON_SEQUENCE.map(
   })
 )
 
+export const TEACHER_LINKS: MainNavChildLink[] = [
+  {
+    to: "/teachers/diagrams",
+    label: "Diagrams",
+  },
+]
+
 export const mainNav: MainNavEntry[] = [
   { kind: "link", to: "/", label: "Home" },
   { kind: "group", label: "Concepts", items: CONCEPT_LINKS },
   { kind: "group", label: "Lessons", items: LESSON_LINKS },
   { kind: "link", to: "/about", label: "About" },
+  { kind: "group", label: "Teachers", items: TEACHER_LINKS },
 ]
