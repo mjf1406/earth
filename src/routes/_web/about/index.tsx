@@ -84,6 +84,60 @@ function AboutPage() {
                   loading marks use the same regional view without the pin.
                 </li>
                 <li>
+                  The Real Earth lesson uses NASA imagery, which is not subject
+                  to copyright. The daytime Earth is{" "}
+                  <a
+                    href="https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-map/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 underline"
+                  >
+                    Blue Marble: Next Generation
+                    <ExternalLink aria-hidden className="size-3.5 shrink-0" />
+                    <span className="sr-only">(opens in new tab)</span>
+                  </a>
+                  , July 2004, by Reto Stöckli and NASA Earth Observatory. The
+                  city lights are the{" "}
+                  <a
+                    href="https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 underline"
+                  >
+                    Black Marble 2016
+                    <ExternalLink aria-hidden className="size-3.5 shrink-0" />
+                    <span className="sr-only">(opens in new tab)</span>
+                  </a>{" "}
+                  grayscale map from NASA Earth Observatory, using Suomi NPP
+                  VIIRS data from the NASA Black Marble team led by Miguel
+                  Román. The clouds are{" "}
+                  <a
+                    href="https://science.nasa.gov/earth/earth-observatory/the-blue-marble-true-color-global-imagery-at-1km-resolution/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 underline"
+                  >
+                    Blue Marble: Clouds
+                    <ExternalLink aria-hidden className="size-3.5 shrink-0" />
+                    <span className="sr-only">(opens in new tab)</span>
+                  </a>
+                  , by Reto Stöckli at NASA Goddard Space Flight Center. The
+                  closing photo is{" "}
+                  <a
+                    href="https://science.nasa.gov/earth/earth-observatory/the-blue-marble-from-apollo-17-1133/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 underline"
+                  >
+                    The Blue Marble
+                    <ExternalLink aria-hidden className="size-3.5 shrink-0" />
+                    <span className="sr-only">(opens in new tab)</span>
+                  </a>
+                  , astronaut photograph AS17-148-22727, taken by the Apollo 17
+                  crew on December 7, 1972, courtesy of NASA Johnson Space
+                  Center. NASA does not endorse this site.
+                </li>
+                <li>
                   Icons on the site by{" "}
                   <a
                     href="https://lucide.dev/"

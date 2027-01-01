@@ -41,6 +41,11 @@ import {
   MAPS_WIZARD_STEP_COUNT,
 } from "./maps-wizard"
 import {
+  REAL_EARTH_SCREEN,
+  REAL_EARTH_STEPS,
+  REAL_EARTH_WIZARD_STEP_COUNT,
+} from "./real-earth-wizard"
+import {
   nextOceanInOrder,
   oceanIdFromLabel,
   OCEAN_STEPS,
@@ -57,6 +62,7 @@ const ALL_LESSONS: LessonStep[][] = [
   OCEAN_STEPS,
   LATITUDE_LONGITUDE_STEPS,
   MAPS_STEPS,
+  REAL_EARTH_STEPS,
 ]
 
 function isQuizStep(step: LessonStep) {
@@ -82,6 +88,7 @@ describe("lesson wizards", () => {
       LATITUDE_LONGITUDE_WIZARD_STEP_COUNT
     )
     expect(MAPS_STEPS).toHaveLength(MAPS_WIZARD_STEP_COUNT)
+    expect(REAL_EARTH_STEPS).toHaveLength(REAL_EARTH_WIZARD_STEP_COUNT)
     expect(CONTINENT_STEPS.map((step) => step.id)).toEqual([
       1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21,
       22, 23, 24, 25, 26,
@@ -118,6 +125,12 @@ describe("lesson wizards", () => {
     ])
     expect(Object.keys(MAPS_SCREEN).map(Number)).toEqual([
       1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
+    ])
+    expect(REAL_EARTH_STEPS.map((step) => step.id)).toEqual([
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11,
+    ])
+    expect(Object.keys(REAL_EARTH_SCREEN).map(Number)).toEqual([
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11,
     ])
   })
 
@@ -546,6 +559,59 @@ describe("lesson wizards", () => {
       })
     ).toBe(false)
     for (const step of MAPS_STEPS) {
+      if (step.task.type !== "choice") continue
+      expect(step.task.options[0]).not.toBe(step.task.answer)
+    }
+  })
+
+  it("teaches that a globe is a map and that Earth is an oblate spheroid", () => {
+    const lessonText = REAL_EARTH_STEPS.map(textOf).join(" ")
+    expect(lessonText.toLowerCase()).toContain("3d map")
+    expect(lessonText.toLowerCase()).toContain("oblate spheroid")
+    expect(lessonText).toContain("43 kilometers")
+    expect(lessonText).toContain("Chimborazo")
+    expect(lessonText).toContain("Everest")
+    expect(lessonText).toContain("NASA")
+    expect(lessonText).toContain("Blue Marble")
+    expect(lessonText).toContain("1972")
+    expect(REAL_EARTH_SCREEN[2]).toMatchObject({
+      visual: "classroom",
+      hideLinesOnSuccess: true,
+    })
+    expect(REAL_EARTH_SCREEN[3]).toMatchObject({
+      visual: "classroom",
+      showContinentColors: false,
+      showLines: false,
+    })
+    expect(REAL_EARTH_SCREEN[5]).toMatchObject({
+      visual: "model",
+      shape: "exaggerated",
+      squishLabel: true,
+    })
+    expect(REAL_EARTH_SCREEN[7]).toMatchObject({
+      visual: "model",
+      shape: "true",
+    })
+    expect(REAL_EARTH_SCREEN[9]).toMatchObject({
+      visual: "model",
+      look: "real",
+      view: "day",
+    })
+    expect(REAL_EARTH_SCREEN[10]).toMatchObject({
+      visual: "model",
+      look: "real",
+      view: "night",
+    })
+    expect(REAL_EARTH_SCREEN[11]).toEqual({ visual: "photo" })
+    expect(REAL_EARTH_STEPS[1]?.task).toMatchObject({
+      type: "choice",
+      answer: "No",
+    })
+    expect(REAL_EARTH_STEPS[5]?.task).toMatchObject({
+      type: "choice",
+      answer: "Around the equator",
+    })
+    for (const step of REAL_EARTH_STEPS) {
       if (step.task.type !== "choice") continue
       expect(step.task.options[0]).not.toBe(step.task.answer)
     }

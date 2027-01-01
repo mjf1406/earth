@@ -2,13 +2,14 @@ import { describe, expect, it } from "vite-plus/test"
 
 import {
   LESSON_SEQUENCE,
+  homeButtonLabel,
   lessonFinishLinks,
   nextLessonButtonLabel,
   sandboxButtonLabel,
 } from "./sequence"
 
 describe("lesson sequence", () => {
-  it("orders lessons as equator, hemispheres, continents, oceans, latitude and longitude, then maps", () => {
+  it("orders lessons as equator, hemispheres, continents, oceans, latitude and longitude, maps, then the real Earth", () => {
     expect(LESSON_SEQUENCE.map((lesson) => lesson.to)).toEqual([
       "/lessons/equator-prime-meridian",
       "/lessons/hemispheres",
@@ -16,6 +17,7 @@ describe("lesson sequence", () => {
       "/lessons/oceans",
       "/lessons/latitude-longitude",
       "/lessons/maps",
+      "/lessons/real-earth",
     ])
     expect(LESSON_SEQUENCE.map((lesson) => lesson.label)).toEqual([
       "The Equator and the Prime Meridian",
@@ -24,6 +26,7 @@ describe("lesson sequence", () => {
       "The Five Oceans",
       "Latitude and Longitude",
       "Maps",
+      "The Real Earth",
     ])
     expect(LESSON_SEQUENCE.map((lesson) => lesson.topic)).toEqual([
       "lines",
@@ -32,6 +35,7 @@ describe("lesson sequence", () => {
       "oceans",
       "latitude and longitude",
       "maps",
+      "the real Earth",
     ])
   })
 
@@ -39,6 +43,7 @@ describe("lesson sequence", () => {
     expect(lessonFinishLinks("/lessons/equator-prime-meridian")).toEqual({
       sandboxTo: "/concepts/imaginary-lines",
       nextLessonTo: "/lessons/hemispheres",
+      homeTo: null,
       topic: "lines",
       nextTopic: "hemispheres",
       sandboxComingSoon: false,
@@ -47,6 +52,7 @@ describe("lesson sequence", () => {
     expect(lessonFinishLinks("/lessons/hemispheres")).toEqual({
       sandboxTo: "/concepts/hemispheres",
       nextLessonTo: "/lessons/continents",
+      homeTo: null,
       topic: "hemispheres",
       nextTopic: "continents",
       sandboxComingSoon: false,
@@ -55,6 +61,7 @@ describe("lesson sequence", () => {
     expect(lessonFinishLinks("/lessons/continents")).toEqual({
       sandboxTo: "/concepts/continents",
       nextLessonTo: "/lessons/oceans",
+      homeTo: null,
       topic: "continents",
       nextTopic: "oceans",
       sandboxComingSoon: false,
@@ -63,6 +70,7 @@ describe("lesson sequence", () => {
     expect(lessonFinishLinks("/lessons/oceans")).toEqual({
       sandboxTo: "/concepts/oceans",
       nextLessonTo: "/lessons/latitude-longitude",
+      homeTo: null,
       topic: "oceans",
       nextTopic: "latitude and longitude",
       sandboxComingSoon: false,
@@ -71,18 +79,29 @@ describe("lesson sequence", () => {
     expect(lessonFinishLinks("/lessons/latitude-longitude")).toEqual({
       sandboxTo: "/concepts/imaginary-lines",
       nextLessonTo: "/lessons/maps",
+      homeTo: null,
       topic: "latitude and longitude",
       nextTopic: "maps",
       sandboxComingSoon: false,
       sandboxSoonLabel: null,
     })
-  })
-
-  it("omits Next lesson on the last lesson", () => {
     expect(lessonFinishLinks("/lessons/maps")).toEqual({
       sandboxTo: "/concepts/projections",
-      nextLessonTo: null,
+      nextLessonTo: "/lessons/real-earth",
+      homeTo: null,
       topic: "maps",
+      nextTopic: "the real Earth",
+      sandboxComingSoon: false,
+      sandboxSoonLabel: null,
+    })
+  })
+
+  it("sends the last lesson home instead of to a sandbox or next lesson", () => {
+    expect(lessonFinishLinks("/lessons/real-earth")).toEqual({
+      sandboxTo: null,
+      nextLessonTo: null,
+      homeTo: "/",
+      topic: "the real Earth",
       nextTopic: null,
       sandboxComingSoon: false,
       sandboxSoonLabel: null,
@@ -102,5 +121,9 @@ describe("lesson sequence", () => {
     )
     expect(sandboxButtonLabel("maps")).toBe("Maps sandbox")
     expect(nextLessonButtonLabel("maps")).toBe("Learn about maps")
+    expect(nextLessonButtonLabel("the real Earth")).toBe(
+      "Learn about the real Earth"
+    )
+    expect(homeButtonLabel()).toBe("Go home")
   })
 })

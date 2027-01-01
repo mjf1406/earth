@@ -415,7 +415,7 @@ export const MAPS_STEPS: LessonStep[] = [
         pieces: [
           {
             kind: "text",
-            text: "Every flat map changes something. Mercator keeps directions true and stretches sizes. Equal Earth keeps sizes true and squashes shapes. A globe still shows Earth as it is.",
+            text: "Every flat map changes something. Mercator keeps directions true and stretches sizes. Equal Earth keeps sizes true and squashes shapes. A globe keeps shapes and sizes much better than a flat map.",
           },
         ],
       },

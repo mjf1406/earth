@@ -86,6 +86,12 @@ const lessonCards = {
       "See a globe turn into a flat map, and compare Mercator with Equal Earth.",
     preview: "projections" as const,
   },
+  "/lessons/real-earth": {
+    title: "The Real Earth",
+    description:
+      "See that a globe is a map too, and that Earth is a slightly squished ball.",
+    preview: "plain" as const,
+  },
 }
 
 const lessonList = LESSON_SEQUENCE.map((lesson) => ({
@@ -97,7 +103,13 @@ function CardPreview({
   preview,
   title,
 }: {
-  preview: "grid" | "hemispheres" | "oceans" | "continents" | "projections"
+  preview:
+    | "grid"
+    | "hemispheres"
+    | "oceans"
+    | "continents"
+    | "projections"
+    | "plain"
   title: string
 }) {
   if (preview === "projections") {
@@ -115,6 +127,7 @@ function CardPreview({
       lat={preview === "hemispheres" ? 18 : 12}
       showGrid={preview === "grid" || preview === "hemispheres"}
       showCountries={preview === "continents"}
+      showGraticule={preview !== "plain"}
       highlightOcean={preview === "oceans" ? "atlantic" : null}
       label={`${title} preview`}
       className="aspect-video rounded-md"

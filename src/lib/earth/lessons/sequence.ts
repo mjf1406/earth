@@ -5,6 +5,7 @@ export type LessonPath =
   | "/lessons/oceans"
   | "/lessons/latitude-longitude"
   | "/lessons/maps"
+  | "/lessons/real-earth"
 
 export type ConceptPath =
   | "/concepts/imaginary-lines"
@@ -20,11 +21,12 @@ export type LessonTopic =
   | "oceans"
   | "latitude and longitude"
   | "maps"
+  | "the real Earth"
 
 export type LessonCatalogEntry = {
   to: LessonPath
   label: string
-  sandboxTo: ConceptPath
+  sandboxTo: ConceptPath | null
   topic: LessonTopic
   sandboxComingSoon?: boolean
   sandboxSoonLabel?: string
@@ -67,11 +69,18 @@ export const LESSON_SEQUENCE: LessonCatalogEntry[] = [
     sandboxTo: "/concepts/projections",
     topic: "maps",
   },
+  {
+    to: "/lessons/real-earth",
+    label: "The Real Earth",
+    sandboxTo: null,
+    topic: "the real Earth",
+  },
 ]
 
 export type LessonFinishLinks = {
-  sandboxTo: ConceptPath
+  sandboxTo: ConceptPath | null
   nextLessonTo: LessonPath | null
+  homeTo: "/" | null
   topic: LessonTopic
   nextTopic: LessonTopic | null
   sandboxComingSoon: boolean
@@ -88,6 +97,7 @@ export function lessonFinishLinks(to: LessonPath): LessonFinishLinks {
   return {
     sandboxTo: lesson.sandboxTo,
     nextLessonTo: nextLesson?.to ?? null,
+    homeTo: nextLesson ? null : "/",
     topic: lesson.topic,
     nextTopic: nextLesson?.topic ?? null,
     sandboxComingSoon: Boolean(lesson.sandboxComingSoon),
@@ -101,4 +111,8 @@ export function sandboxButtonLabel(topic: LessonTopic): string {
 
 export function nextLessonButtonLabel(topic: LessonTopic): string {
   return `Learn about ${topic}`
+}
+
+export function homeButtonLabel(): string {
+  return "Go home"
 }

@@ -34,6 +34,8 @@ export const GLOSSARY = {
     "A long, narrow, very deep valley on the ocean floor. The deepest places in the oceans are in trenches.",
   "map projection":
     "A flat map of the round Earth. Every map projection has to stretch or squash something.",
+  "oblate spheroid":
+    "A ball that is slightly squished at the poles and a little wider around the middle. Earth is an oblate spheroid.",
 } as const
 
 export type GlossaryWord = keyof typeof GLOSSARY

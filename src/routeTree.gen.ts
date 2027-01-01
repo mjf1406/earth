@@ -26,6 +26,7 @@ import { Route as AppLessonsHemispheresIndexRouteImport } from './routes/_app/le
 import { Route as AppLessonsLatitudeLongitudeIndexRouteImport } from './routes/_app/lessons/latitude-longitude/index'
 import { Route as AppLessonsMapsIndexRouteImport } from './routes/_app/lessons/maps/index'
 import { Route as AppLessonsOceansIndexRouteImport } from './routes/_app/lessons/oceans/index'
+import { Route as AppLessonsRealEarthIndexRouteImport } from './routes/_app/lessons/real-earth/index'
 
 const AppRouteRoute = AppRouteRouteImport.update({
   id: '/_app',
@@ -118,6 +119,12 @@ const AppLessonsOceansIndexRoute = AppLessonsOceansIndexRouteImport.update({
   path: '/lessons/oceans/',
   getParentRoute: () => AppRouteRoute,
 } as any)
+const AppLessonsRealEarthIndexRoute =
+  AppLessonsRealEarthIndexRouteImport.update({
+    id: '/lessons/real-earth/',
+    path: '/lessons/real-earth/',
+    getParentRoute: () => AppRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof WebIndexRoute
@@ -135,6 +142,7 @@ export interface FileRoutesByFullPath {
   '/lessons/latitude-longitude/': typeof AppLessonsLatitudeLongitudeIndexRoute
   '/lessons/maps/': typeof AppLessonsMapsIndexRoute
   '/lessons/oceans/': typeof AppLessonsOceansIndexRoute
+  '/lessons/real-earth/': typeof AppLessonsRealEarthIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof WebIndexRoute
@@ -152,6 +160,7 @@ export interface FileRoutesByTo {
   '/lessons/latitude-longitude': typeof AppLessonsLatitudeLongitudeIndexRoute
   '/lessons/maps': typeof AppLessonsMapsIndexRoute
   '/lessons/oceans': typeof AppLessonsOceansIndexRoute
+  '/lessons/real-earth': typeof AppLessonsRealEarthIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -172,6 +181,7 @@ export interface FileRoutesById {
   '/_app/lessons/latitude-longitude/': typeof AppLessonsLatitudeLongitudeIndexRoute
   '/_app/lessons/maps/': typeof AppLessonsMapsIndexRoute
   '/_app/lessons/oceans/': typeof AppLessonsOceansIndexRoute
+  '/_app/lessons/real-earth/': typeof AppLessonsRealEarthIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -191,6 +201,7 @@ export interface FileRouteTypes {
     | '/lessons/latitude-longitude/'
     | '/lessons/maps/'
     | '/lessons/oceans/'
+    | '/lessons/real-earth/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -208,6 +219,7 @@ export interface FileRouteTypes {
     | '/lessons/latitude-longitude'
     | '/lessons/maps'
     | '/lessons/oceans'
+    | '/lessons/real-earth'
   id:
     | '__root__'
     | '/_app'
@@ -227,6 +239,7 @@ export interface FileRouteTypes {
     | '/_app/lessons/latitude-longitude/'
     | '/_app/lessons/maps/'
     | '/_app/lessons/oceans/'
+    | '/_app/lessons/real-earth/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -355,6 +368,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppLessonsOceansIndexRouteImport
       parentRoute: typeof AppRouteRoute
     }
+    '/_app/lessons/real-earth/': {
+      id: '/_app/lessons/real-earth/'
+      path: '/lessons/real-earth'
+      fullPath: '/lessons/real-earth/'
+      preLoaderRoute: typeof AppLessonsRealEarthIndexRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
   }
 }
 
@@ -372,6 +392,7 @@ interface AppRouteRouteChildren {
   AppLessonsLatitudeLongitudeIndexRoute: typeof AppLessonsLatitudeLongitudeIndexRoute
   AppLessonsMapsIndexRoute: typeof AppLessonsMapsIndexRoute
   AppLessonsOceansIndexRoute: typeof AppLessonsOceansIndexRoute
+  AppLessonsRealEarthIndexRoute: typeof AppLessonsRealEarthIndexRoute
 }
 
 const AppRouteRouteChildren: AppRouteRouteChildren = {
@@ -389,6 +410,7 @@ const AppRouteRouteChildren: AppRouteRouteChildren = {
   AppLessonsLatitudeLongitudeIndexRoute: AppLessonsLatitudeLongitudeIndexRoute,
   AppLessonsMapsIndexRoute: AppLessonsMapsIndexRoute,
   AppLessonsOceansIndexRoute: AppLessonsOceansIndexRoute,
+  AppLessonsRealEarthIndexRoute: AppLessonsRealEarthIndexRoute,
 }
 
 const AppRouteRouteWithChildren = AppRouteRoute._addFileChildren(

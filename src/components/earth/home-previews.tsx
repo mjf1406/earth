@@ -116,18 +116,21 @@ function drawCountries(
 
 function drawSphere(
   context: CanvasRenderingContext2D,
-  projection: GeoProjection
+  projection: GeoProjection,
+  showGraticule = true
 ) {
   const path = geoPath(projection, context)
   context.beginPath()
   path({ type: "Sphere" })
   context.fillStyle = EARTH_OCEAN
   context.fill()
-  context.beginPath()
-  path(geoGraticule10())
-  context.strokeStyle = "rgba(215, 243, 255, 0.28)"
-  context.lineWidth = 0.8
-  context.stroke()
+  if (showGraticule) {
+    context.beginPath()
+    path(geoGraticule10())
+    context.strokeStyle = "rgba(215, 243, 255, 0.28)"
+    context.lineWidth = 0.8
+    context.stroke()
+  }
   return path
 }
 
@@ -158,6 +161,7 @@ export function HomeGlobePreview({
   highlightOcean = null,
   showGrid = false,
   showCountries = false,
+  showGraticule = true,
   className,
   label,
 }: {
@@ -167,6 +171,7 @@ export function HomeGlobePreview({
   highlightOcean?: OceanId | null
   showGrid?: boolean
   showCountries?: boolean
+  showGraticule?: boolean
   className?: string
   label: string
 }) {
@@ -192,7 +197,7 @@ export function HomeGlobePreview({
           ],
           { type: "Sphere" }
         )
-      const path = drawSphere(context, projection)
+      const path = drawSphere(context, projection, showGraticule)
       if (land) drawLand(context, path, land)
       if ((showCountries || highlightContinent) && countries) {
         drawCountries(context, path, countries, highlightContinent)
@@ -229,6 +234,7 @@ export function HomeGlobePreview({
     lat,
     lon,
     showCountries,
+    showGraticule,
     showGrid,
   ])
 

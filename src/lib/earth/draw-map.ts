@@ -43,6 +43,8 @@ export type DrawProjectedMapOptions = {
   countries?: CountryFeature[] | null
   latMin?: number
   latMax?: number
+  /** Land and water only, with no grid or outline. Used for a globe texture. */
+  plain?: boolean
 }
 
 const DEFAULT_LINE_SCALE = 1
@@ -150,17 +152,20 @@ export function drawProjectedMap(
   const path = geoPath(projection, context)
   const features = landFeatureCollection(land, { polarRings })
   const sphereArea = path.area({ type: "Sphere" })
+  const plain = Boolean(options.plain)
 
   context.beginPath()
   path({ type: "Sphere" })
   context.fillStyle = EARTH_OCEAN
   context.fill()
 
-  context.beginPath()
-  path(geoGraticule10())
-  context.strokeStyle = "rgba(215, 243, 255, 0.35)"
-  context.lineWidth = 1 * lineWidthScale
-  context.stroke()
+  if (!plain) {
+    context.beginPath()
+    path(geoGraticule10())
+    context.strokeStyle = "rgba(215, 243, 255, 0.35)"
+    context.lineWidth = 1 * lineWidthScale
+    context.stroke()
+  }
 
   for (const feature of features.features) {
     const drawnFeature =
@@ -217,11 +222,13 @@ export function drawProjectedMap(
     drawReferenceLines(context, path, lineWidthScale, latMin, latMax)
   }
 
-  context.beginPath()
-  path({ type: "Sphere" })
-  context.strokeStyle = "rgba(10, 75, 205, 0.55)"
-  context.lineWidth = 1.5 * lineWidthScale
-  context.stroke()
+  if (!plain) {
+    context.beginPath()
+    path({ type: "Sphere" })
+    context.strokeStyle = "rgba(10, 75, 205, 0.55)"
+    context.lineWidth = 1.5 * lineWidthScale
+    context.stroke()
+  }
 }
 
 export function drawEarthTexture(

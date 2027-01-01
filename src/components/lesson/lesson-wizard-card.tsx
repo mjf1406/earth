@@ -9,6 +9,7 @@ import { GLOSSARY } from "@/lib/earth/glossary"
 import { HEMISPHERE_LABELS } from "@/lib/earth/geo-math"
 import { HALF_MARKS, HEMISPHERE_HALF } from "@/lib/earth/half-marks"
 import {
+  homeButtonLabel,
   nextLessonButtonLabel,
   sandboxButtonLabel,
   type LessonFinishLinks,
@@ -119,13 +120,15 @@ export function LessonWizardCard({
     (step.task.type !== "none" && step.task.type !== "reveal" && !taskDone)
   const isLastStep = step.id >= stepCount
   const hintsRemain = hintsShown < hints.length
-  const sandboxIsPrimary = finish.nextLessonTo == null
+  const sandboxTo = finish.sandboxTo
+  const sandboxIsPrimary = finish.nextLessonTo == null && finish.homeTo == null
   const sandboxLabel = finish.sandboxComingSoon
     ? (finish.sandboxSoonLabel ?? `${sandboxButtonLabel(finish.topic)} (Soon)`)
     : sandboxButtonLabel(finish.topic)
   const nextLessonLabel = finish.nextTopic
     ? nextLessonButtonLabel(finish.nextTopic)
     : null
+  const homeLabel = finish.homeTo ? homeButtonLabel() : null
   const finishButtonClass =
     "h-auto min-h-9 min-w-[9.5rem] flex-1 whitespace-normal px-3 py-2"
   const sandboxButtonClass = sandboxIsPrimary
@@ -303,7 +306,7 @@ export function LessonWizardCard({
           </Button>
         ) : (
           <>
-            {nextLocked ? (
+            {sandboxTo == null ? null : nextLocked ? (
               <Button
                 type="button"
                 variant={sandboxIsPrimary ? "default" : "outline"}
@@ -327,7 +330,7 @@ export function LessonWizardCard({
                 variant={sandboxIsPrimary ? "default" : "outline"}
                 className={sandboxButtonClass}
               >
-                <Link to={finish.sandboxTo} className="cursor-pointer">
+                <Link to={sandboxTo} className="cursor-pointer">
                   {sandboxLabel}
                 </Link>
               </Button>
@@ -345,6 +348,19 @@ export function LessonWizardCard({
                     className="cursor-pointer"
                   >
                     {nextLessonLabel}
+                  </Link>
+                </Button>
+              )
+            ) : null}
+            {finish.homeTo && homeLabel ? (
+              nextLocked ? (
+                <Button type="button" className={finishButtonClass} disabled>
+                  {homeLabel}
+                </Button>
+              ) : (
+                <Button asChild className={finishButtonClass}>
+                  <Link to={finish.homeTo} className="cursor-pointer">
+                    {homeLabel}
                   </Link>
                 </Button>
               )
