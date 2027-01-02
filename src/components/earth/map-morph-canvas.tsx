@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import * as THREE from "three"
 
+import { WebGLUnavailable } from "@/components/earth/webgl-unavailable"
 import { Button } from "@/components/ui/button"
 import { useCountries } from "@/hooks/use-countries"
 import { useLand } from "@/hooks/use-land"
@@ -25,6 +26,7 @@ import {
   type StoryKind,
   type StoryPatch,
 } from "@/lib/earth/projection-stories"
+import { createWebGLRenderer, releaseWebGLRenderer } from "@/lib/earth/webgl"
 
 const PLAY_MS = 7800
 const FOLD_MS = 1600
@@ -320,6 +322,7 @@ export function MapMorphCanvas({
   const [caption, setCaption] = useState("The globe")
   const [progress, setProgress] = useState(kind === "globe" ? 0 : 1)
   const [ready, setReady] = useState(false)
+  const [webglUnavailable, setWebglUnavailable] = useState(false)
   const propsRef = useRef({
     kind,
     playKey,
@@ -363,7 +366,11 @@ export function MapMorphCanvas({
     const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 80)
     camera.position.set(0, 0.2, 3.2)
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true })
+    const renderer = createWebGLRenderer({ antialias: true })
+    if (!renderer) {
+      setWebglUnavailable(true)
+      return
+    }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
     renderer.domElement.style.display = "block"
     renderer.domElement.style.width = "100%"
@@ -755,12 +762,14 @@ export function MapMorphCanvas({
       })
       stars.geometry.dispose()
       stars.material.dispose()
-      renderer.dispose()
+      releaseWebGLRenderer(renderer)
       mount.replaceChildren()
     }
   }, [])
 
   const showControls = kind !== "globe"
+
+  if (webglUnavailable) return <WebGLUnavailable />
 
   return (
     <div className="relative h-full w-full">

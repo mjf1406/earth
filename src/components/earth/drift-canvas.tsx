@@ -6,6 +6,7 @@ import {
   CSS2DRenderer,
 } from "three/addons/renderers/CSS2DRenderer.js"
 
+import { WebGLUnavailable } from "@/components/earth/webgl-unavailable"
 import { useLand } from "@/hooks/use-land"
 import type { CountryFeature } from "@/lib/earth/countries"
 import {
@@ -48,6 +49,7 @@ import {
   pieceSceneQuatAt,
 } from "@/lib/earth/pangaea/drift"
 import { FOSSIL_CLUES, type FossilId } from "@/lib/earth/pangaea/fossils"
+import { createWebGLRenderer, releaseWebGLRenderer } from "@/lib/earth/webgl"
 import {
   isUralSeam,
   pangaeaPieces,
@@ -178,6 +180,7 @@ export function DriftCanvas({
   const { land, error: landError } = useLand()
   const [sliderAge, setSliderAge] = useState(ageMa)
   const [shownAge, setShownAge] = useState(ageMa)
+  const [webglUnavailable, setWebglUnavailable] = useState(false)
   const propsRef = useRef({
     countries,
     land,
@@ -222,7 +225,11 @@ export function DriftCanvas({
     const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100)
     camera.position.set(0, 0.15, 2.55)
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true })
+    const renderer = createWebGLRenderer({ antialias: true })
+    if (!renderer) {
+      setWebglUnavailable(true)
+      return
+    }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
     renderer.domElement.style.display = "block"
     renderer.domElement.style.width = "100%"
@@ -499,10 +506,12 @@ export function DriftCanvas({
       earth.geometry.dispose()
       ;(earth.material as THREE.Material).dispose()
       controls.dispose()
-      renderer.dispose()
+      releaseWebGLRenderer(renderer)
       mount.replaceChildren()
     }
   }, [])
+
+  if (webglUnavailable) return <WebGLUnavailable />
 
   return (
     <div className="relative h-full w-full">

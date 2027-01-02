@@ -6,6 +6,7 @@ import {
   CSS2DRenderer,
 } from "three/addons/renderers/CSS2DRenderer.js"
 
+import { WebGLUnavailable } from "@/components/earth/webgl-unavailable"
 import { EARTH_ICE, EARTH_LAND, EARTH_OCEAN } from "@/lib/earth/earth-style"
 import {
   globeFitDistance,
@@ -36,6 +37,7 @@ import {
   mapFile,
   neighboringSnapshotFiles,
 } from "@/lib/earth/deep-time/timeline"
+import { createWebGLRenderer, releaseWebGLRenderer } from "@/lib/earth/webgl"
 
 const CRUST_FILL = "#7d9a62"
 const SEA_FILL = "#7dd3fc"
@@ -226,6 +228,7 @@ export function DeepTimeCanvas({ ageMa }: { ageMa: number }) {
     mountain: false,
     ice: false,
   })
+  const [webglUnavailable, setWebglUnavailable] = useState(false)
 
   useEffect(() => {
     const mount = mountRef.current
@@ -237,7 +240,11 @@ export function DeepTimeCanvas({ ageMa }: { ageMa: number }) {
     const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100)
     camera.position.set(0, 0.15, 2.55)
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true })
+    const renderer = createWebGLRenderer({ antialias: true })
+    if (!renderer) {
+      setWebglUnavailable(true)
+      return
+    }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
     renderer.domElement.style.display = "block"
     renderer.domElement.style.width = "100%"
@@ -518,10 +525,12 @@ export function DeepTimeCanvas({ ageMa }: { ageMa: number }) {
       earth.geometry.dispose()
       ;(earth.material as THREE.Material).dispose()
       controls.dispose()
-      renderer.dispose()
+      releaseWebGLRenderer(renderer)
       mount.replaceChildren()
     }
   }, [])
+
+  if (webglUnavailable) return <WebGLUnavailable />
 
   return (
     <div className="relative h-full w-full">

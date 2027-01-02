@@ -7,6 +7,7 @@ import {
   CSS2DRenderer,
 } from "three/addons/renderers/CSS2DRenderer.js"
 
+import { WebGLUnavailable } from "@/components/earth/webgl-unavailable"
 import { useLand } from "@/hooks/use-land"
 import { usePlateData } from "@/hooks/use-plate-data"
 import { useSeafloorAge } from "@/hooks/use-seafloor-age"
@@ -46,6 +47,7 @@ import {
   type SeafloorAgeGrid,
 } from "@/lib/earth/plates/seafloor-age"
 import { VOLCANOES } from "@/lib/earth/plates/volcanoes"
+import { createWebGLRenderer, releaseWebGLRenderer } from "@/lib/earth/webgl"
 
 export type PlateMarker = LatLon & {
   id: string
@@ -293,6 +295,7 @@ export function PlateCanvas({
   const { data, error: plateError } = usePlateData()
   const { grid: seafloorAge, error: ageError } = useSeafloorAge()
   const [legendKinds, setLegendKinds] = useState(showBoundaries)
+  const [webglUnavailable, setWebglUnavailable] = useState(false)
   const propsRef = useRef({
     land,
     data,
@@ -350,7 +353,11 @@ export function PlateCanvas({
     const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100)
     camera.position.set(0, 0.15, 2.55)
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true })
+    const renderer = createWebGLRenderer({ antialias: true })
+    if (!renderer) {
+      setWebglUnavailable(true)
+      return
+    }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
     renderer.domElement.style.display = "block"
     renderer.domElement.style.width = "100%"
@@ -687,12 +694,14 @@ export function PlateCanvas({
       pickSphere.geometry.dispose()
       pickMaterial.dispose()
       controls.dispose()
-      renderer.dispose()
+      releaseWebGLRenderer(renderer)
       mount.replaceChildren()
     }
   }, [])
 
   const message = plateError ?? landError ?? (showSeafloorAge ? ageError : null)
+
+  if (webglUnavailable) return <WebGLUnavailable />
 
   return (
     <div className="relative h-full w-full">

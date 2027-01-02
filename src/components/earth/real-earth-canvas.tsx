@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react"
 import * as THREE from "three"
 import { OrbitControls } from "three/addons/controls/OrbitControls.js"
 
+import { WebGLUnavailable } from "@/components/earth/webgl-unavailable"
 import { useLand } from "@/hooks/use-land"
 import { drawEarthTexture } from "@/lib/earth/draw-map"
 import { EARTH_OCEAN } from "@/lib/earth/earth-style"
@@ -11,6 +12,7 @@ import {
   globeFitDistance,
 } from "@/lib/earth/geo-math"
 import { polarScale, type EarthShape } from "@/lib/earth/real-earth"
+import { createWebGLRenderer, releaseWebGLRenderer } from "@/lib/earth/webgl"
 
 export type RealEarthLook = "model" | "real"
 export type RealEarthView = "equator" | "day" | "night"
@@ -141,6 +143,7 @@ export function RealEarthCanvas({
   const [textureError, setTextureError] = useState<string | null>(null)
   const [texturesReady, setTexturesReady] = useState(false)
   const [outlineSize, setOutlineSize] = useState(0)
+  const [webglUnavailable, setWebglUnavailable] = useState(false)
   const propsRef = useRef({ look, shape, showOutline, view })
   propsRef.current = { look, shape, showOutline, view }
   const landRef = useRef({ land, lakes })
@@ -157,7 +160,11 @@ export function RealEarthCanvas({
     const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100)
     camera.position.set(0, 0.05, 2.7)
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true })
+    const renderer = createWebGLRenderer({ antialias: true })
+    if (!renderer) {
+      setWebglUnavailable(true)
+      return
+    }
     renderer.outputColorSpace = THREE.SRGBColorSpace
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
     renderer.domElement.style.display = "block"
@@ -382,13 +389,15 @@ export function RealEarthCanvas({
       dayTexture?.dispose()
       nightTexture?.dispose()
       cloudTexture?.dispose()
-      renderer.dispose()
+      releaseWebGLRenderer(renderer)
       mount.replaceChildren()
     }
   }, [])
 
   const showLoading = look === "real" && !texturesReady && !textureError
   const message = textureError ?? (showLoading ? "Loading Earth..." : null)
+
+  if (webglUnavailable) return <WebGLUnavailable />
 
   return (
     <div className="relative h-full w-full" style={{ background: EARTH_OCEAN }}>

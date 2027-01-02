@@ -12,6 +12,7 @@ import {
   LineSwatch,
   TimezoneBandSwatch,
 } from "@/components/earth/line-swatch"
+import { WebGLUnavailable } from "@/components/earth/webgl-unavailable"
 import type { HalfShape } from "@/lib/earth/half-marks"
 import type { CountryFeature } from "@/lib/earth/countries"
 import { fetchCountries, regionAt } from "@/lib/earth/countries"
@@ -94,6 +95,7 @@ import {
   type HemisphereSplit,
 } from "@/lib/earth/globe-geometry"
 import { fetchLakes, fetchLand, polygonIsIce } from "@/lib/earth/land"
+import { createWebGLRenderer, releaseWebGLRenderer } from "@/lib/earth/webgl"
 
 export type GlobeMarker = LatLon & {
   id: string
@@ -467,6 +469,7 @@ export function GlobeCanvas({
     showTimezones
   const mountRef = useRef<HTMLDivElement>(null)
   const [hover, setHover] = useState<string | null>(null)
+  const [webglUnavailable, setWebglUnavailable] = useState(false)
   const propsRef = useRef({
     mode,
     countries,
@@ -592,10 +595,14 @@ export function GlobeCanvas({
       camera.position.set(0, 0.15, 2.55)
     }
 
-    const renderer = new THREE.WebGLRenderer({
+    const renderer = createWebGLRenderer({
       antialias: true,
       alpha: transparent,
     })
+    if (!renderer) {
+      setWebglUnavailable(true)
+      return
+    }
     if (transparent) {
       renderer.setClearColor(0x000000, 0)
     }
@@ -1662,10 +1669,35 @@ export function GlobeCanvas({
       controls.dispose()
       earthGeometry.dispose()
       earthMaterial.dispose()
-      renderer.dispose()
+      releaseWebGLRenderer(renderer)
       mount.replaceChildren()
     }
   }, [])
+
+  if (webglUnavailable) {
+    const previewContinent =
+      highlightContinent === "africa" ||
+      highlightContinent === "antarctica" ||
+      highlightContinent === "asia" ||
+      highlightContinent === "australia" ||
+      highlightContinent === "europe" ||
+      highlightContinent === "north-america" ||
+      highlightContinent === "south-america"
+        ? highlightContinent
+        : null
+
+    return (
+      <WebGLUnavailable
+        lon={initialLon ?? 10}
+        lat={initialLat ?? 12}
+        showGrid={mode === "grid" || showGrid}
+        showCountries={mode === "continents"}
+        highlightOcean={highlightOcean}
+        highlightContinent={previewContinent}
+        transparent={transparentBackground}
+      />
+    )
+  }
 
   return (
     <div className="relative h-full w-full">
